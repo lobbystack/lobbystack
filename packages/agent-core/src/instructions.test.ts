@@ -127,6 +127,47 @@ describe("buildLiveInstructions", () => {
     expect(instructions).not.toContain("Service 41");
   });
 
+  it("puts bookable services before price-only items in GPT-Live's bounded list, while the delegated agent sees them all", () => {
+    const parts = Array.from({ length: 35 }, (_, index) => ({
+      id: `part-${index}`,
+      name: `A-Part ${index + 1}`,
+      durationMinutes: null,
+      bookable: false,
+      price: { type: "fixed" as const, amountMinor: 2_500, currency: "CAD" },
+    }));
+    const bookable = Array.from({ length: 10 }, (_, index) => ({
+      id: `svc-${index}`,
+      name: `Z-Service ${index + 1}`,
+      durationMinutes: 30,
+      bookable: true,
+    }));
+    const services = [...parts, ...bookable];
+    const livePrompt = live({ ...demoSnapshot, services });
+    expect(livePrompt).toContain("Services, the first 40 of 45, with the price when the business set one:\n- Z-Service 1 (30 min)");
+    expect(livePrompt).toContain("- Z-Service 10 (30 min)");
+    expect(livePrompt).toContain("- A-Part 1 (CAD 25, price only, not bookable)");
+    expect(livePrompt).toContain("- A-Part 30 (CAD 25, price only, not bookable)");
+    expect(livePrompt).not.toContain("A-Part 31");
+    expect(livePrompt.indexOf("- Z-Service 10")).toBeLessThan(livePrompt.indexOf("- A-Part 1"));
+
+    const backendPrompt = buildAgentInstructions({ ...demoSnapshot, services }, { channel: "voice" });
+    expect(backendPrompt).toContain("- A-Part 35 (CAD 25, price only, not bookable)");
+    expect(backendPrompt).toContain("- Z-Service 10 (30 min)");
+  });
+
+  it("still describes an employee who does every bookable service as all services when price-only items exist", () => {
+    const instructions = live({
+      ...demoSnapshot,
+      services: [
+        { id: "svc-1", name: "Haircut", durationMinutes: 30, bookable: true },
+        { id: "svc-2", name: "Color", durationMinutes: 60, bookable: true },
+        { id: "svc-3", name: "Shampoo bottle", durationMinutes: null, bookable: false, price: { type: "fixed", amountMinor: 2_500, currency: "USD" } },
+      ],
+      employees: [{ name: "Mila", services: ["Haircut", "Color"] }],
+    });
+    expect(instructions).toContain("Employees: Mila (all services).");
+  });
+
   it("drops descriptions from the last services first but keeps every price", () => {
     const services = Array.from({ length: 30 }, (_, index) => ({ id: `svc-${index}`, name: `Feniranje ${index + 1}`, durationMinutes: 45, description: "Duga kosa, feniranje na ravno ili lokne. ".repeat(3), ...(index ? { price: { type: "fixed" as const, amountMinor: (700 + index * 100) * 100, currency: "RSD" } } : {}) }));
     const instructions = live({ ...demoSnapshot, services });

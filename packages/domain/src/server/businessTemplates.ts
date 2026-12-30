@@ -215,7 +215,7 @@ async function readBusinessSetup(tx: DatabaseTransaction, businessId: string): P
         appointment_change_policy: receptionist.appointment_change_policy,
       },
     } : {}),
-    ...(services.length ? { services: services.map((service) => ({ name: service.name, slug: service.slug, ...(service.description ? { description: service.description } : {}), duration_minutes: service.duration_minutes, active: service.active })) } : {}),
+    ...(services.length ? { services: services.map((service) => ({ name: service.name, slug: service.slug, ...(service.description ? { description: service.description } : {}), bookable: service.bookable, ...(service.duration_minutes !== null ? { duration_minutes: service.duration_minutes } : {}), active: service.active })) } : {}),
     ...(rules.length ? { rules: rules.map((rule) => ({ title: rule.title, content: rule.content, active: rule.active, ...(rule.channel ? { channel: rule.channel } : {}) })) } : {}),
     knowledge: {
       ...(websites.length ? { websites: websites.map((website) => String(website.url)), read_full_site: websites.every(isFullSiteRead) } : {}),

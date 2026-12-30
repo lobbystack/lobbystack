@@ -124,6 +124,7 @@
       "documentBadge": "Document",
       "textBadge": "Texte",
       "emptyState": "Aucun service ajouté pour le moment.",
+      "priceOnly": "Prix seulement",
       "unavailable": "Impossible de charger vos services. Actualisez pour réessayer.",
       "durationValue": "Rendez-vous de {{duration}}",
       "previewPending": "Ce document est en cours de traitement.",
@@ -192,8 +193,12 @@
           "discountPercent": "Pourcentage de remise",
           "discountPreview": "Les clients paient {{price}} au lieu de {{regular}}."
         },
+        "bookable": {
+          "label": "Peut être réservé",
+          "hint": "Désactivez-le pour un article dont votre agent annonce le prix sans réserver."
+        },
         "active": {
-          "label": "Réservable",
+          "label": "Actif",
           "hint": "Désactivez-le et votre agent cesse de le proposer."
         },
         "tags": {

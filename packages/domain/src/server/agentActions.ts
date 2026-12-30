@@ -24,9 +24,9 @@ import { CANCELLATION_REQUEST, createVoiceFollowUpTask, RESCHEDULE_REQUEST, type
 
 export type AgentActionChannel = "voice" | "web_voice" | "web_chat" | "instagram" | "sms";
 
-/** The active service with this id, or the one a caller's words name. */
+/** The active, bookable service with this id, or the one a caller's words name. */
 async function activeService(tx: DatabaseTransaction, businessId: string, service: { id: string } | { name: string }) {
-  const rows = await tx.select({ id: services.id, name: services.name, slug: services.slug, localizedNames: services.localizedNames }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true), "id" in service ? eq(services.id, service.id) : undefined));
+  const rows = await tx.select({ id: services.id, name: services.name, slug: services.slug, localizedNames: services.localizedNames }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true), eq(services.bookable, true), "id" in service ? eq(services.id, service.id) : undefined));
   return "id" in service ? rows[0] : matchServiceName(rows, service.name);
 }
 

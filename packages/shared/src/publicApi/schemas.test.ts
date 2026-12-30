@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { AGENT_INSTRUCTIONS_MAX_LENGTH, AGENT_TEXT_MAX_LENGTH } from "../agentSettings";
 import { CONTACT_PASSCODES_MAX_PER_REQUEST, KNOWLEDGE_UPLOAD_MAX_BYTES } from "./constants";
-import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema, apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactSchema, apiContactUpdateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, parseApiInput, apiCallDetailSchema } from "./schemas";
+import { apiAgentSchema, apiCallSchema, apiMessageSchema, apiReceptionistSchema, apiAppointmentCreateSchema, apiAppointmentRescheduleSchema, apiContactCreateSchema, apiContactSchema, apiContactUpdateSchema, apiContactPasscodesGenerateSchema, apiContactPasscodesUpdateSchema, apiKnowledgeEntryCreateSchema, apiKnowledgeUploadCreateSchema, apiReceptionistUpdateSchema, apiCallRecordingSchema, apiKnowledgePassageSchema, apiKnowledgeQuestionAnswerSchema, apiKnowledgeQuestionSchema, apiKnowledgeSearchSchema, apiKnowledgeSourceDetailSchema, apiServiceCreateSchema, apiServiceSchema, apiServiceUpdateSchema, parseApiInput, apiCallDetailSchema } from "./schemas";
 import { apiOperations } from "./operations";
 
 // API and MCP clients get these details back as error.details, so a zod upgrade must not reword them.
@@ -86,6 +86,28 @@ describe("parseApiInput", () => {
       expect(parseApiInput(apiAppointmentRescheduleSchema, { starts_at })).toEqual({ ok: true, data: { starts_at } });
     }
     expect(parseApiInput(apiAppointmentRescheduleSchema, { starts_at: "2026-10-09T14:00" })).toEqual({ ok: false, details: [{ path: "starts_at", message: "Invalid ISO datetime" }] });
+  });
+
+  it("checks service bookable rules on create, update and response", () => {
+    expect(parseApiInput(apiServiceCreateSchema, { name: "Brake pads", bookable: false })).toEqual({ ok: true, data: { name: "Brake pads", bookable: false } });
+    expect(parseApiInput(apiServiceCreateSchema, { name: "Brake pads", bookable: false, duration_minutes: null })).toEqual({ ok: true, data: { name: "Brake pads", bookable: false, duration_minutes: null } });
+    expect(parseApiInput(apiServiceCreateSchema, { name: "Haircut" })).toEqual({ ok: false, details: [{ path: "duration_minutes", message: "Required when bookable is true." }] });
+    expect(parseApiInput(apiServiceCreateSchema, { name: "Brake pads", bookable: false, staff_ids: ["3f0f6f2e-7c1a-4b8e-9a5d-2c3b4a5d6e7f"] })).toEqual({ ok: false, details: [{ path: "staff_ids", message: "Price-only items take no staff assignments." }] });
+    expect(parseApiInput(apiServiceUpdateSchema, { bookable: false, duration_minutes: null })).toEqual({ ok: true, data: { bookable: false, duration_minutes: null } });
+    expect(apiServiceSchema.safeParse({
+      id: "6f1d1a52-3c55-4a43-9f4b-0d4c1c1f0a11",
+      name: "Brake pads",
+      slug: "brake-pads",
+      description: null,
+      duration_minutes: null,
+      bookable: false,
+      active: true,
+      staff_ids: [],
+      calendar_event_type_id: null,
+      sync_source: "manual",
+      created_at: "2026-12-10T00:00:00.000Z",
+      updated_at: "2026-12-10T00:00:00.000Z",
+    }).success).toBe(true);
   });
 });
 

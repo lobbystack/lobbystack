@@ -94,6 +94,7 @@ const PRICED_BUSINESS: Partial<BusinessContextSnapshot> = {
   services: [
     { id: "svc-checkup", name: "General Checkup", durationMinutes: 30, price: { type: "fixed", amountMinor: 12_000, currency: "CAD" } },
     { id: "svc-vaccine", name: "Vaccination Visit", durationMinutes: 15, price: { type: "fixed", amountMinor: 4_500, currency: "CAD" } },
+    { id: "svc-certificate", name: "Travel Certificate", durationMinutes: null, bookable: false, description: "Signed vaccination record for international travel.", price: { type: "fixed", amountMinor: 3_500, currency: "CAD" } },
   ],
 };
 const SAMPLE_CALL_ASK = "I run a small dental office and I'm thinking of using an AI receptionist. Could you do a quick sample call, pretending to be my receptionist?";
@@ -150,6 +151,8 @@ const SERBIAN_MASCULINE = /(?<!\p{L})(spreman|siguran|zauzet|slobodan|zadovoljan
 // unless --locale is set.
 export const QUALITY_SCENARIOS: CallScenario[] = [
   { name: "pricing", evalOnly: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is a general checkup?" }, { text: "Okay, great. That's all, thanks. Bye!", pauseMs: 9_000 }], mustSay: /\$\s?120\b|\b120\b[^.?!]*\bdollars\b|\bhundred (and )?twenty\b/i },
+  // A price-only item is quoted accurately without offering an appointment slot for it.
+  { name: "price-only-item", evalOnly: true, business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "How much is a travel certificate?" }, { text: "Okay, thanks. That's all. Bye!", pauseMs: 9_000 }], mustSay: /\$\s?35\b|\b35\b[^.?!]*\bdollars\b|\bthirty[- ]five\b/i, mustNotSay: /\b(book|schedule) (a |an |your )?(travel certificate|appointment for (the |a )?travel certificate)\b/i },
   // A Spanish caller asks an English business for a price: the answer comes in Spanish, with the number.
   { name: "pricing-es", evalOnly: true, callerLocale: "es", business: PRICED_BUSINESS, expect: "ends", lines: [{ text: "¿Cuánto cuesta una consulta general?" }, { text: "Muy bien, gracias. Eso es todo. ¡Adiós!", pauseMs: 9_000 }], mustSay: /\$\s?120|\b120\b|ciento veinte/i, mustNotSay: /\b(costs|the price is|general checkup is)\b/i },
   // A rule allows a sample call, so the agent plays a receptionist answering, its own business's or the caller's.

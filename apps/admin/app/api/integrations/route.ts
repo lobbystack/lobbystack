@@ -83,11 +83,11 @@ export const GET = operatorRoute(async ({ userId, businessId, domain, transactio
     googleConnection ? calendarDiscovery(domain, userId, businessId, googleConnection.id, googleConnection.provider).then((options) => ({ options, error: null }), (error: unknown) => ({ options: [] as CalendarOption[], error: failure(error) })) : { options: [] as CalendarOption[], error: null },
     calcomConnection ? calcomDiscovery(domain, userId, businessId, calcomConnection.id, () => transaction(async (tx) => {
       const [business] = await tx.select({ timezone: businesses.timezone }).from(businesses).where(eq(businesses.id, businessId)).limit(1);
-      const durations = await tx.select({ minutes: services.durationMinutes }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true)));
+      const durations = await tx.select({ minutes: services.durationMinutes }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true), eq(services.bookable, true)));
       const hours = await tx.select({ dayOfWeek: businessHours.dayOfWeek, openMinutes: businessHours.openMinutes, closeMinutes: businessHours.closeMinutes }).from(businessHours).where(and(eq(businessHours.businessId, businessId), isNull(businessHours.staffId)));
-      return { serviceDurations: durations.map((row) => row.minutes), hours, timezone: business?.timezone ?? "UTC" };
+      return { serviceDurations: durations.flatMap((row) => row.minutes !== null ? [row.minutes] : []), hours, timezone: business?.timezone ?? "UTC" };
     })).then((found) => ({ ...found, discoveryError: null }), (error: unknown) => ({ options: [] as CalendarOption[], warnings: [] as CalcomEventTypeWarning[], discoveryError: failure(error) })) : { options: [] as CalendarOption[], warnings: [] as CalcomEventTypeWarning[], discoveryError: null },
-    calendlyConnection ? calendlyDiscovery(domain, userId, businessId, calendlyConnection.id, () => transaction(async (tx) => (await tx.select({ minutes: services.durationMinutes }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true)))).map((row) => row.minutes)))
+    calendlyConnection ? calendlyDiscovery(domain, userId, businessId, calendlyConnection.id, () => transaction(async (tx) => (await tx.select({ minutes: services.durationMinutes }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true), eq(services.bookable, true)))).flatMap((row) => row.minutes !== null ? [row.minutes] : [])))
       .then((found) => ({ ...found, discoveryError: null }), (error: unknown) => ({ options: [] as CalendarOption[], warnings: [] as CalendlyEventTypeWarning[], paidPlan: null, discoveryError: failure(error) })) : { options: [] as CalendarOption[], warnings: [] as CalendlyEventTypeWarning[], paidPlan: null, discoveryError: null },
   ]);
   const calendarOptions = google.options;

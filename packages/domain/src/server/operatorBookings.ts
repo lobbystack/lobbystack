@@ -23,7 +23,7 @@ export async function findBookingOpenings(
 ): Promise<{ timezone: string; durationMinutes: number; openings: string[]; reason?: NoOpeningsReason }> {
   return await withBusinessTransaction(context.db, { userId: input.userId, businessId: input.businessId, actorType: "operator" }, async (tx) => {
     await requireBusinessMembership(tx, { userId: input.userId, businessId: input.businessId, minimumRole: "scheduler" });
-    const [service] = await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, input.businessId), eq(services.id, input.serviceId), eq(services.active, true))).limit(1);
+    const [service] = await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, input.businessId), eq(services.id, input.serviceId), eq(services.active, true), eq(services.bookable, true))).limit(1);
     if (!service) throw serviceUnavailable();
     const found = await findOpeningsInTransaction(tx, { businessId: input.businessId, serviceId: service.id, dates: [input.date], ...(input.staffId ? { staffId: input.staffId } : {}), ...(input.durationMinutes ? { durationMinutes: input.durationMinutes } : {}) });
     return { timezone: found.timezone, durationMinutes: found.durationMinutes, openings: found.openings, ...(found.reason ? { reason: found.reason } : {}) };

@@ -1192,7 +1192,7 @@ export async function refreshBusinessSnapshot(
       hours: hours.map((row) => ({ dayOfWeek: row.dayOfWeek, openMinutes: row.openMinutes, closeMinutes: row.closeMinutes })),
       closures: closureRows.map((row) => ({ startsAt: row.startsAt.toISOString(), endsAt: row.endsAt.toISOString(), reason: row.reason })),
       services: serviceRows.map((row) => ({
-        id: row.id, name: row.name, durationMinutes: row.durationMinutes,
+        id: row.id, name: row.name, durationMinutes: row.durationMinutes, bookable: row.bookable !== false,
         ...(row.description ? { description: row.description } : {}),
         ...(row.syncSource === "calendar" ? { calendarLinked: true as const } : {}),
         ...(row.syncSource === "calendar" && row.meetingLink ? { meetingLink: true as const } : {}),
@@ -1203,7 +1203,7 @@ export async function refreshBusinessSnapshot(
       agents: agentRows.map((row) => ({ id: row.id, name: row.name, isDefault: row.isDefault, greeting: row.greeting, ...snapshotAgentFields(row), rules: rulesOf(row.id).map(ruleSummary), phoneNumber: phoneNumberOf(row.id) ?? null, ...(paused.has(row.id) ? { paused: true } : {}), ...agentKnowledge.get(row.id) })),
       employees: employeeRows.map((row) => {
         const assigned = new Set(assignments.filter((assignment) => assignment.staffId === row.staffId).map((assignment) => assignment.serviceId));
-        const names = serviceRows.filter((service) => assigned.has(service.id)).map((service) => service.name);
+        const names = serviceRows.filter((service) => service.bookable !== false && assigned.has(service.id)).map((service) => service.name);
         const { hours: ownHours, timeOff } = schedules.get(row.staffId)!;
         return { name: row.name, ...(names.length ? { services: names } : {}), ...(ownHours ? { hours: ownHours } : {}), ...(timeOff.length ? { timeOff } : {}) };
       }),

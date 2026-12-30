@@ -27,7 +27,10 @@ async function setup(options: { initialStartsAt?: string; openings?: string[]; u
   clients.push(client);
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     if (url.startsWith("/api/contacts")) return Response.json({ contacts: [{ id: "contact-1", name: "Milan", phone: "+14165550100", email: null }] });
-    if (url.startsWith("/api/catalog")) return Response.json({ services: [{ id: "service-1", name: "Consultation", active: true, assignedStaffIds: [], durationMinutes: 30 }], staff: [] });
+    if (url.startsWith("/api/catalog")) return Response.json({ services: [
+      { id: "service-1", name: "Consultation", active: true, bookable: true, assignedStaffIds: [], durationMinutes: 30 },
+      { id: "service-2", name: "Diagnostic fee", active: true, bookable: false, assignedStaffIds: [], durationMinutes: null },
+    ], staff: [] });
     if (url.startsWith("/api/appointments/openings")) return Response.json({ timezone: "UTC", openings: options.openings ?? [slot] });
     if (init?.method === "POST") return Response.json({ appointmentId: "appointment-1" }, { status: 201 });
     throw new Error(`Unexpected ${url}`);
@@ -87,6 +90,13 @@ describe("AppointmentForm", () => {
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const [, init] = fetchMock.mock.calls.find(([, init]) => (init as RequestInit | undefined)?.method === "POST")!;
     expect(JSON.parse(String((init as RequestInit).body))).toEqual({ serviceId: "service-1", startsAt: slot, durationMinutes: 45, notes: "Bring the forms", internalNotes: "Pays cash", contactId: "contact-1" });
+  });
+
+  it("leaves price-only items out of the service picker", async () => {
+    await setup({ initialStartsAt: slot });
+    await userEvent.click(await screen.findByRole("combobox", { name: copy.service }));
+    expect(await screen.findByRole("option", { name: "Consultation" })).toBeTruthy();
+    expect(screen.queryByRole("option", { name: "Diagnostic fee" })).toBeNull();
   });
 
   it("says when the clicked time isn't open, or falls in time off", async () => {

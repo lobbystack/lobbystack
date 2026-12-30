@@ -207,8 +207,8 @@ export const groups: Record<string, Group> = Object.fromEntries([
     list: { operation: "listAgents", columns: columns("id", "name", "is_default", "paused", "voice", "updated_at") },
     get: { operation: "getAgent" },
   }),
-  group("services", "The services customers can book.", {
-    list: { operation: "listServices", columns: columns("id", "name", "duration_minutes", "active", "staff_ids") },
+  group("services", "Services and price-only items.", {
+    list: { operation: "listServices", columns: columns("id", "name", "bookable", "duration_minutes", "active", "staff_ids") },
     add: { operation: "createService", args: ["name"] },
     update: { operation: "updateService" },
     remove: { operation: "deleteService" },

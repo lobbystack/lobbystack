@@ -124,6 +124,7 @@
       "documentBadge": "Dokument",
       "textBadge": "Tekst",
       "emptyState": "Još niste dodali usluge.",
+      "priceOnly": "Samo cena",
       "unavailable": "Nismo uspeli da učitamo usluge. Osvežite stranicu da pokušate ponovo.",
       "durationValue": "Termin od {{duration}}",
       "previewPending": "Ovaj dokument se obrađuje.",
@@ -192,8 +193,12 @@
           "discountPercent": "Procenat popusta",
           "discountPreview": "Klijenti plaćaju {{price}} umesto {{regular}}."
         },
-        "active": {
+        "bookable": {
           "label": "Može se zakazati",
+          "hint": "Isključite za stavke za koje agent daje cenu bez zakazivanja."
+        },
+        "active": {
+          "label": "Aktivno",
           "hint": "Isključite i agent prestaje da je nudi."
         },
         "tags": {

@@ -48,13 +48,14 @@ export async function listCatalog(
  * clears them). A range's upper bound must be above its lower one. Fields left
  * out aren't checked.
  */
-function assertServiceFields(input: { name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined }): void {
+function assertServiceFields(input: { name?: string | undefined; slug?: string | undefined; bookable?: boolean | undefined; durationMinutes?: number | null | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined }): void {
   const invalid = (field: string) => Object.assign(new Error(`${field} is invalid.`), { status: 400 });
   const text = (value: unknown, maxLength: number) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
   const amount = (value: number) => Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000_000_000;
   if (input.name !== undefined && !text(input.name, 160)) throw invalid("name");
   if (input.slug !== undefined && !text(input.slug, 160)) throw invalid("slug");
-  if (input.durationMinutes !== undefined && !(Number.isInteger(input.durationMinutes) && input.durationMinutes >= 1 && input.durationMinutes <= 1_440)) throw invalid("durationMinutes");
+  if (input.bookable !== undefined && typeof input.bookable !== "boolean") throw invalid("bookable");
+  if (input.durationMinutes != null && !(Number.isInteger(input.durationMinutes) && input.durationMinutes >= 1 && input.durationMinutes <= 1_440)) throw invalid("durationMinutes");
   if (input.description != null && !text(input.description, 2_000)) throw invalid("description");
   if (input.active !== undefined && typeof input.active !== "boolean") throw invalid("active");
   if (input.priceType !== undefined && !(servicePriceTypes as readonly unknown[]).includes(input.priceType)) throw invalid("priceType");
@@ -76,25 +77,29 @@ function priceColumns(input: { priceType?: ServicePriceType | undefined; priceMi
 
 export async function createService(
   context: DomainContext,
-  input: { userId: string; businessId: string; name: string; slug: string; durationMinutes: number; description?: string; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
+  input: { userId: string; businessId: string; name: string; slug: string; bookable?: boolean; durationMinutes?: number | null; description?: string; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
 ): Promise<string> {
   assertServiceFields(input);
+  const bookable = input.bookable ?? true;
+  if (bookable && input.durationMinutes == null) throw Object.assign(new Error("durationMinutes is invalid."), { status: 400 });
   return await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    return (await insertServiceInTransaction(tx, input)).id;
+    return (await insertServiceInTransaction(tx, { ...input, bookable, durationMinutes: bookable ? input.durationMinutes ?? null : null })).id;
   });
 }
 
 /** Adds a service and refreshes the agent snapshot. Callers authorize first. */
 export async function insertServiceInTransaction(
   tx: DatabaseTransaction,
-  input: { businessId: string; name: string; slug: string; durationMinutes: number; description?: string | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
+  input: { businessId: string; name: string; slug: string; bookable?: boolean | undefined; durationMinutes?: number | null | undefined; description?: string | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined },
 ): Promise<typeof services.$inferSelect> {
+  const bookable = input.bookable ?? true;
   const [service] = await tx.insert(services).values({
     businessId: input.businessId,
     name: input.name.trim(),
     slug: input.slug.trim().toLowerCase(),
-    durationMinutes: input.durationMinutes,
+    bookable,
+    durationMinutes: bookable ? input.durationMinutes ?? null : null,
     description: input.description?.trim(),
     ...priceColumns({ ...input, priceType: input.priceType ?? "fixed" }),
     active: input.active ?? true,
@@ -115,29 +120,35 @@ export async function insertServiceInTransaction(
 
 export async function updateService(
   context: DomainContext,
-  input: { userId: string; businessId: string; serviceId: string; name?: string; slug?: string; durationMinutes?: number; description?: string | null; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
+  input: { userId: string; businessId: string; serviceId: string; name?: string; slug?: string; bookable?: boolean; durationMinutes?: number | null; description?: string | null; active?: boolean; priceType?: ServicePriceType; priceMinor?: number | null; priceMaxMinor?: number | null; discountPercent?: number },
 ): Promise<void> {
   assertServiceFields(input);
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
     // A linked service's event type sets these, and the next sync would undo a change.
-    const [current] = await tx.select({ syncSource: services.syncSource, name: services.name, description: services.description, durationMinutes: services.durationMinutes }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).limit(1);
-    if (current?.syncSource === "calendar" && ((input.name !== undefined && input.name.trim() !== current.name) || (input.durationMinutes !== undefined && input.durationMinutes !== current.durationMinutes) || (input.description !== undefined && (input.description?.trim() || null) !== current.description))) {
+    const [current] = await tx.select({ syncSource: services.syncSource, bookable: services.bookable, name: services.name, description: services.description, durationMinutes: services.durationMinutes }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).limit(1);
+    if (!current) throw Object.assign(new Error("Service not found."), { status: 404 });
+    if (current.syncSource === "calendar" && ((input.bookable !== undefined && input.bookable !== current.bookable) || (input.name !== undefined && input.name.trim() !== current.name) || (input.durationMinutes !== undefined && input.durationMinutes !== current.durationMinutes) || (input.description !== undefined && (input.description?.trim() || null) !== current.description))) {
       throw Object.assign(new Error("The calendar event type sets this service's name, description and length. Change them in the calendar."), { status: 422, code: "service_synced" });
     }
-    if (!await updateServiceInTransaction(tx, input)) throw Object.assign(new Error("Service not found."), { status: 404 });
+    const nextBookable = input.bookable ?? current.bookable;
+    const nextDurationMinutes = nextBookable ? (input.durationMinutes !== undefined ? input.durationMinutes : current.durationMinutes) : null;
+    if (nextBookable && nextDurationMinutes == null) throw Object.assign(new Error("durationMinutes is invalid."), { status: 400 });
+    const durationMinutes = !nextBookable ? null : input.durationMinutes;
+    if (!await updateServiceInTransaction(tx, { ...input, durationMinutes })) throw Object.assign(new Error("Service not found."), { status: 404 });
   });
 }
 
 /** Changes the fields given on a service that isn't deleted and refreshes the snapshot. Null when there is no such service. Callers authorize first. */
 export async function updateServiceInTransaction(
   tx: DatabaseTransaction,
-  input: { businessId: string; serviceId: string; name?: string | undefined; slug?: string | undefined; durationMinutes?: number | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined },
+  input: { businessId: string; serviceId: string; name?: string | undefined; slug?: string | undefined; bookable?: boolean | undefined; durationMinutes?: number | null | undefined; description?: string | null | undefined; active?: boolean | undefined; priceType?: ServicePriceType | undefined; priceMinor?: number | null | undefined; priceMaxMinor?: number | null | undefined; discountPercent?: number | undefined },
 ): Promise<typeof services.$inferSelect | null> {
   const [service] = await tx.update(services).set({
     ...(input.name !== undefined ? { name: input.name.trim() } : {}),
     ...(input.slug !== undefined ? { slug: input.slug.trim().toLowerCase() } : {}),
-    durationMinutes: input.durationMinutes,
+    ...(input.bookable !== undefined ? { bookable: input.bookable } : {}),
+    ...(input.durationMinutes !== undefined ? { durationMinutes: input.durationMinutes } : input.bookable === false ? { durationMinutes: null } : {}),
     description: typeof input.description === "string" ? input.description.trim() : input.description,
     ...priceColumns(input),
     active: input.active,
@@ -146,6 +157,10 @@ export async function updateServiceInTransaction(
     updatedAt: new Date(),
   }).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).returning();
   if (!service) return null;
+  // A price-only item takes no employee assignments.
+  if (input.bookable === false) {
+    await tx.delete(staffServiceAssignments).where(and(eq(staffServiceAssignments.businessId, input.businessId), eq(staffServiceAssignments.serviceId, service.id)));
+  }
   await enqueueOutbox(tx, { topic: "snapshot.refresh", businessId: input.businessId, aggregateType: "service", aggregateId: service.id, dedupeKey: `service:${service.id}:snapshot:${Date.now()}`, payload: { businessId: input.businessId, reason: "service_updated" } });
   return service;
 }
@@ -203,8 +218,9 @@ export async function assignStaffToService(
 ): Promise<void> {
   await withBusinessTransaction(context.db, { ...input, actorType: "operator" }, async (tx) => {
     await requireBusinessAdmin(tx, input);
-    const [service] = await tx.select({ id: services.id }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).limit(1);
+    const [service] = await tx.select({ id: services.id, bookable: services.bookable }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), isNull(services.deletedAt))).limit(1);
     if (!service) throw Object.assign(new Error("Service not found."), { status: 404 });
+    if (!service.bookable) throw Object.assign(new Error("Price-only items cannot be assigned to employees."), { status: 400, code: "service_not_bookable" });
     await tx.insert(staffServiceAssignments).values(input).onConflictDoNothing();
     await enqueueOutbox(tx, {
       topic: "snapshot.refresh",

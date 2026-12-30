@@ -339,7 +339,7 @@ export function createAgentTools(context: AgentToolContext, options: { savesInAn
     }),
 
     getBusinessServices: tool({
-      description: "List the services the business offers, with duration and a short description. When the business lists none, it returns what the knowledge base says the business offers.",
+      description: "List the services and price-only items the business offers, with duration when bookable, price and a short description. Items with bookable set to false can be quoted, never booked. When the business lists none, it returns what the knowledge base says the business offers.",
       inputSchema: z.object({}),
       execute: async () => {
         const services = serviceFacts(snapshot);

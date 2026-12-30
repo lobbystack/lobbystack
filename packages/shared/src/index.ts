@@ -112,7 +112,10 @@ export type ServiceSummary = {
   id: string;
   name: string;
   localizedNames?: Partial<Record<RuntimeLocale, string>>;
-  durationMinutes: number;
+  /** Null for price-only items that aren't booked as appointments. */
+  durationMinutes: number | null;
+  /** False for price-only items the agent quotes without offering a time. Omitted means true. */
+  bookable?: boolean;
   description?: string;
   price?: ServicePrice;
   /** Booked as a Cal.com or Calendly event type, whose hosts take it, so no employee is picked. */

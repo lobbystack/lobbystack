@@ -124,6 +124,7 @@
       "documentBadge": "Document",
       "textBadge": "Text",
       "emptyState": "No services added yet.",
+      "priceOnly": "Price only",
       "unavailable": "We couldn't load your services. Refresh to try again.",
       "durationValue": "{{duration}} appointment",
       "previewPending": "This document is being processed.",
@@ -192,8 +193,12 @@
           "discountPercent": "Discount percentage",
           "discountPreview": "Customers pay {{price}} instead of {{regular}}."
         },
+        "bookable": {
+          "label": "Can be booked",
+          "hint": "Turn off for items your agent quotes without booking."
+        },
         "active": {
-          "label": "Bookable",
+          "label": "Active",
           "hint": "Turn off and your agent stops offering it."
         },
         "tags": {

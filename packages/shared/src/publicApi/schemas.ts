@@ -591,11 +591,12 @@ export const apiServiceSchema = z.object({
   name: z.string(),
   slug: z.string().describe("A short name no other service of the business uses."),
   description: z.string().nullable(),
-  duration_minutes: z.number().int(),
-  active: z.boolean().describe("Only active services can be booked. GET /services lists the others only with include_inactive=true."),
-  staff_ids: z.array(id).describe("The staff members who take this service. Empty means every active staff member does."),
+  duration_minutes: z.number().int().nullable().describe("How long an appointment lasts in minutes, or null for a price-only item."),
+  bookable: z.boolean().describe("true: callers can book appointments for it. false: a price-only item the receptionist quotes without offering a time."),
+  active: z.boolean().describe("Only active items are offered by the receptionist. GET /services lists the others only with include_inactive=true."),
+  staff_ids: z.array(id).describe("The staff members who take this service. Empty means every active staff member does, or the item is not bookable."),
   calendar_event_type_id: z.string().nullable().describe("The Cal.com or Calendly event type the service follows, or null. Read-only."),
-  sync_source: z.enum(["calendar", "manual"]).describe("calendar: the event type sets the name, length and description, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."),
+  sync_source: z.enum(["calendar", "manual"]).describe("calendar: the event type sets the name, length, description and bookable status, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."),
   created_at: timestamp,
   updated_at: timestamp,
 });
@@ -603,22 +604,36 @@ export const apiServiceSchema = z.object({
 const serviceSlug = z.string().trim().toLowerCase().min(1).max(120).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits and single hyphens, such as color-touch-up.");
 const serviceStaffIds = z.array(id).max(100);
 
-export const apiServiceCreateSchema = z.strictObject({
+export function refineServiceCreate(value: { bookable?: boolean | undefined; duration_minutes?: number | null | undefined; staff_ids?: string[] | undefined }, ctx: z.RefinementCtx): void {
+  const bookable = value.bookable ?? true;
+  if (bookable && value.duration_minutes == null) {
+    ctx.addIssue({ code: "custom", path: ["duration_minutes"], message: "Required when bookable is true." });
+  }
+  if (!bookable && value.staff_ids?.length) {
+    ctx.addIssue({ code: "custom", path: ["staff_ids"], message: "Price-only items take no staff assignments." });
+  }
+}
+
+export const apiServiceCreateBaseSchema = z.strictObject({
   name: z.string().trim().min(1).max(160).describe("The service's name, as callers would ask for it."),
   slug: serviceSlug.optional().describe("Made from the name when left out, keeping only its Latin letters and digits, so a name without any needs a slug. One another service already uses is a 409."),
   description: z.string().trim().min(1).max(2_000).optional().describe("What the receptionist tells callers who ask about it."),
-  duration_minutes: z.number().int().min(1).max(1_440).describe("How long an appointment for it lasts, from 1 minute to 24 hours."),
+  bookable: z.boolean().optional().describe("Defaults to true. false adds a price-only item with no appointment duration or staff assignments."),
+  duration_minutes: z.number().int().min(1).max(1_440).nullable().optional().describe("How long an appointment for it lasts, from 1 minute to 24 hours. Required when bookable is true; omit or send null when bookable is false."),
   active: z.boolean().optional().describe("Defaults to true."),
-  staff_ids: serviceStaffIds.optional().describe("The staff members who take it. Leave it out, or send [], to let every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked."),
+  staff_ids: serviceStaffIds.optional().describe("The staff members who take it. Leave it out, or send [], to let every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked. Only for bookable services."),
 });
+
+export const apiServiceCreateSchema = apiServiceCreateBaseSchema.superRefine(refineServiceCreate);
 
 export const apiServiceUpdateSchema = z.strictObject({
   name: z.string().trim().min(1).max(160).optional().describe("The service's name, as callers would ask for it."),
   slug: serviceSlug.optional().describe("One another service already uses is a 409."),
   description: z.string().trim().min(1).max(2_000).nullable().optional().describe("null removes it."),
-  duration_minutes: z.number().int().min(1).max(1_440).optional().describe("How long an appointment for it lasts, from 1 minute to 24 hours."),
-  active: z.boolean().optional().describe("false stops new bookings for it without deleting it."),
-  staff_ids: serviceStaffIds.optional().describe("Replaces who takes it. [] lets every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked."),
+  bookable: z.boolean().optional().describe("false turns it into a price-only item and clears its duration and staff assignments. true requires duration_minutes."),
+  duration_minutes: z.number().int().min(1).max(1_440).nullable().optional().describe("How long an appointment for it lasts, from 1 minute to 24 hours. Required when bookable is true."),
+  active: z.boolean().optional().describe("false stops the receptionist from offering it without deleting it."),
+  staff_ids: serviceStaffIds.optional().describe("Replaces who takes it. [] lets every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked. Only for bookable services."),
 });
 
 export const apiStaffSchema = z.object({

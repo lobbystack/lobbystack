@@ -193,4 +193,11 @@ describe("businessTemplateSchema", () => {
     expect(storedBusinessTemplateSchema.safeParse({ ...withSites, plan: { managed: true } }).success).toBe(false);
     expect(storedBusinessTemplateSchema.safeParse({ ...template, knowledge: { websites: ["example.com", "https://example.com/"] } }).error?.issues.map((issue) => issue.path.join("."))).toEqual(["knowledge.websites.1"]);
   });
+
+  it("accepts price-only services without duration_minutes in manifests and templates", () => {
+    const withPriceOnly = { ...template, services: [{ name: "Cleaning", duration_minutes: 45 }, { name: "Diagnostic fee", bookable: false }] };
+    expect(onboardManifestSchema.safeParse(withPriceOnly).success).toBe(true);
+    expect(businessTemplateSchema.safeParse(withPriceOnly).success).toBe(true);
+    expect(businessTemplateSchema.safeParse({ ...template, services: [{ name: "Cleaning" }] }).error?.issues.map((issue) => issue.path.join("."))).toEqual(["services.0.duration_minutes"]);
+  });
 });
