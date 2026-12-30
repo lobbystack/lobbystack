@@ -226,7 +226,8 @@ describe("the call in the window", () => {
 
     const fallback = screen.getByRole("button", { name: "testCall.useChatInstead" });
     const chatInput = screen.getByRole("textbox", { name: "testWindow.message" });
-    expect(document.activeElement).not.toBe(chatInput);
+    fallback.focus();
+    expect(document.activeElement).toBe(fallback);
     fireEvent.click(fallback);
     expect(document.activeElement).toBe(chatInput);
   });
@@ -236,8 +237,11 @@ describe("the call in the window", () => {
     placeCall();
     await waitFor(() => expect(eventNames()).toContain("web.voice.test_call_error"));
     const fallback = screen.getByRole("button", { name: "testCall.useChatInstead" });
+    const chatInput = screen.getByRole("textbox", { name: "testWindow.message" });
+    fallback.focus();
+    expect(document.activeElement).toBe(fallback);
     fireEvent.click(fallback);
-    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "testWindow.message" }));
+    expect(document.activeElement).toBe(chatInput);
   });
 
   it("renders the primary Start test call CTA in onboarding Meet emphasis mode", () => {
