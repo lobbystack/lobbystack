@@ -93,9 +93,6 @@ const nextConfig: NextConfig = {
   serverExternalPackages: process.env.NODE_ENV === "production"
     ? [
         "@lobbystack/telemetry/node",
-        "@opentelemetry/sdk-node",
-        "@opentelemetry/exporter-logs-otlp-grpc",
-        "@grpc/grpc-js",
       ]
     : [],
   turbopack: {

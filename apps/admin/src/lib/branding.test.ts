@@ -19,12 +19,12 @@ vi.mock("next/headers", () => ({ headers: async () => {
   if (!fixture.requestHeaders) throw new Error("`headers` was called outside a request scope.");
   return fixture.requestHeaders;
 } }));
-vi.mock("@lobbystack/domain", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@lobbystack/domain")>();
+vi.mock("@lobbystack/domain/brands", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@lobbystack/domain/brands")>();
   return { ...actual, resolveHostBrand: vi.fn(actual.resolveHostBrand), brandForHostReference: vi.fn(actual.brandForHostReference) };
 });
 
-const { brandForHostReference, resolveHostBrand } = await import("@lobbystack/domain");
+const { brandForHostReference, resolveHostBrand } = await import("@lobbystack/domain/brands");
 const { brandingSnapshot, buildTimeBrandingSnapshot, forgetCachedBranding, loadPartnerBrand, loadRequestBrand, loadRequestEmailBrand, requireRequestBrand } = await import("./branding");
 
 const partnerId = "5b1f6c43-34a5-4a8e-9a43-6c1f8d5f1c11";

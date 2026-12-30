@@ -1,4 +1,4 @@
-import twilio from "twilio";
+import { createHmac, timingSafeEqual } from "node:crypto";
 
 /** Restore the configured public endpoint while retaining the exact signed query. */
 export function resolveTwilioWebhookUrl(requestUrl: string, publicEndpoint?: string): string {
@@ -9,6 +9,33 @@ export function resolveTwilioWebhookUrl(requestUrl: string, publicEndpoint?: str
   return endpoint.toString();
 }
 
+function expectedSignature(authToken: string, url: string, params: Record<string, string>): string {
+  const payload = Object.keys(params)
+    .sort()
+    .reduce((acc, key) => `${acc}${key}${params[key] ?? ""}`, url);
+  return createHmac("sha1", authToken).update(payload, "utf8").digest("base64");
+}
+
+function matchesSignature(provided: Buffer, expected: string): boolean {
+  const expectedBytes = Buffer.from(expected, "utf8");
+  return provided.length === expectedBytes.length && timingSafeEqual(provided, expectedBytes);
+}
+
+function withStandardPort(parsed: URL): string {
+  if (parsed.port) return parsed.toString();
+  const port = parsed.protocol === "https:" ? ":443" : ":80";
+  const credentials = parsed.username
+    ? `${parsed.username}${parsed.password ? `:${parsed.password}` : ""}@`
+    : "";
+  return `${parsed.protocol}//${credentials}${parsed.host}${port}${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+function withoutPort(parsed: URL): string {
+  const copy = new URL(parsed);
+  copy.port = "";
+  return copy.toString();
+}
+
 export function validateTwilioSignature(input: {
   authToken: string | null | undefined;
   signatureHeader: string | null | undefined;
@@ -16,5 +43,19 @@ export function validateTwilioSignature(input: {
   params: Record<string, string>;
 }): boolean {
   if (!input.authToken || !input.signatureHeader) return false;
-  return twilio.validateRequest(input.authToken, input.signatureHeader, input.url, input.params);
+  let parsed: URL;
+  try {
+    parsed = new URL(input.url);
+  } catch {
+    return false;
+  }
+
+  const provided = Buffer.from(input.signatureHeader, "utf8");
+  const candidates = new Set<string>([input.url, withoutPort(parsed), withStandardPort(parsed)]);
+  for (const candidate of candidates) {
+    if (matchesSignature(provided, expectedSignature(input.authToken, candidate, input.params))) {
+      return true;
+    }
+  }
+  return false;
 }

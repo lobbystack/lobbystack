@@ -22,7 +22,7 @@ The admin reaches the worker's private hostname through `WORKER_INTERNAL_URL` to
 
 ## Configure shared variables
 
-- Database: `DATABASE_URL` for the service's main role, plus a `LOBBYSTACK_<ROLE>_PASSWORD` for each other role the service uses. Services build those role URLs from `DATABASE_URL`'s host. Set `LOBBYSTACK_<ROLE>_DATABASE_URL` only to point a role at a different host. The migrator connects with `DATABASE_URL` as given.
+- Database: `DATABASE_URL` for the service's main role, plus a `LOBBYSTACK_<ROLE>_PASSWORD` for each other role the service uses. Services build those role URLs from `DATABASE_URL`'s host. Set `LOBBYSTACK_<ROLE>_DATABASE_URL` only to point a role at a different host. The migrator connects with `DATABASE_URL` as given. Role pools default to 6 connections for `lobbystack_app` and `lobbystack_worker` and 4 for `lobbystack_auth` and `lobbystack_dispatcher`; override any role with `LOBBYSTACK_<ROLE>_POOL_MAX`. On low-memory deployments, start Postgres with `-c shared_buffers=32MB -c work_mem=2MB -c maintenance_work_mem=16MB -c max_connections=35 -c effective_cache_size=128MB`.
 - Redis: `REDIS_URL` and an environment-specific `REDIS_PREFIX`.
 - Security: `BETTER_AUTH_SECRET`, `INTERNAL_SERVICE_SECRET`, `INTERNAL_SERVICE_TOKEN`, `ENCRYPTION_KEY`, and `OTP_HASH_SECRET`. Admin and worker both need `INTERNAL_SERVICE_TOKEN` for call handoff.
 - GPT-Live: `LIVE_PROTOTYPE_ENABLED=true` and `OPENAI_API_KEY` on admin and worker, `OPENAI_WEBHOOK_SECRET` and `WORKER_INTERNAL_URL` on admin, and `TWILIO_SIP_TRUNK_SID` on worker. See [the voice runtime](../voice/runtime.md).

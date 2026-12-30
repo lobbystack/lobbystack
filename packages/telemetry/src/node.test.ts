@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createServer } from "node:http";
 
-import { exceptionCaptureEnabled, forceFlushTelemetryLogs, getLogger, telemetryRelease, traceSampleRatio, initializeTelemetry, isStorageHttpRequest, redactExportAttributes, redactExportLogValue, redactOtelExceptionText, registerStorageHttpEndpoint, shutdownTelemetry } from "./node";
+import { exceptionCaptureEnabled, forceFlushTelemetryLogs, getLogger, injectTraceContext, telemetryRelease, traceSampleRatio, initializeTelemetry, isStorageHttpRequest, redactExportAttributes, redactExportLogValue, redactOtelExceptionText, registerStorageHttpEndpoint, shutdownTelemetry, withExtractedTraceContext, withSpan } from "./node";
 
 afterEach(async () => {
   vi.unstubAllEnvs();
@@ -154,7 +154,7 @@ describe("OTel exception redaction", () => {
     }
   });
 
-  it("explicitly flushes logs owned by NodeSDK", async () => {
+  it("explicitly flushes logs owned by the logger provider", async () => {
     const paths: string[] = [];
     const receiver = createServer(async (request, response) => {
       for await (const _chunk of request) { /* Drain the request before responding. */ }
@@ -218,6 +218,55 @@ describe("OTel exception redaction", () => {
       await shutdownTelemetry();
       consoleError.mockRestore();
       consoleWarn.mockRestore();
+      await new Promise<void>((resolve, reject) => receiver.close((error) => error ? reject(error) : resolve()));
+    }
+  });
+
+  it("propagates W3C trace context across async spans and exports redacted traces", async () => {
+    const traceBodies: string[] = [];
+    const receiver = createServer(async (request, response) => {
+      let body = "";
+      for await (const chunk of request) body += String(chunk);
+      if (request.url === "/v1/traces") traceBodies.push(body);
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end("{}");
+    });
+
+    await new Promise<void>((resolve, reject) => {
+      receiver.once("error", reject);
+      receiver.listen(0, "127.0.0.1", resolve);
+    });
+    const address = receiver.address();
+    if (!address || typeof address === "string") throw new Error("OTLP test receiver did not start.");
+
+    try {
+      vi.stubEnv("OTEL_TRACES_SAMPLER", "always_on");
+      await initializeTelemetry({ endpoint: `http://127.0.0.1:${address.port}`, serviceName: "lobbystack-test" });
+
+      const carrier: Record<string, string | undefined> = {};
+      let parentTraceId = "";
+      let childTraceId = "";
+      await withSpan("parent.op", { attributes: { "customer.email": "person@example.com" } }, async (span) => {
+        parentTraceId = span.spanContext().traceId;
+        injectTraceContext(carrier);
+      });
+      await withExtractedTraceContext(carrier, async () => {
+        await withSpan("child.op", {}, async (span) => {
+          childTraceId = span.spanContext().traceId;
+        });
+      });
+
+      expect(carrier.traceparent).toMatch(/^00-[0-9a-f]{32}-[0-9a-f]{16}-01$/);
+      expect(childTraceId).toBe(parentTraceId);
+
+      await shutdownTelemetry();
+
+      const exported = traceBodies.join("\n");
+      expect(exported).toContain("parent.op");
+      expect(exported).toContain("child.op");
+      expect(exported).not.toContain("person@example.com");
+    } finally {
+      await shutdownTelemetry();
       await new Promise<void>((resolve, reject) => receiver.close((error) => error ? reject(error) : resolve()));
     }
   });

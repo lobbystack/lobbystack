@@ -1,4 +1,6 @@
-import { configuredPlatformKeys, disableRemovedPlatformKeyWebhooks, PlatformKeyConfigError, type DomainContext } from "@lobbystack/domain";
+import type { DomainContext } from "@lobbystack/domain";
+import { configuredPlatformKeys, PlatformKeyConfigError } from "@lobbystack/domain/publicApi/platformKeys";
+import { disableRemovedPlatformKeyWebhooks } from "@lobbystack/domain/publicApi/webhooks";
 
 import { getDatabase } from "./databases";
 import { shouldAssertAdminDatabaseRoles, type AdminStartupContext } from "./startup-role-assertion";

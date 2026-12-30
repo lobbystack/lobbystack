@@ -22,6 +22,7 @@
       "@lobbystack/contracts": ["../../packages/contracts/src"],
       "@lobbystack/db": ["../../packages/db/src"],
       "@lobbystack/domain": ["../../packages/domain/src"],
+      "@lobbystack/domain/*": ["../../packages/domain/src/server/*"],
       "@lobbystack/jobs": ["../../packages/jobs/src"],
       "@lobbystack/providers": ["../../packages/providers/src"],
       "@lobbystack/providers/*": ["../../packages/providers/src/*"],

@@ -3,8 +3,39 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/domain/src/index.js",
   "types": "./dist/domain/src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/domain/src/index.d.ts",
+      "import": "./dist/domain/src/index.js"
+    },
+    "./brands": {
+      "types": "./dist/domain/src/server/brands.d.ts",
+      "import": "./dist/domain/src/server/brands.js"
+    },
+    "./numberTrialMarks": {
+      "types": "./dist/domain/src/server/numberTrialMarks.d.ts",
+      "import": "./dist/domain/src/server/numberTrialMarks.js"
+    },
+    "./partners": {
+      "types": "./dist/domain/src/server/partners.d.ts",
+      "import": "./dist/domain/src/server/partners.js"
+    },
+    "./publicApi/platformKeys": {
+      "types": "./dist/domain/src/server/publicApi/platformKeys.d.ts",
+      "import": "./dist/domain/src/server/publicApi/platformKeys.js"
+    },
+    "./publicApi/webhooks": {
+      "types": "./dist/domain/src/server/publicApi/webhooks.d.ts",
+      "import": "./dist/domain/src/server/publicApi/webhooks.js"
+    },
+    "./startupConfig": {
+      "types": "./dist/domain/src/server/startupConfig.d.ts",
+      "import": "./dist/domain/src/server/startupConfig.js"
+    }
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",

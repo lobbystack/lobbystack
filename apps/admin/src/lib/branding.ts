@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { brandForHostReference, forgetCachedBrands, hostBrandFromEnvironment } from "@lobbystack/domain";
+import { brandForHostReference, forgetCachedBrands, hostBrandFromEnvironment } from "@lobbystack/domain/brands";
 import { HOST_EMAIL_BRAND, emailBrandReferenceFor, parseDeploymentMode, readBrandingEnvironment, type Brand, type EmailBrandReference } from "@lobbystack/shared";
 
 import { listenForBrandChangesOnce, redisBrandChanges } from "./brand-changes";

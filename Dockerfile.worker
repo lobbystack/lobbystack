@@ -29,6 +29,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 
 ARG SERVICE_VERSION=development
 ENV NODE_ENV=production
+ENV MALLOC_ARENA_MAX=2
 ENV SERVICE_VERSION=$SERVICE_VERSION
 LABEL org.opencontainers.image.revision=$SERVICE_VERSION
 WORKDIR /app
@@ -43,4 +44,4 @@ COPY --from=build --chown=lobbystack:lobbystack /prod/worker/ ./
 USER lobbystack
 EXPOSE 3002
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=12 CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3002)+'/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "dist/runtime/index.js"]
+CMD ["node", "--optimize-for-size", "--max-old-space-size=256", "dist/runtime/index.js"]

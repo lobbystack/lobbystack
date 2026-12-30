@@ -12,13 +12,14 @@ import { logs, SeverityNumber, type AnyValue, type AnyValueMap, type Logger } fr
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { resourceFromAttributes } from "@opentelemetry/resources";
-import { BatchLogRecordProcessor, type LogRecordProcessor } from "@opentelemetry/sdk-logs";
-import { PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
-import { NodeSDK } from "@opentelemetry/sdk-node";
-import { BatchSpanProcessor, ParentBasedSampler, TraceIdRatioBasedSampler, type ReadableSpan, type SpanProcessor } from "@opentelemetry/sdk-trace-base";
+import { registerInstrumentations } from "@opentelemetry/instrumentation";
 import { HttpInstrumentation } from "@opentelemetry/instrumentation-http";
 import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
+import { detectResources, envDetector, hostDetector, processDetector, resourceFromAttributes } from "@opentelemetry/resources";
+import { BatchLogRecordProcessor, LoggerProvider, type LogRecordProcessor } from "@opentelemetry/sdk-logs";
+import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
+import { BatchSpanProcessor, ParentBasedSampler, TraceIdRatioBasedSampler, type ReadableSpan, type SpanProcessor } from "@opentelemetry/sdk-trace-base";
+import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { format } from "node:util";
 import { PostHog } from "posthog-node";
@@ -46,7 +47,10 @@ export type TelemetryInitializationOptions = {
 
 export type TraceContextCarrier = Record<string, string | undefined>;
 
-let sdk: NodeSDK | undefined;
+let activeTracerProvider: NodeTracerProvider | undefined;
+let activeMeterProvider: MeterProvider | undefined;
+let activeLoggerProvider: LoggerProvider | undefined;
+let unregisterInstrumentations: (() => void) | undefined;
 let activeLogRecordProcessors: LogRecordProcessor[] = [];
 let initialized = false;
 let stopRuntimeMetrics: (() => void) | undefined;
@@ -152,17 +156,21 @@ export async function initializeTelemetry(
   }
   initialized = true;
 
+  if (process.env.OTEL_SDK_DISABLED?.trim().toLowerCase() === "true") {
+    return;
+  }
+
   const endpoint = (options.endpoint ?? process.env.OTEL_EXPORTER_OTLP_ENDPOINT)?.replace(/\/$/, "");
   if (!endpoint) {
     return;
   }
 
-  const resource = resourceFromAttributes({
+  const resource = detectResources({ detectors: [envDetector, processDetector, hostDetector] }).merge(resourceFromAttributes({
     "service.namespace": "lobbystack",
     "service.name": options.serviceName ?? process.env.OTEL_SERVICE_NAME ?? "lobbystack-service",
     "service.version": telemetryRelease(),
     "deployment.environment": process.env.NODE_ENV ?? "development",
-  });
+  }));
   // The OTLP exporters read OTEL_EXPORTER_OTLP_HEADERS from the environment.
   const logRecordProcessors: LogRecordProcessor[] = [
     {
@@ -178,21 +186,43 @@ export async function initializeTelemetry(
   ];
   activeLogRecordProcessors = logRecordProcessors;
 
-  sdk = new NodeSDK({
-    // OTEL_TRACES_SAMPLER wins when a deployment sets one.
-    ...(process.env.OTEL_TRACES_SAMPLER ? {} : { sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(traceSampleRatio()) }) }),
-    resource,
-    spanProcessors: [new RedactingSpanProcessor(), new BatchSpanProcessor(new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }))],
-    logRecordProcessors,
-    instrumentations: [new HttpInstrumentation({ ignoreOutgoingRequestHook: isStorageHttpRequest }), new UndiciInstrumentation({ ignoreRequestHook: isStorageHttpRequest })],
-    metricReader: new PeriodicExportingMetricReader({
-      exporter: new OTLPMetricExporter({ url: `${endpoint}/v1/metrics` }),
-      exportIntervalMillis: 15_000,
-    }),
-  });
-
   try {
-    await sdk.start();
+    const tracerProvider = new NodeTracerProvider({
+      // OTEL_TRACES_SAMPLER wins when a deployment sets one.
+      ...(process.env.OTEL_TRACES_SAMPLER ? {} : { sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(traceSampleRatio()) }) }),
+      resource,
+      spanProcessors: [new RedactingSpanProcessor(), new BatchSpanProcessor(new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }))],
+    });
+    tracerProvider.register();
+    activeTracerProvider = tracerProvider;
+
+    const meterProvider = new MeterProvider({
+      resource,
+      readers: [new PeriodicExportingMetricReader({
+        exporter: new OTLPMetricExporter({ url: `${endpoint}/v1/metrics` }),
+        exportIntervalMillis: 15_000,
+      })],
+    });
+    metrics.setGlobalMeterProvider(meterProvider);
+    activeMeterProvider = meterProvider;
+
+    const loggerProvider = new LoggerProvider({
+      resource,
+      processors: logRecordProcessors,
+    });
+    logs.setGlobalLoggerProvider(loggerProvider);
+    activeLoggerProvider = loggerProvider;
+
+    unregisterInstrumentations = registerInstrumentations({
+      instrumentations: [
+        new HttpInstrumentation({ ignoreOutgoingRequestHook: isStorageHttpRequest }),
+        new UndiciInstrumentation({ ignoreRequestHook: isStorageHttpRequest }),
+      ],
+      tracerProvider,
+      meterProvider,
+      loggerProvider,
+    });
+
     const delay = monitorEventLoopDelay({ resolution: 20 });
     delay.enable();
     const meter = getMeter("lobbystack-runtime");
@@ -240,12 +270,16 @@ export async function shutdownTelemetry(): Promise<void> {
   restoreConsole = undefined;
   stopRuntimeMetrics?.();
   stopRuntimeMetrics = undefined;
-  const activeSdk = sdk;
-  sdk = undefined;
+  unregisterInstrumentations?.();
+  unregisterInstrumentations = undefined;
+  const providers = [activeTracerProvider, activeMeterProvider, activeLoggerProvider].filter((provider): provider is NonNullable<typeof provider> => provider !== undefined);
+  activeTracerProvider = undefined;
+  activeMeterProvider = undefined;
+  activeLoggerProvider = undefined;
   activeLogRecordProcessors = [];
   initialized = false;
 
-  const shutdown = Promise.allSettled(activeSdk ? [activeSdk.shutdown()] : []);
+  const shutdown = Promise.allSettled(providers.map((provider) => provider.shutdown()));
   // The deadline only caps a stuck exporter. Clear it once the race settles,
   // and unref it, so it never keeps the process alive after a fast shutdown.
   let deadline: ReturnType<typeof setTimeout> | undefined;
@@ -257,7 +291,11 @@ export async function shutdownTelemetry(): Promise<void> {
   } finally {
     clearTimeout(deadline);
   }
+  trace.disable();
+  metrics.disable();
   logs.disable();
+  context.disable();
+  propagation.disable();
 }
 
 export async function forceFlushTelemetryLogs(): Promise<void> {

@@ -44,14 +44,14 @@ export function createQueue(
   queue: JobQueue,
   options: RedisClientOptions & Partial<QueueOptions> = {},
 ): Queue<JobEnvelope> {
-  const { url, prefix, ...queueOptions } = options;
+  const { url, prefix, connection, ...queueOptions } = options;
   return new Queue<JobEnvelope>(queue, {
     ...queueOptions,
     prefix: prefix ?? process.env.REDIS_PREFIX ?? "lobbystack",
-    connection: createRedisConnection({ ...(url !== undefined ? { url } : {}), ...(prefix !== undefined ? { prefix } : {}) }),
+    connection: connection ?? createRedisConnection({ ...(url !== undefined ? { url } : {}), ...(prefix !== undefined ? { prefix } : {}) }),
     defaultJobOptions: {
-      removeOnComplete: { age: 86_400, count: 1000 },
-      removeOnFail: { age: 604_800, count: 5000 },
+      removeOnComplete: { age: 3_600, count: 200 },
+      removeOnFail: { age: 604_800, count: 1000 },
       attempts: 5,
       backoff: { type: "exponential", delay: 1000 },
       ...(queueOptions.defaultJobOptions ?? {}),

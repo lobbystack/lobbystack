@@ -1,5 +1,5 @@
 import Redis from "ioredis";
-import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, type BrandChangePublisher } from "@lobbystack/domain";
+import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, type BrandChangePublisher } from "@lobbystack/domain/brands";
 
 import { reportServerError } from "./error-reporting";
 import { readyRedis } from "./redis";

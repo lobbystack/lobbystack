@@ -3,7 +3,9 @@ import type { Server } from "node:http";
 import { assertDatabaseRole, businesses, createDatabaseClient, createSchemaReadiness, databaseHealthCheck, enqueueOutbox, listSchedulerBusinesses, listSummaryBackfillBusinesses, withBusinessTransaction, withDispatcherTransaction } from "@lobbystack/db";
 import { createBusinessHoursExtractor, createBusinessProfileWriter, createCallSummarizer } from "@lobbystack/agent-core";
 import { DEFAULT_EMAIL_FROM, assertProductionSecrets, isMaintenanceMode, partnerFeatureWarnings, partnerFeatures } from "@lobbystack/shared";
-import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, logStartupConfig, recordPartnerTierBilling, type BrandChangePublisher } from "@lobbystack/domain";
+import { recordPartnerTierBilling } from "@lobbystack/domain";
+import { brandChangesChannel, encodeBrandChange, listenForBrandChanges, type BrandChangePublisher } from "@lobbystack/domain/brands";
+import { logStartupConfig } from "@lobbystack/domain/startupConfig";
 import { createQueue, createRedisConnection, createWorkerOptions, enqueueJob, isKnownJobType, jobQueues, type JobEnvelope, type JobQueue } from "@lobbystack/jobs";
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
 import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
@@ -158,9 +160,11 @@ async function main(): Promise<void> {
   // A subscribed connection runs nothing else, so the worker announces its own changes, such as a partner's domain going live, on the realtime one.
   const brandChangePublisher: BrandChangePublisher = { publish: async (change) => { await realtime.publish(brandChangesChannel(), encodeBrandChange(change)); } };
   listenForBrandChanges(brandChanges).catch((error: unknown) => console.warn(JSON.stringify({ event: "brand_changes.listen_failed", message: redactOtelExceptionText(error instanceof Error ? error.message : String(error)) })));
+  // Share one non-blocking Redis connection across every Queue producer; each Worker keeps its own blocking connection.
+  const queueConnection = createRedisConnection({ prefix: process.env.REDIS_PREFIX ?? "lobbystack" });
   const queues = new Map<JobQueue, ReturnType<typeof createQueue>>();
   for (const queueName of jobQueues) {
-    const queue = createQueue(queueName);
+    const queue = createQueue(queueName, { connection: queueConnection });
     queue.on("error", (error) => console.error(JSON.stringify({ event: "queue.error", queue: queueName, message: redactOtelExceptionText(error.message) })));
     queues.set(queueName, queue);
   }
@@ -361,7 +365,8 @@ async function main(): Promise<void> {
     // drain timeout. Both still need Redis, the database pools and the HTTP
     // server (for /internal/live/end), so those close after.
     await Promise.allSettled([liveCalls.drain(liveDrainTimeoutMs()), dispatchLoop, ...workers.map((worker) => worker.close())]);
-    await Promise.allSettled([...[...queues.values()].map((queue) => queue.close()), realtime.quit(), brandChanges.quit(), database.pool.end(), dispatcherDatabase.pool.end(), new Promise<void>((resolve) => health.close(() => resolve())), shutdownTelemetry()]);
+    await Promise.allSettled([...queues.values()].map((queue) => queue.close()));
+    await Promise.allSettled([queueConnection.quit(), realtime.quit(), brandChanges.quit(), database.pool.end(), dispatcherDatabase.pool.end(), new Promise<void>((resolve) => health.close(() => resolve())), shutdownTelemetry()]);
   };
   process.once("SIGINT", () => void shutdown().finally(() => process.exit(0)));
   process.once("SIGTERM", () => void shutdown().finally(() => process.exit(0)));

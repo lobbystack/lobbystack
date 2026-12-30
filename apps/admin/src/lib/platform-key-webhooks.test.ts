@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const sweep = vi.hoisted(() => vi.fn(async (_context: unknown, _input: { configuredPlatformKeyIds: readonly string[] }) => 0));
-vi.mock("@lobbystack/domain", async () => ({
-  ...(await import("../../../../packages/domain/src/server/publicApi/platformKeys")),
+vi.mock("@lobbystack/domain/publicApi/webhooks", () => ({
   disableRemovedPlatformKeyWebhooks: sweep,
 }));
 vi.mock("./databases", () => ({ getDatabase: (role: string) => ({ db: role }) }));

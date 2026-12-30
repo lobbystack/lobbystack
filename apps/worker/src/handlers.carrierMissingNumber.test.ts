@@ -11,11 +11,6 @@ import { createTwilioCarrier } from "@lobbystack/providers/twilio/twilioCarrier"
 import { TwilioProvider } from "@lobbystack/providers/twilio/twilioProvider";
 
 const mocks = vi.hoisted(() => {
-  // Twilio's client: every call on the number answers as the test says.
-  const numberResource = { fetch: vi.fn(), update: vi.fn(), remove: vi.fn() };
-  // The SIP trunk in TWILIO_SIP_TRUNK_SID, which confirms the credentials are this deployment's.
-  const trunkFetch = vi.fn();
-  const client = { incomingPhoneNumbers: vi.fn(() => numberResource), trunking: { v1: { trunks: vi.fn(() => ({ fetch: trunkFetch, phoneNumbers: Object.assign(vi.fn(() => ({ remove: vi.fn() })), { create: vi.fn() }) })) } } };
   // The worker's updates to phone_numbers: the reclaim's claim returns the number, and each set is kept.
   const sets: Array<Record<string, unknown>> = [];
   const claimed = { id: "", providerPhoneId: "PN1", carrier: "twilio" as string, e164: "+15145550100", reclaimReason: "trial" };
@@ -25,10 +20,9 @@ const mocks = vi.hoisted(() => {
       return { where: () => Object.assign(Promise.resolve([]), { returning: async () => [claimed] }) };
     } }),
   };
-  return { numberResource, trunkFetch, client, sets, claimed, tx };
+  return { sets, claimed, tx };
 });
 
-vi.mock("twilio", () => ({ default: vi.fn(() => mocks.client) }));
 vi.mock("@lobbystack/db", async (importOriginal) => ({
   ...await importOriginal<typeof import("@lobbystack/db")>(),
   withBusinessTransaction: async (_db: unknown, _scope: unknown, callback: (tx: unknown) => unknown) => await callback(mocks.tx),
@@ -43,25 +37,38 @@ vi.mock("@lobbystack/domain", async (importOriginal) => ({
 import { handleJob } from "./handlers";
 
 const env = { APP_BASE_URL: "https://app.example.test", TWILIO_ACCOUNT_SID: "AC_test", TWILIO_AUTH_TOKEN: "secret", TWILIO_SIP_TRUNK_SID: "TK1", TELNYX_API_KEY: "KEY", OPENAI_PROJECT_ID: "proj_abc", TELNYX_TEXML_APPLICATION_ID: "texml_1" };
-const notFound = () => Object.assign(new Error("The requested resource was not found"), { status: 404, code: 20404 });
-const serverError = () => Object.assign(new Error("Twilio is unavailable."), { status: 503 });
 
 /**
- * The real adapters over a fake carrier API. Twilio's comes from the mocked
- * client; Telnyx answers every request with `status`, except the TeXML
- * application in TELNYX_TEXML_APPLICATION_ID, which answers with `account`.
+ * The real adapters over a fake carrier API. Every request on the number
+ * answers with `numberStatus`, while the account check (SIP trunk on Twilio,
+ * TeXML application on Telnyx) answers with `account`.
  */
-function carrier(id: CarrierId, telnyxStatus = 404, account: number | "unreachable" = 200): CarrierAdapters {
-  if (id === "twilio") return createTwilioCarrier(env, new TwilioProvider({ accountSid: "AC_test", authToken: "secret" }))!;
-  const fetch = (async (input: URL | RequestInfo) => {
+function carrier(id: CarrierId, numberStatus = 404, account: number | "unreachable" = 200): CarrierAdapters {
+  if (id === "twilio") {
+    const fakeFetch = (async (input: URL | RequestInfo) => {
+      const url = String(input);
+      if (url.includes("/Trunks/TK1")) {
+        if (account === "unreachable") throw Object.assign(new Error("getaddrinfo ENOTFOUND trunking.twilio.com"), { code: "ENOTFOUND" });
+        if (account === 200) return new Response(JSON.stringify({ sid: "TK1" }), { status: 200 });
+        return new Response(
+          JSON.stringify(account === 401 ? { code: 20003, message: "Authenticate" } : { code: 20404, message: "The requested resource was not found" }),
+          { status: account },
+        );
+      }
+      if (numberStatus === 404) return new Response(JSON.stringify({ code: 20404, message: "The requested resource was not found" }), { status: 404 });
+      return new Response(JSON.stringify({ message: "Twilio is unavailable." }), { status: numberStatus });
+    }) as typeof globalThis.fetch;
+    return createTwilioCarrier(env, new TwilioProvider({ accountSid: "AC_test", authToken: "secret", fetch: fakeFetch }))!;
+  }
+  const fakeFetch = (async (input: URL | RequestInfo) => {
     if (String(input).includes("/texml_applications/texml_1")) {
       if (account === "unreachable") throw new TypeError("fetch failed");
       if (account === 200) return new Response(JSON.stringify({ data: { id: "texml_1" } }));
       return new Response(JSON.stringify({ errors: [{ code: account === 401 ? "10009" : "10005" }] }), { status: account });
     }
-    return new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: telnyxStatus });
+    return new Response(JSON.stringify({ errors: [{ code: "10005", title: "Resource not found" }] }), { status: numberStatus });
   }) as typeof globalThis.fetch;
-  return createTelnyxCarrier(env, { client: new TelnyxClient({ apiKey: "KEY", fetch }) })!;
+  return createTelnyxCarrier(env, { client: new TelnyxClient({ apiKey: "KEY", fetch: fakeFetch }) })!;
 }
 const telephony = (adapters: CarrierAdapters) => ({ forNumber: (id: string | null | undefined) => (id === adapters.carrier ? adapters : undefined) }) as never;
 const job = (type: JobEnvelope["type"], businessId: string | null, payload: Record<string, unknown>): JobEnvelope => ({ jobId: randomUUID(), type, queue: "maintenance", businessId, payload, trace: {}, idempotencyKey: randomUUID(), scheduled: false });
@@ -69,16 +76,10 @@ const domain = { db: {} as never };
 
 beforeEach(() => {
   mocks.sets.length = 0;
-  mocks.numberResource.fetch.mockRejectedValue(notFound());
-  mocks.numberResource.update.mockRejectedValue(notFound());
-  mocks.numberResource.remove.mockRejectedValue(notFound());
-  mocks.trunkFetch.mockResolvedValue({ sid: "TK1" });
 });
 
 /** Makes the account check fail as `failure` says, on both carriers' adapters. */
 function unconfirmedCarrier(id: CarrierId, failure: 404 | 401 | "unreachable"): CarrierAdapters {
-  if (failure === "unreachable") mocks.trunkFetch.mockRejectedValue(Object.assign(new Error("getaddrinfo ENOTFOUND trunking.twilio.com"), { code: "ENOTFOUND" }));
-  else mocks.trunkFetch.mockRejectedValue(failure === 401 ? Object.assign(new Error("Authenticate"), { status: 401, code: 20003 }) : notFound());
   return carrier(id, 404, failure);
 }
 const failures = (["twilio", "telnyx"] as const).flatMap((id) => ([404, 401, "unreachable"] as const).map((failure) => [id, failure] as const));
@@ -102,9 +103,8 @@ describe("phoneNumber.route on a number the carrier no longer has", () => {
   });
 
   it("fails as before on any other carrier error", async () => {
-    mocks.numberResource.fetch.mockRejectedValue(serverError());
     vi.mocked(desiredNumberRouting).mockResolvedValue({ mode: "fallback", providerPhoneId: "PN1", e164: "+15145550100", carrier: "twilio", carrierConnectionId: null });
-    await expect(handleJob(job("phoneNumber.route", randomUUID(), { phoneNumberId: randomUUID() }), { domain, telephony: telephony(carrier("twilio")) })).rejects.toThrow("Twilio is unavailable.");
+    await expect(handleJob(job("phoneNumber.route", randomUUID(), { phoneNumberId: randomUUID() }), { domain, telephony: telephony(carrier("twilio", 503)) })).rejects.toThrow("Twilio is unavailable.");
     vi.mocked(desiredNumberRouting).mockResolvedValue({ mode: "fallback", providerPhoneId: "PN1", e164: "+15145550100", carrier: "telnyx", carrierConnectionId: null });
     await expect(handleJob(job("phoneNumber.route", randomUUID(), { phoneNumberId: randomUUID() }), { domain, telephony: telephony(carrier("telnyx", 500)) })).rejects.toMatchObject({ name: "TelnyxApiError", status: 500 });
     expect(markNumberMissingAtCarrier).not.toHaveBeenCalled();
@@ -130,10 +130,9 @@ describe("phoneNumber.reclaim on a number the carrier no longer has", () => {
   });
 
   it("puts the number back and fails on any other carrier error", async () => {
-    mocks.numberResource.remove.mockRejectedValue(serverError());
     const phoneNumberId = randomUUID();
     Object.assign(mocks.claimed, { id: phoneNumberId, carrier: "twilio" });
-    await expect(handleJob(job("phoneNumber.reclaim", randomUUID(), { phoneNumberId }), { domain, telephony: telephony(carrier("twilio")) })).rejects.toThrow("Twilio is unavailable.");
+    await expect(handleJob(job("phoneNumber.reclaim", randomUUID(), { phoneNumberId }), { domain, telephony: telephony(carrier("twilio", 503)) })).rejects.toThrow("Twilio is unavailable.");
     expect(markNumberMissingAtCarrier).not.toHaveBeenCalled();
     expect(mocks.sets.map((values) => values.status)).toEqual(["reclaiming", "active"]);
   });
@@ -150,7 +149,6 @@ describe("phoneNumber.releaseDeleted on a number the carrier no longer has", () 
   });
 
   it("fails as before on any other carrier error", async () => {
-    mocks.numberResource.remove.mockRejectedValue(serverError());
-    await expect(handleJob(job("phoneNumber.releaseDeleted", null, { providerPhoneId: "PN1", e164: "+15145550100", carrier: "twilio" }), { domain, telephony: telephony(carrier("twilio")) })).rejects.toThrow("Twilio is unavailable.");
+    await expect(handleJob(job("phoneNumber.releaseDeleted", null, { providerPhoneId: "PN1", e164: "+15145550100", carrier: "twilio" }), { domain, telephony: telephony(carrier("twilio", 503)) })).rejects.toThrow("Twilio is unavailable.");
   });
 });

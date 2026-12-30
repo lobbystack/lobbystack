@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import { resolveTwilioWebhookUrl, validateTwilioSignature } from "./webhookSecurity";
 
-function sign(url: string, params: Record<string, string>): string {
+function sign(url: string, params: Record<string, string>, authToken = "auth-token"): string {
   const payload = `${url}${Object.keys(params).sort().map((key) => `${key}${params[key]}`).join("")}`;
-  return createHmac("sha1", "auth-token").update(payload, "utf8").digest("base64");
+  return createHmac("sha1", authToken).update(payload, "utf8").digest("base64");
 }
 
 describe("twilio webhook security", () => {
@@ -17,9 +17,41 @@ describe("twilio webhook security", () => {
 
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signature, url, params })).toBe(true);
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: `${signature}tampered`, url, params })).toBe(false);
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: "short", url, params })).toBe(false);
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signature, url, params: { ...params, Body: "Changed" } })).toBe(false);
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: null, url, params })).toBe(false);
     expect(validateTwilioSignature({ authToken: undefined, signatureHeader: signature, url, params })).toBe(false);
+  });
+
+  it("matches Twilio's official signature test vector", () => {
+    // From Twilio's webhook security reference.
+    const url = "https://mycompany.com/myapp.php?foo=1&bar=2";
+    const params = {
+      CallSid: "CA1234567890ABCDE",
+      Caller: "+14158675309",
+      Digits: "1234",
+      From: "+14158675309",
+      To: "+18005551212",
+    };
+    expect(validateTwilioSignature({
+      authToken: "12345",
+      signatureHeader: "RSOYDt4T1cUTdK1PDd93/VVr8B8=",
+      url,
+      params,
+    })).toBe(true);
+  });
+
+  it("handles empty params, unicode values, standard ports, and invalid URLs", () => {
+    const url = "https://example.com/twilio/voice";
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: sign(url, {}), url, params: {} })).toBe(true);
+
+    const unicodeParams = { Body: "Café — rendez-vous à 15h 🦷", From: "+33123456789" };
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: sign(url, unicodeParams), url, params: unicodeParams })).toBe(true);
+
+    const signedWithPort = sign("https://example.com:443/twilio/voice", unicodeParams);
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signedWithPort, url, params: unicodeParams })).toBe(true);
+
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: sign(url, {}), url: "not a url", params: {} })).toBe(false);
   });
 
   it("validates public callbacks behind a proxy without dropping or trusting unsigned query values", () => {

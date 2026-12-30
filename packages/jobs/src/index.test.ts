@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { jobEnvelopeSchema, jobQueues, jobTypes } from "@lobbystack/contracts";
 
-import { enqueueJob, createRedisConnection, createWorkerOptions, isKnownJobType, jobEnvelopeSchema as reexportedEnvelopeSchema, jobQueues as reexportedQueues, jobTypes as reexportedTypes, queueForJobType } from "./index";
+import { createQueue, enqueueJob, createRedisConnection, createWorkerOptions, isKnownJobType, jobEnvelopeSchema as reexportedEnvelopeSchema, jobQueues as reexportedQueues, jobTypes as reexportedTypes, queueForJobType } from "./index";
 
 const UUID_V5_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -46,6 +46,19 @@ describe("job queue contracts", () => {
     const connection = createRedisConnection({ prefix: "test-prefix" });
     expect(connection.options).toMatchObject({ protocol: 2, maxRetriesPerRequest: null, connectionName: "test-prefix:client" });
     connection.disconnect();
+  });
+
+  it("shares a caller-supplied Redis connection across queues and uses bounded retention defaults", async () => {
+    const shared = createRedisConnection({ prefix: "test-prefix" });
+    const critical = createQueue("critical", { prefix: "test-prefix", connection: shared });
+    const bulk = createQueue("bulk", { prefix: "test-prefix", connection: shared });
+    expect(critical.opts.connection).toBe(shared);
+    expect(bulk.opts.connection).toBe(shared);
+    expect(critical.defaultJobOptions.removeOnComplete).toEqual({ age: 3_600, count: 200 });
+    expect(critical.defaultJobOptions.removeOnFail).toEqual({ age: 604_800, count: 1000 });
+    await critical.close();
+    await bulk.close();
+    shared.disconnect();
   });
 });
 
