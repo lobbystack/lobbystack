@@ -591,9 +591,21 @@ describe.skipIf(!testUrl)("public API against PostgreSQL with RLS", () => {
     await expectApiError(deleteServiceForApi(context, a.caller, created.id), 404, "not_found");
     expect((await listServicesForApi(context, a.caller, { includeInactive: true })).map((service) => service.id)).not.toContain(created.id);
     const again = await createServiceForApi(context, a.caller, { name: "Color & Gloss", duration_minutes: 90 });
-    expect(again).toMatchObject({ slug: "color-gloss" });
+    expect(again).toMatchObject({ slug: "color-gloss", bookable: true });
     expect(again.id).not.toBe(created.id);
     expect(await admin!.db.select({ id: auditLogs.id }).from(auditLogs).where(and(eq(auditLogs.entityId, created.id), eq(auditLogs.eventType, "api.service.deleted")))).toHaveLength(1);
+
+    // Price-only items create without duration_minutes, appear in listServices, and fail availability/booking like inactive services.
+    const priceOnly = await createServiceForApi(context, a.caller, { name: "Brake pads", bookable: false, description: "Front ceramic set." });
+    expect(priceOnly).toMatchObject({ name: "Brake pads", bookable: false, duration_minutes: null, staff_ids: [] });
+    expect(apiServiceSchema.safeParse(priceOnly).success).toBe(true);
+    expect((await listServicesForApi(context, a.caller)).map((service) => service.id)).toEqual(expect.arrayContaining([again.id, priceOnly.id]));
+    await expectApiError(getAvailabilityForApi(context, a.caller, { serviceId: priceOnly.id, startDate: "2027-06-15" }), 400, "invalid_request");
+    await expectApiError(createAppointmentForApi(context, a.caller, { service_id: priceOnly.id, starts_at: "2027-06-15T14:00:00Z", contact_phone: "+14165550199", contact_name: "Ana" }), 400, "invalid_request");
+    await expectApiError(updateServiceForApi(context, a.caller, priceOnly.id, { bookable: true }), 400, "invalid_request");
+    expect(await updateServiceForApi(context, a.caller, priceOnly.id, { bookable: true, duration_minutes: 30 })).toMatchObject({ bookable: true, duration_minutes: 30 });
+    expect(await updateServiceForApi(context, a.caller, priceOnly.id, { bookable: false })).toMatchObject({ bookable: false, duration_minutes: null, staff_ids: [] });
+    await deleteServiceForApi(context, a.caller, priceOnly.id);
   });
 
   it("adds, changes, orders and deletes rules, refreshing the snapshot only when something changes", async () => {

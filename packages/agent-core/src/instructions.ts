@@ -48,8 +48,9 @@ function timeOffNote(timeOff: SnapshotEmployee["timeOff"], today: string): strin
 // time off. The booking tools check all three, so the list only has to say them.
 function employeeRoster(snapshot: BusinessContextSnapshot, employees: SnapshotEmployee[] = snapshot.employees ?? []): string {
   const today = DateTime.now().setZone(snapshot.timezone).toISODate()!;
+  const bookableServices = snapshot.services.filter((service) => service.bookable !== false);
   return employees.map((employee) => {
-    const services = snapshot.services.length > 1 && snapshot.services.every((service) => employee.services?.includes(service.name)) ? "all services" : employee.services?.join(", ") ?? "";
+    const services = bookableServices.length > 1 && bookableServices.every((service) => employee.services?.includes(service.name)) ? "all services" : employee.services?.join(", ") ?? "";
     const hours = employee.hours?.length ? `works ${weeklyHours({ hours: employee.hours }, { allDay: "all day" }).filter((line) => !line.endsWith(": closed")).join(", ")}` : "";
     const details = [services, hours, timeOffNote(employee.timeOff, today)].filter(Boolean).join("; ");
     return details ? `${employee.name} (${details})` : employee.name;
@@ -210,7 +211,9 @@ function liveBusinessFacts(snapshot: BusinessContextSnapshot, channel: Extract<A
   const timezone = snapshot.timezone;
   const closures = upcomingClosures(snapshot, now).slice(0, LIVE_MAX_CLOSURES);
   const allServices = serviceFacts(snapshot);
-  const services = allServices.slice(0, LIVE_MAX_SERVICES);
+  // Bookable services come first so a long parts or fees list can't push a bookable service out of GPT-Live's cap.
+  const orderedServices = [...allServices.filter((service) => service.bookable), ...allServices.filter((service) => !service.bookable)];
+  const services = orderedServices.slice(0, LIVE_MAX_SERVICES);
   const allEmployees = snapshot.employees ?? [];
   const employees = allEmployees.slice(0, LIVE_MAX_EMPLOYEES);
   const profile = businessProfile(snapshot);

@@ -63,6 +63,9 @@
   "language": {
     "title": "Dans quelle langue votre agent doit-il parler ?",
     "label": "Langue des appelants",
+    "aboutLabel": "Que fait votre entreprise ? (facultatif)",
+    "aboutPlaceholder": "Ex. Clinique dentaire à Montréal, du lundi au vendredi de 9 h à 17 h",
+    "aboutTitle": "Présentation de l'entreprise",
     "continue": "Continuer",
     "saving": "Enregistrement...",
     "submitFailed": "Impossible d'enregistrer pour le moment. Réessayez."
@@ -218,6 +221,14 @@
   },
   "meet": {
     "title": "Rencontrez votre agent",
+    "startTestCall": "Lancer un appel test",
+    "customize": "Paramètres de l'agent",
+    "chatTitle": "Testez votre agent par clavardage",
+    "prompts": {
+      "services": "Quels services proposez-vous ?",
+      "hours": "Quels sont vos horaires ?",
+      "booking": "Puis-je prendre rendez-vous ?"
+    },
     "name": "Nom de l'agent",
     "greeting": "Message d'accueil",
     "greetingNotice": "Les appels sont enregistrés et pris par une IA. Selon la loi applicable, il vous revient d'en informer les appelants.",

@@ -9,6 +9,7 @@ import type { DeploymentMode, TelemetryEventName } from "@lobbystack/telemetry";
 import { isUuid } from "@lobbystack/shared";
 import { useBranding } from "@/components/branding-provider";
 import { selectActiveBusiness } from "@/lib/active-business";
+import { clearPendingAnalyticsHandoff, isSensitiveAnalyticsRoute } from "@/lib/analytics-handoff";
 import { consumeAuthSuccess } from "@/lib/auth-success-analytics";
 import { initializeClientAnalytics } from "@/lib/client-analytics";
 import { consumePendingOnboardingBusiness } from "@/lib/onboarding-analytics";
@@ -16,14 +17,9 @@ import { consumePendingPartnerSignup } from "@/lib/partner-analytics";
 import { fetchPartnerSettings, partnerSettingsQueryKey } from "@/lib/partner-settings";
 import { consumePendingWorkspaceSwitch } from "@/lib/workspace-analytics";
 import { requestJson } from "@/lib/request-json";
-import { isPublicRoutePath, stripLocalePrefix } from "@/lib/locale-path";
+import { stripLocalePrefix } from "@/lib/locale-path";
 
-const SENSITIVE_APP_ROUTE_PATTERN = /^\/(demos|embed)(\/|$)/;
-
-/** Authentication, prospect demo, and widget surfaces never capture or record. */
-export function isSensitiveAnalyticsRoute(pathname: string): boolean {
-  return isPublicRoutePath(pathname) || SENSITIVE_APP_ROUTE_PATTERN.test(stripLocalePrefix(pathname));
-}
+export { isSensitiveAnalyticsRoute };
 
 const PAGE_EVENTS: ReadonlyArray<readonly [RegExp, TelemetryEventName]> = [
   [/^\/$/, "web.page.home_viewed"],
@@ -128,6 +124,7 @@ export function ProductAnalytics({ children }: { children?: ReactNode }) {
       telemetry.setOptOut(true);
       telemetry.setSensitiveRoute(sensitive);
       if (!sensitive && tenantId && consent?.telemetryEnabled === false) {
+        clearPendingAnalyticsHandoff();
         consumeAuthSuccess();
         if (partnerId) {
           consumePendingPartnerSignup(partnerId);
@@ -153,6 +150,7 @@ export function ProductAnalytics({ children }: { children?: ReactNode }) {
       // to the partner, never to a business the person had open before, whose
       // own setting may say no.
       posthog.identify(distinctId);
+      clearPendingAnalyticsHandoff();
       posthog.unregister("businessId");
       if (Object.keys(posthog.getGroups()).length > 0) posthog.resetGroups();
       posthog.register({ partnerId });
@@ -167,6 +165,7 @@ export function ProductAnalytics({ children }: { children?: ReactNode }) {
     // is updated for the active workspace and the identifier is registered as an
     // event property so historical attribution cannot depend on browser state.
     posthog.identify(distinctId);
+    clearPendingAnalyticsHandoff();
     posthog.unregister("partnerId");
     posthog.register({ businessId });
     posthog.group("business", businessGroup);

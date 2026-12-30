@@ -55,7 +55,9 @@ export const WEB_EVENT_NAMES = [
   "web.onboarding.trial_started",
   "web.onboarding.plan_checkout_started",
   "web.onboarding.attribution_submitted",
+  "web.onboarding.meet_viewed",
   "web.onboarding.meet_completed",
+  "web.chat.test_message_sent",
   "web.knowledge.upload_started",
   "web.knowledge.upload_completed",
   "web.integration.calendar_connect_started",
@@ -86,6 +88,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.snapshot_loaded",
   "voice.delegation_completed",
   "voice.call_latency_recorded",
+  "voice.call_insights_recorded",
   "voice.forwarding_detected",
   "voice.call_forwarded",
   "voice.concurrent_limit_reached",
@@ -368,7 +371,11 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
   "web.onboarding.plan_checkout_started": ["businessId", "deploymentMode", "plan"],
   "web.onboarding.plan_checkout_completed": ["businessId", "deploymentMode", "plan"],
   "web.onboarding.attribution_submitted": ["businessId", "deploymentMode", "source"],
+  // browserCallsAvailable: whether this browser can start a voice test call. hasWebsite: whether a website document exists.
+  "web.onboarding.meet_viewed": ["businessId", "deploymentMode", "browserCallsAvailable", "hasWebsite"],
   "web.onboarding.meet_completed": ["businessId", "deploymentMode"],
+  // surface: "onboarding_meet" or "dashboard". Never carries the message text.
+  "web.chat.test_message_sent": ["businessId", "deploymentMode", "surface"],
   "web.knowledge.upload_started": [
     "businessId",
     "deploymentMode",
@@ -517,6 +524,17 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "provider",
     "answerCount",
     "delegationCount",
+  ],
+  // Structured post-call insights saved on a voice session. Labels and counts only, never caller text.
+  "voice.call_insights_recorded": [
+    "businessId",
+    "deploymentMode",
+    "callId",
+    "intent",
+    "sentimentStart",
+    "sentimentEnd",
+    "keyFactCount",
+    "nextStepCount",
   ],
   "sms.inbound_received": [
     "businessId",

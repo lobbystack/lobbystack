@@ -920,12 +920,12 @@ export function VerifyPhoneFormSkeleton({ labels }: { labels: { mobileNumber: st
 
 /** Stands in for the test call and chat beside the Meet your agent form. */
 /** The test call's orb and start button while the panel learns whether this browser can call, sized like the orb so the chat stays put. */
-export function TestCallOrbSkeleton({ startLabel }: { startLabel: string }) {
+export function TestCallOrbSkeleton({ primary = false, startLabel }: { primary?: boolean; startLabel: string }) {
   return (
     <div aria-busy="true" className="relative -mt-10 flex aspect-square w-full max-w-80 shrink-0 items-center justify-center">
       <Skeleton aria-hidden="true" className="size-36 rounded-full" />
       <div className="absolute inset-x-0 top-1/2 mt-32 flex justify-center">
-        <Skeleton aria-hidden="true" className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 type-button whitespace-nowrap"><span className="invisible size-4 shrink-0" /><span className="invisible">{startLabel}</span></Skeleton>
+        <Skeleton aria-hidden="true" className={cn("inline-flex items-center rounded-full type-button whitespace-nowrap", primary ? "h-10 gap-2 px-5" : "h-8 gap-1.5 px-3")}><span className="invisible size-4 shrink-0" /><span className="invisible">{startLabel}</span></Skeleton>
       </div>
     </div>
   );
@@ -966,11 +966,17 @@ export function ReadingStatusSkeleton({ label }: { label: string }) {
   );
 }
 
-/** Stands in for the agent's name, voice, greeting and language on Meet your agent. */
-export function MeetFormSkeleton({ labels }: { labels: { name: string; voice: string; greeting: string; greetingNotice: string; language: string } }) {
+/** Stands in for the agent's name, voice (when browser calls are available), greeting and language on Meet your agent. */
+export function MeetFormSkeleton({ labels, showVoice = true }: { labels: { name: string; voice: string; greeting: string; greetingNotice: string; language: string }; showVoice?: boolean }) {
+  const fields = ([
+    ["name", "h-10 rounded-xl"],
+    ...(showVoice ? [["voice", "h-10 rounded-xl"]] as const : []),
+    ["greeting", "h-24 rounded-xl"],
+    ["language", "h-10 rounded-xl"],
+  ] as const);
   return (
-    <div aria-busy="true" className="flex flex-col gap-4">
-      {([["name", "h-10 rounded-xl"], ["voice", "h-10 rounded-xl"], ["greeting", "h-28 rounded-xl"], ["language", "h-10 rounded-xl"]] as const).map(([key, size]) => (
+    <div aria-busy="true" className="flex flex-col gap-3">
+      {fields.map(([key, size]) => (
         <div className="flex flex-col gap-2" key={key}>
           <span className="type-title">{labels[key]}</span>
           <Skeleton aria-hidden="true" className={`w-full ${size}`} />
@@ -1028,5 +1034,26 @@ export function MarketingEmailsSkeleton({ labels }: { labels: { title: string; l
         </Item>
       </Surface>
     </section>
+  );
+}
+
+/** Stands in for the post-call insights block under Outcome while a call loads. */
+export function CallInsightsSkeleton({ labels }: { labels: { keyFactsTitle: string; nextStepsTitle: string } }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton aria-hidden="true" className="h-5 w-24 rounded-full" />
+        <StatusSkeleton />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <HiddenTextSkeleton className="type-meta">{labels.keyFactsTitle}</HiddenTextSkeleton>
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <HiddenTextSkeleton className="type-meta">{labels.nextStepsTitle}</HiddenTextSkeleton>
+        <Skeleton className="h-4 w-3/5" />
+      </div>
+    </div>
   );
 }

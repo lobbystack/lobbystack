@@ -68,11 +68,12 @@ export async function syncCalendarEventTypes(
         }
         continue;
       }
-      // Another connection's event type with the same name keeps its own service.
-      const sameName = own ? undefined : rows.find((row) => row.syncSource === "manual" && nameKey(row.name) === nameKey(eventType.title));
+      // Another connection's event type with the same name keeps its own service. Price-only items stay unlinked.
+      const sameName = own ? undefined : rows.find((row) => row.syncSource === "manual" && row.bookable && nameKey(row.name) === nameKey(eventType.title));
       const price = eventType.price && eventType.price.currency.toUpperCase() === (business?.currency ?? "USD").toUpperCase() ? eventType.price.amountMinor : undefined;
       const fields = {
         name: eventType.title.trim().slice(0, 160),
+        bookable: true,
         durationMinutes: eventType.lengthInMinutes,
         ...(eventType.description?.trim() ? { description: eventType.description.trim().slice(0, 2_000) } : {}),
         // A price set on the event type replaces the service's; with none, the service keeps what the owner set.

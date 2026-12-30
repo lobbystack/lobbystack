@@ -1,4 +1,4 @@
-import { normalizeRuntimeLocale, type RuntimeLocale } from "@lobbystack/shared";
+import { normalizeRuntimeLocale, type CallInsights, type RuntimeLocale } from "@lobbystack/shared";
 
 export type ConversationSessionSummary =
   | { kind: "message_taking"; summary?: string }
@@ -77,10 +77,11 @@ const FALLBACK_SUMMARY: Record<CallSummaryLocale, { excerpt: string; empty: stri
   uk: { excerpt: "Підсумок дзвінка: ", empty: "Голосову розмову завершено." },
 };
 
-/** A model-written summary and caller name, before the domain validates them. */
+/** Model-written summary, caller name, and structured insights, before the domain validates them. */
 export type GeneratedCallSummary = {
   summary?: string | null;
   callerName?: string | null;
+  insights?: CallInsights | null;
 };
 
 const MAX_GENERATED_SUMMARY_LENGTH = 200;

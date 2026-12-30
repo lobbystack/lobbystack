@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { createBrowserTelemetry } from "@lobbystack/telemetry/browser";
+import { clearPendingAnalyticsHandoff } from "@/lib/analytics-handoff";
 import { resolveLocale } from "@/lib/locale";
 import { localizePublicPath } from "@/lib/locale-path";
 
@@ -23,6 +24,7 @@ export function useSignOut() {
         // Remove the prior operator and workspace association before the next
         // person uses this browser session. This is deliberately best-effort.
         try {
+          clearPendingAnalyticsHandoff();
           if (posthog.__loaded) {
             const telemetry = createBrowserTelemetry(posthog, { optedOut: false });
             telemetry.reset();

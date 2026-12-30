@@ -11,6 +11,7 @@ describe("service fields", () => {
     [{ durationMinutes: 1_441 }, "durationMinutes"],
     [{ durationMinutes: 0 }, "durationMinutes"],
     [{ durationMinutes: 1.5 }, "durationMinutes"],
+    [{ bookable: "yes" }, "bookable"],
     [{ name: " " }, "name"],
     [{ name: "x".repeat(161) }, "name"],
     [{ slug: "" }, "slug"],
@@ -20,5 +21,10 @@ describe("service fields", () => {
     const refusal = { status: 400, message: `${field} is invalid.` };
     await expect(createService(context, { ...valid, ...fields } as never)).rejects.toMatchObject(refusal);
     await expect(updateService(context, { userId: valid.userId, businessId: valid.businessId, serviceId: "svc_1", ...fields } as never)).rejects.toMatchObject(refusal);
+  });
+
+  it("requires durationMinutes on create only when bookable is true", async () => {
+    await expect(createService(context, { userId: valid.userId, businessId: valid.businessId, name: valid.name, slug: valid.slug, bookable: true })).rejects.toMatchObject({ status: 400, message: "durationMinutes is invalid." });
+    await expect(createService(context, { userId: valid.userId, businessId: valid.businessId, name: valid.name, slug: valid.slug })).rejects.toMatchObject({ status: 400, message: "durationMinutes is invalid." });
   });
 });

@@ -488,14 +488,17 @@ export function useWebVoiceCall({
         throw new Error("This browser does not support live voice calls.");
       }
 
-      localStream = await navigator.mediaDevices.getUserMedia({
+      // Acquire the microphone synchronously inside the click handler before any
+      // await or network request consumes the WebKit/Safari user-gesture token.
+      const mediaPromise = navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
           autoGainControl: true,
         },
       });
-      localStreamRef.current = localStream;
+
+      localStream = await mediaPromise;
       const stream = localStream;
       if (!stream) {
         throw new Error("This browser does not support microphone calls.");
@@ -504,6 +507,7 @@ export function useWebVoiceCall({
         stopAttemptResources();
         return;
       }
+      localStreamRef.current = stream;
       setStatus("connecting");
       const visitorId = getVisitorId();
 

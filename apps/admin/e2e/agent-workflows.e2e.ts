@@ -33,12 +33,24 @@ test("service, rule and knowledge editors persist changes and enforce read-only 
     await dialog.getByLabel(translations.sections.services.fields.title.label, { exact: true }).fill("Consultation parity");
     await dialog.getByLabel(translations.sections.services.fields.duration.label, { exact: true }).fill("45");
     await dialog.getByLabel(translations.sections.services.fields.content.label, { exact: true }).fill("Service workflow description");
-    await dialog.getByRole("switch").click();
+    await dialog.getByRole("switch", { name: translations.sections.services.fields.active.label, exact: true }).click();
     await dialog.getByRole("button", { name: translations.actions.save, exact: true }).click();
     await expect(dialog).toBeHidden();
     const catalogUrl = `${baseURL}/api/catalog?businessId=${businessId}`;
     const saved = (await (await context.request.get(catalogUrl)).json()).services.find((service: { name: string }) => service.name === "Consultation parity");
-    expect(saved).toMatchObject({ name: "Consultation parity", durationMinutes: 45, active: false });
+    expect(saved).toMatchObject({ name: "Consultation parity", bookable: true, durationMinutes: 45, active: false });
+
+    // Price-only item: turning off "Can be booked" hides duration and shows the Price only badge in the table.
+    await page.getByRole("button", { name: translations.sections.services.addKnowledge, exact: true }).click();
+    await dialog.getByLabel(translations.sections.services.fields.title.label, { exact: true }).fill("Frais de diagnostic");
+    await dialog.getByRole("switch", { name: translations.sections.services.fields.bookable.label, exact: true }).click();
+    await expect(dialog.getByLabel(translations.sections.services.fields.duration.label, { exact: true })).toBeHidden();
+    await dialog.getByRole("button", { name: translations.actions.add, exact: true }).click();
+    await expect(dialog).toBeHidden();
+    const priceOnlyRow = page.getByRole("row").filter({ hasText: "Frais de diagnostic" });
+    await expect(priceOnlyRow.getByText(translations.sections.services.priceOnly, { exact: true })).toBeVisible();
+    const savedPriceOnly = (await (await context.request.get(catalogUrl)).json()).services.find((service: { name: string }) => service.name === "Frais de diagnostic");
+    expect(savedPriceOnly).toMatchObject({ name: "Frais de diagnostic", bookable: false, durationMinutes: null, active: true });
     await page.reload();
     await page.getByText("Consultation parity", { exact: true }).click();
     await expect(dialog.getByLabel(translations.sections.services.fields.duration.label, { exact: true })).toHaveValue("45");

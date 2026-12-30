@@ -31,8 +31,28 @@ describe("the language question", () => {
 
     const save = fetchMock.mock.calls.find(([url]) => url === "/api/agent");
     expect(JSON.parse(String(save?.[1]?.body))).toEqual({ locale: "fr" });
+    expect(fetchMock.mock.calls.some(([url]) => url.startsWith("/api/knowledge/snippets"))).toBe(false);
     const stage = fetchMock.mock.calls.find(([url]) => url.startsWith("/api/onboarding/stage?"));
     expect(JSON.parse(String(stage?.[1]?.body))).toEqual({ to: "attribution" });
     telemetryRef.current!.expectEvent("web.onboarding.language_submitted", { businessId: "business", locale: "fr" });
+  });
+
+  it("saves the optional business overview as a knowledge snippet when provided", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
+    client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true, defaultLocale: "en" }] });
+    const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) => Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<QueryClientProvider client={client}><OnboardingLanguageSurface /></QueryClientProvider>);
+
+    await userEvent.type(screen.getByLabelText("language.aboutLabel"), "Family dentist open weekdays 9 to 5.");
+    await userEvent.click(screen.getByRole("button", { name: "language.continue" }));
+    await waitFor(() => expect(replace).toHaveBeenCalledWith("/onboarding/attribution"));
+
+    const snippet = fetchMock.mock.calls.find(([url]) => url === "/api/knowledge/snippets?businessId=business");
+    expect(snippet?.[1]?.method).toBe("POST");
+    expect(JSON.parse(String(snippet?.[1]?.body))).toEqual({
+      title: "language.aboutTitle",
+      content: "Family dentist open weekdays 9 to 5.",
+    });
   });
 });

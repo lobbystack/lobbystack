@@ -6553,7 +6553,7 @@
       "get": {
         "operationId": "listServices",
         "summary": "List services",
-        "description": "Lists the active services customers can book. Deleted services never appear.",
+        "description": "Lists active bookable services and price-only items. Deleted items never appear.",
         "tags": [
           "Business"
         ],
@@ -6679,7 +6679,7 @@
       "post": {
         "operationId": "createService",
         "summary": "Add a service",
-        "description": "Adds a service customers can book and the receptionist can offer.",
+        "description": "Adds a service the receptionist can quote and, when bookable is true, book.",
         "tags": [
           "Business"
         ],
@@ -6823,7 +6823,7 @@
       "patch": {
         "operationId": "updateService",
         "summary": "Update a service",
-        "description": "Changes the fields sent. Values the service already has change nothing. A service linked to a Cal.com or Calendly event type takes its name, description and duration_minutes from it, so changing them is a 422.",
+        "description": "Changes the fields sent. Values the service already has change nothing. A service linked to a Cal.com or Calendly event type stays bookable and takes its name, description and duration_minutes from it, so changing them is a 422.",
         "tags": [
           "Business"
         ],
@@ -17577,13 +17577,25 @@
             ]
           },
           "duration_minutes": {
-            "type": "integer",
-            "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How long an appointment lasts in minutes, or null for a price-only item."
+          },
+          "bookable": {
+            "type": "boolean",
+            "description": "true: callers can book appointments for it. false: a price-only item the receptionist quotes without offering a time."
           },
           "active": {
             "type": "boolean",
-            "description": "Only active services can be booked. GET /services lists the others only with include_inactive=true."
+            "description": "Only active items are offered by the receptionist. GET /services lists the others only with include_inactive=true."
           },
           "staff_ids": {
             "type": "array",
@@ -17592,7 +17604,7 @@
               "format": "uuid",
               "description": "Stable identifier (UUID)."
             },
-            "description": "The staff members who take this service. Empty means every active staff member does."
+            "description": "The staff members who take this service. Empty means every active staff member does, or the item is not bookable."
           },
           "calendar_event_type_id": {
             "description": "The Cal.com or Calendly event type the service follows, or null. Read-only.",
@@ -17607,7 +17619,7 @@
               "calendar",
               "manual"
             ],
-            "description": "calendar: the event type sets the name, length and description, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."
+            "description": "calendar: the event type sets the name, length, description and bookable status, its open times and who takes it, so changing those fields is a 422. manual: set here and in the dashboard. Read-only."
           },
           "created_at": {
             "type": "string",
@@ -17626,6 +17638,7 @@
           "slug",
           "description",
           "duration_minutes",
+          "bookable",
           "active",
           "staff_ids",
           "calendar_event_type_id",
@@ -17657,18 +17670,29 @@
             "minLength": 1,
             "maxLength": 2000
           },
+          "bookable": {
+            "description": "Defaults to true. false adds a price-only item with no appointment duration or staff assignments.",
+            "type": "boolean"
+          },
           "duration_minutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1440,
-            "description": "How long an appointment for it lasts, from 1 minute to 24 hours."
+            "description": "How long an appointment for it lasts, from 1 minute to 24 hours. Required when bookable is true; omit or send null when bookable is false.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "active": {
             "description": "Defaults to true.",
             "type": "boolean"
           },
           "staff_ids": {
-            "description": "The staff members who take it. Leave it out, or send [], to let every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked.",
+            "description": "The staff members who take it. Leave it out, or send [], to let every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked. Only for bookable services.",
             "maxItems": 100,
             "type": "array",
             "items": {
@@ -17679,8 +17703,7 @@
           }
         },
         "required": [
-          "name",
-          "duration_minutes"
+          "name"
         ],
         "additionalProperties": false
       },
@@ -17713,18 +17736,29 @@
               }
             ]
           },
+          "bookable": {
+            "description": "false turns it into a price-only item and clears its duration and staff assignments. true requires duration_minutes.",
+            "type": "boolean"
+          },
           "duration_minutes": {
-            "description": "How long an appointment for it lasts, from 1 minute to 24 hours.",
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1440
+            "description": "How long an appointment for it lasts, from 1 minute to 24 hours. Required when bookable is true.",
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1440
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "active": {
-            "description": "false stops new bookings for it without deleting it.",
+            "description": "false stops the receptionist from offering it without deleting it.",
             "type": "boolean"
           },
           "staff_ids": {
-            "description": "Replaces who takes it. [] lets every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked.",
+            "description": "Replaces who takes it. [] lets every active staff member take it. Inactive staff don't take bookings, so a service whose staff are all inactive can't be booked. Only for bookable services.",
             "maxItems": 100,
             "type": "array",
             "items": {

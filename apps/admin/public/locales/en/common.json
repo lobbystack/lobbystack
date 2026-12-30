@@ -118,6 +118,7 @@
     "connecting": "Connecting...",
     "hangUp": "Hang up",
     "upgrade": "Upgrade plan",
+    "useChatInstead": "Test in chat instead",
     "status": {
       "idle": "Ready when you are",
       "requesting_microphone": "Asking for microphone access",

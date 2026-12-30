@@ -33,11 +33,19 @@ const transcript = [
   { speaker: "assistant", text: "Yes, we're open from 9 to 5 on Friday." },
 ];
 
+const validInsights = {
+  intent: "hours_or_location" as const,
+  keyFacts: ["Looking for Friday hours"],
+  nextSteps: [],
+  sentimentStart: "neutral" as const,
+  sentimentEnd: "positive" as const,
+};
+
 describe("summarizeCall", () => {
-  it("returns the structured summary, caller name, and usage", async () => {
+  it("returns the structured summary, caller name, insights, and usage", async () => {
     const calls: GenerateOptions[] = [];
     const result = await summarizeCall({
-      model: mockModel(JSON.stringify({ summary: "Asked about Friday hours; told the office is open 9 to 5.", callerName: "Marie" }), calls),
+      model: mockModel(JSON.stringify({ summary: "Asked about Friday hours; told the office is open 9 to 5.", callerName: "Marie", ...validInsights }), calls),
       transcript,
       locale: "en",
       environment: { AI_CHAT_MODEL: "chat-model" },
@@ -45,34 +53,72 @@ describe("summarizeCall", () => {
     expect(result).toMatchObject({
       summary: "Asked about Friday hours; told the office is open 9 to 5.",
       callerName: "Marie",
+      insights: validInsights,
       usage: { provider: "openai", model: "chat-model", inputTokens: 420, outputTokens: 30 },
     });
     expect(calls[0]?.responseFormat).toMatchObject({ type: "json", name: "call_summary" });
     expect(promptText(calls[0]!)).toContain("in English");
   });
 
-  it("asks for a French summary for French businesses", async () => {
+  it("asks for insights in the business language separately from the summary language", async () => {
     const calls: GenerateOptions[] = [];
     const result = await summarizeCall({
-      model: mockModel(JSON.stringify({ summary: "A demandé les heures du vendredi; ouvert de 9 h à 17 h.", callerName: null }), calls),
+      model: mockModel(JSON.stringify({
+        summary: "A demandé les heures du vendredi; ouvert de 9 h à 17 h.",
+        callerName: null,
+        intent: "hours_or_location",
+        keyFacts: ["Asked about Friday hours"],
+        nextSteps: ["Follow up by email"],
+        sentimentStart: "negative",
+        sentimentEnd: "neutral",
+      }), calls),
       transcript: [{ speaker: "caller", text: "Bonjour, êtes-vous ouverts vendredi?" }],
       locale: "fr",
+      insightsLocale: "en",
     });
     expect(result.summary).toBe("A demandé les heures du vendredi; ouvert de 9 h à 17 h.");
     expect(result.callerName).toBeNull();
-    expect(promptText(calls[0]!)).toContain("in French");
+    expect(result.insights).toEqual({
+      intent: "hours_or_location",
+      keyFacts: ["Asked about Friday hours"],
+      nextSteps: ["Follow up by email"],
+      sentimentStart: "negative",
+      sentimentEnd: "neutral",
+    });
+    expect(promptText(calls[0]!)).toContain('Write \\"summary\\" in French');
+    expect(promptText(calls[0]!)).toContain('Write \\"keyFacts\\" in English');
+    expect(promptText(calls[0]!)).toContain('Write \\"nextSteps\\" in English');
   });
 
   it("asks for a Spanish or Serbian summary for businesses in those languages", async () => {
     for (const [locale, language] of [["es", "in Spanish"], ["sr", "in Serbian (Latin script)"]] as const) {
       const calls: GenerateOptions[] = [];
-      await summarizeCall({ model: mockModel(JSON.stringify({ summary: "Pitao za radno vreme petkom.", callerName: null }), calls), transcript, locale });
+      await summarizeCall({ model: mockModel(JSON.stringify({ summary: "Pitao za radno vreme petkom.", callerName: null, ...validInsights }), calls), transcript, locale });
       expect(promptText(calls[0]!)).toContain(language);
     }
   });
 
+  it("bounds extra key facts and next steps returned by the model", async () => {
+    const result = await summarizeCall({
+      model: mockModel(JSON.stringify({
+        summary: "Asked about a quote.",
+        callerName: null,
+        intent: "price_question",
+        keyFacts: ["One", "Two", "Three", "Four", "Five", "Six"],
+        nextSteps: ["Step 1", "Step 2", "Step 3", "Step 4"],
+        sentimentStart: "neutral",
+        sentimentEnd: "neutral",
+      })),
+      transcript,
+      locale: "en",
+    });
+    expect(result.insights.keyFacts).toEqual(["One", "Two", "Three", "Four", "Five"]);
+    expect(result.insights.nextSteps).toEqual(["Step 1", "Step 2", "Step 3"]);
+  });
+
   it("rejects output that does not match the schema", async () => {
     await expect(summarizeCall({ model: mockModel("Sure! The caller asked about hours."), transcript, locale: "en" })).rejects.toThrow();
+    await expect(summarizeCall({ model: mockModel(JSON.stringify({ summary: "Asked about hours.", callerName: null, ...validInsights, intent: "invalid" })), transcript, locale: "en" })).rejects.toThrow();
   });
 
   it("propagates provider failures so the worker can fall back", async () => {

@@ -209,8 +209,8 @@ const harborTemplate = {
   business: { name: "Harbor Dental", timezone: "America/Toronto", locale: "fr", business_type: "dental", hours: [{ day: "monday", open: "08:00", close: "17:00" }] },
   receptionist: expect.objectContaining({ greeting: GREETING, tone: "warm", transfer_mode: "on_request", booking_mode: "request" }),
   services: [
-    { name: "Cleaning", slug: "cleaning", description: "A checkup and a cleaning.", duration_minutes: 45, active: true },
-    { name: "Whitening", slug: "whitening", duration_minutes: 60, active: false },
+    { name: "Cleaning", slug: "cleaning", description: "A checkup and a cleaning.", bookable: true, duration_minutes: 45, active: true },
+    { name: "Whitening", slug: "whitening", bookable: true, duration_minutes: 60, active: false },
   ],
   // Every new business starts with call and text rules, and a template carries them as it carries the rest.
   rules: [

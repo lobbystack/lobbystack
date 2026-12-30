@@ -4,6 +4,9 @@ import { afterAll, describe, expect, it } from "vitest";
 import { appointments, businessMemberships, businesses, contacts, createDatabaseClient, outboxMessages, services, staff, staffServiceAssignments, users, type Database, type DatabaseTransaction } from "@lobbystack/db";
 
 import { assignStaffToService, createService, deleteService, listCatalog, updateService } from "./catalog";
+import { bookForCaller, findOpenings } from "./agentActions";
+import { listEmployees } from "./employees";
+import { bookAppointmentForOperator, findBookingOpenings } from "./operatorBookings";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -87,6 +90,37 @@ describe.skipIf(!client)("service deletion under operator RLS", () => {
       const replacementId = await createService({ db }, { userId, businessId, name: "Drain cleaning", slug: "drain-cleaning", durationMinutes: 45 });
       const catalog = await listCatalog({ db }, { userId, businessId });
       expect(catalog.services.map((service) => service.id)).toEqual([replacementId]);
+    });
+  });
+
+  it("enforces bookable constraints in PostgreSQL and keeps price-only items out of booking lookups", async () => {
+    await rollbackTest(async (tx) => {
+      const { db, businessId, userId, staffId, serviceId } = await seed(tx);
+      const feeId = await createService({ db }, { userId, businessId, name: "Diagnostic fee", slug: "diagnostic-fee", bookable: false, priceType: "fixed", priceMinor: 8_500 });
+      const [feeRow] = await tx.select({ bookable: services.bookable, durationMinutes: services.durationMinutes }).from(services).where(eq(services.id, feeId));
+      expect(feeRow).toEqual({ bookable: false, durationMinutes: null });
+
+      // Price-only items cannot be assigned to staff, booked, or offered for openings.
+      await expect(assignStaffToService({ db }, { userId, businessId, staffId, serviceId: feeId })).rejects.toMatchObject({ status: 400, code: "service_not_bookable" });
+      expect((await listEmployees({ db }, { userId, businessId })).services.map((service) => service.id)).not.toContain(feeId);
+      expect(await findOpenings({ db }, { businessId, serviceName: "Diagnostic fee", date: "2027-06-15" })).toEqual({ ok: false, reason: "unknown_service" });
+      expect(await bookForCaller({ db }, { businessId, service: { id: feeId }, startsAt: "2027-06-15T14:00:00.000Z", timezone: "UTC", contactPhone: "+14165550199", contactName: "Sam", channel: "voice" })).toEqual({ ok: false, reason: "unknown_service" });
+      await expect(findBookingOpenings({ db }, { userId, businessId, serviceId: feeId, date: "2027-06-15" })).rejects.toMatchObject({ status: 409, code: "service_unavailable" });
+      await expect(bookAppointmentForOperator({ db }, { userId, businessId, serviceId: feeId, startsAt: "2027-06-15T14:00:00.000Z", contact: { name: "Sam", phone: "+14165550199" } })).rejects.toMatchObject({ status: 409, code: "service_unavailable" });
+
+      // Switching a bookable service to price-only clears duration and employee assignments.
+      await updateService({ db }, { userId, businessId, serviceId, bookable: false });
+      const [flipped] = await tx.select({ bookable: services.bookable, durationMinutes: services.durationMinutes }).from(services).where(eq(services.id, serviceId));
+      expect(flipped).toEqual({ bookable: false, durationMinutes: null });
+      expect(await tx.select().from(staffServiceAssignments).where(eq(staffServiceAssignments.serviceId, serviceId))).toEqual([]);
+
+      // Database check constraints reject bookable without duration and calendar-synced price-only rows.
+      const constraintOf = async (run: (savepoint: DatabaseTransaction) => Promise<unknown>) =>
+        await tx.transaction(async (savepoint) => {
+          await run(savepoint);
+        }).then(() => null, (error: { constraint?: string; cause?: { constraint?: string } }) => error.cause?.constraint ?? error.constraint ?? "unknown");
+      await expect(constraintOf((savepoint) => savepoint.insert(services).values({ businessId, name: "Broken bookable", slug: "broken-bookable", bookable: true, durationMinutes: null }))).resolves.toBe("services_bookable_duration_check");
+      await expect(constraintOf((savepoint) => savepoint.insert(services).values({ businessId, name: "Broken calendar", slug: "broken-calendar", bookable: false, durationMinutes: null, syncSource: "calendar" }))).resolves.toBe("services_calendar_bookable_check");
     });
   });
 });

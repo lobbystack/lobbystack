@@ -28,6 +28,55 @@ describe("call outcome", () => {
   it("shows a summary outcome once", () => {
     render(<CallOutcomeSection outcome={{ kind: "summary", summary: "Asked for the opening hours." }} summary={null} />);
     expect(screen.getAllByText("Asked for the opening hours.")).toHaveLength(1);
+    expect(document.querySelector("[data-slot='call-insights']")).toBeNull();
+  });
+
+  it("renders intent, sentiment shift, masked key facts, and read-only masked next steps", () => {
+    render(
+      <CallOutcomeSection
+        insights={{
+          intent: "problem_or_complaint",
+          keyFacts: ["Boiler stopped heating last night", "Prefers a morning visit"],
+          nextSteps: ["Call back with an arrival window"],
+          sentimentStart: "negative",
+          sentimentEnd: "neutral",
+        }}
+        outcome={{ kind: "summary", summary: "Reported a broken boiler." }}
+        summary={null}
+      />,
+    );
+    expect(screen.getByText("detail.insights.intent.problem_or_complaint").getAttribute("data-slot")).toBe("call-intent");
+    const sentiment = screen.getByText("detail.insights.sentiment.negative_neutral");
+    expect(sentiment.getAttribute("data-slot")).toBe("status");
+    expect(sentiment.getAttribute("data-variant")).toBe("neutral");
+    expect(screen.getByRole("heading", { name: "detail.insights.keyFactsTitle" })).toBeTruthy();
+    expect(screen.getByText("Boiler stopped heating last night").className).toContain("ph-mask");
+    expect(screen.getByText("Prefers a morning visit").className).toContain("ph-mask");
+    expect(screen.getByRole("heading", { name: "detail.insights.nextStepsTitle" })).toBeTruthy();
+    expect(screen.getByText("Call back with an arrival window").className).toContain("ph-mask");
+    // Next steps are read-only: no checkboxes or Mark done buttons.
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("omits empty key facts and next steps lists while keeping intent and sentiment", () => {
+    render(
+      <CallOutcomeSection
+        insights={{
+          intent: "hours_or_location",
+          keyFacts: [],
+          nextSteps: [],
+          sentimentStart: "neutral",
+          sentimentEnd: "positive",
+        }}
+        outcome={{ kind: "summary", summary: "Asked about Friday hours." }}
+        summary={null}
+      />,
+    );
+    expect(screen.getByText("detail.insights.intent.hours_or_location")).toBeTruthy();
+    expect(screen.getByText("detail.insights.sentiment.neutral_positive").getAttribute("data-variant")).toBe("success");
+    expect(screen.queryByRole("heading", { name: "detail.insights.keyFactsTitle" })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "detail.insights.nextStepsTitle" })).toBeNull();
   });
 });
 

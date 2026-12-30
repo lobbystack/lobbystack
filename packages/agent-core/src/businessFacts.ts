@@ -48,24 +48,33 @@ export function businessProfile(snapshot: Pick<BusinessContextSnapshot, "summary
   return profile && !PLACEHOLDER_PROFILE.test(profile) ? profile : undefined;
 }
 
-export type ServiceFact = { name: string; durationMinutes: number; price?: string; description?: string };
+export type ServiceFact = { name: string; durationMinutes: number | null; bookable: boolean; price?: string; description?: string };
 
 export function serviceFacts(snapshot: Pick<BusinessContextSnapshot, "services">): ServiceFact[] {
-  return snapshot.services.map((service) => ({
-    name: service.name,
-    durationMinutes: service.durationMinutes,
-    ...(service.price ? { price: formatServicePrice(service.price) } : {}),
-    ...(service.description ? { description: service.description } : {}),
-  }));
+  return snapshot.services.map((service) => {
+    const bookable = service.bookable !== false;
+    return {
+      name: service.name,
+      durationMinutes: bookable ? service.durationMinutes : null,
+      bookable,
+      ...(service.price ? { price: formatServicePrice(service.price) } : {}),
+      ...(service.description ? { description: service.description } : {}),
+    };
+  });
 }
 
 /**
- * One line per service. When the list would run past maxChars, descriptions
- * go from the last service up until it fits, so the first services keep
- * theirs. Names, durations and prices always stay.
+ * One line per service or price-only item. When the list would run past
+ * maxChars, descriptions go from the last item up until it fits, so the first
+ * items keep theirs. Names, durations, bookable status and prices always stay.
  */
 export function describeServices(services: ServiceFact[], maxChars = Number.POSITIVE_INFINITY): string {
-  const line = (service: ServiceFact, withDescription: boolean) => `- ${service.name} (${[`${service.durationMinutes} min`, service.price].filter(Boolean).join(", ")})${withDescription && service.description ? `: ${service.description.trim()}` : ""}`;
+  const line = (service: ServiceFact, withDescription: boolean) => {
+    const details = service.bookable
+      ? [service.durationMinutes != null ? `${service.durationMinutes} min` : undefined, service.price].filter(Boolean)
+      : [service.price, "price only, not bookable"].filter(Boolean);
+    return `- ${service.name} (${details.join(", ")})${withDescription && service.description ? `: ${service.description.trim()}` : ""}`;
+  };
   const lines = services.map((service) => line(service, true));
   let length = lines.join("\n").length;
   for (let index = lines.length - 1; index >= 0 && length > maxChars; index -= 1) {

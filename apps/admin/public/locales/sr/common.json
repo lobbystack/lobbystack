@@ -119,6 +119,7 @@
     "connecting": "Povezivanje...",
     "hangUp": "Prekini",
     "upgrade": "Nadogradite paket",
+    "useChatInstead": "Isprobaj putem četa",
     "status": {
       "idle": "Spremno kad i Vi",
       "requesting_microphone": "Traži se pristup mikrofonu",

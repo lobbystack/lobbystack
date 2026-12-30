@@ -46,6 +46,10 @@ export class S3StorageProvider {
       region: config.region,
       ...(config.endpoint ? { endpoint: config.endpoint } : {}),
       forcePathStyle: config.forcePathStyle ?? false,
+      // Disable automatic CRC32 checksums on presigned URLs (which otherwise bake an empty-body CRC32 into the URL)
+      // so checksums are only applied when a caller supplies one explicitly.
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
       ...(config.accessKeyId && config.secretAccessKey ? { credentials: { accessKeyId: config.accessKeyId, secretAccessKey: config.secretAccessKey } } : {}),
     });
   }
@@ -126,7 +130,13 @@ export class S3StorageProvider {
     });
     const expiresIn = 900;
     const signedAt = Date.now();
-    const url = await this.run("create_upload", async () => await getSignedUrl(this.client, command, { expiresIn }));
+    // Keep x-amz-checksum-sha256 in the signed headers instead of hoisting it into the query string:
+    // callers send the returned `headers` on PUT, and Cloudflare R2 rejects duplicate checksum values
+    // present in both the query string and HTTP headers (returning 400 without CORS headers).
+    const url = await this.run("create_upload", async () => await getSignedUrl(this.client, command, {
+      expiresIn,
+      ...(input.checksum ? { unhoistableHeaders: new Set(["x-amz-checksum-sha256"]) } : {}),
+    }));
     return {
       url,
       expiresAt: new Date(signedAt + expiresIn * 1000),

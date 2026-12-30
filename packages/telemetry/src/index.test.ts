@@ -278,6 +278,17 @@ describe("telemetry redaction", () => {
       "channel",
       "provider",
     ]);
+    expect(getTelemetryRequiredProperties("web.onboarding.meet_viewed")).toEqual([
+      "businessId",
+      "deploymentMode",
+      "browserCallsAvailable",
+      "hasWebsite",
+    ]);
+    expect(getTelemetryRequiredProperties("web.chat.test_message_sent")).toEqual([
+      "businessId",
+      "deploymentMode",
+      "surface",
+    ]);
   });
 
   it("validates required telemetry properties across top-level context and event props", () => {
@@ -321,6 +332,31 @@ describe("telemetry redaction", () => {
     expect(validateTelemetryEvent({ ...base, name: "voice.delegation_completed", properties: { ...base.properties, agentMs: 1_800, totalMs: 1_812, failed: false } }).ok).toBe(true);
     expect(validateTelemetryEvent({ ...base, name: "voice.call_latency_recorded", properties: { ...base.properties, answerCount: 0, delegationCount: 0 } }).ok).toBe(true);
     expect(validateTelemetryEvent({ ...base, name: "voice.call_latency_recorded" }).missing).toEqual(["answerCount", "delegationCount"]);
+  });
+
+  it("requires labels and counts on call insights events", () => {
+    const valid = validateTelemetryEvent({
+      name: "voice.call_insights_recorded",
+      businessId: "biz_1",
+      deploymentMode: "cloud",
+      properties: {
+        callId: "call_1",
+        intent: "book",
+        sentimentStart: "negative",
+        sentimentEnd: "neutral",
+        keyFactCount: 2,
+        nextStepCount: 1,
+      },
+    });
+    expect(valid).toEqual({ ok: true, missing: [] });
+    expect(validateTelemetryEvent({ name: "voice.call_insights_recorded", businessId: "biz_1", deploymentMode: "cloud" }).missing).toEqual([
+      "callId",
+      "intent",
+      "sentimentStart",
+      "sentimentEnd",
+      "keyFactCount",
+      "nextStepCount",
+    ]);
   });
 
   it("buckets outbox backlog into stable aggregate ranges", () => {

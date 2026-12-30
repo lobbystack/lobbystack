@@ -169,6 +169,30 @@
       "markingDone": "Označavanje…",
       "contact": "Kontakt"
     },
+    "insights": {
+      "keyFactsTitle": "Iz poziva",
+      "nextStepsTitle": "Sledeći koraci",
+      "intent": {
+        "book": "Zakazivanje",
+        "change_booking": "Promena termina",
+        "price_question": "Cene",
+        "hours_or_location": "Radno vreme ili lokacija",
+        "problem_or_complaint": "Problem",
+        "sales": "Prodaja",
+        "other": "Ostalo"
+      },
+      "sentiment": {
+        "positive_positive": "Pozitivan",
+        "neutral_neutral": "Smiren",
+        "negative_negative": "Nezadovoljan",
+        "negative_neutral": "Počeo nezadovoljan, završio smiren",
+        "negative_positive": "Počeo nezadovoljan, završio zadovoljan",
+        "neutral_positive": "Počeo smiren, završio zadovoljan",
+        "neutral_negative": "Počeo smiren, završio nezadovoljan",
+        "positive_neutral": "Počeo zadovoljan, završio smiren",
+        "positive_negative": "Počeo zadovoljan, završio nezadovoljan"
+      }
+    },
     "notFound": "Poziv nije pronađen.",
     "notFoundDescription": "Ovaj poziv ne postoji ili nemate pristup njemu.",
     "actions": {

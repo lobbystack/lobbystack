@@ -119,6 +119,7 @@
     "connecting": "Connexion...",
     "hangUp": "Raccrocher",
     "upgrade": "Changer de forfait",
+    "useChatInstead": "Tester par clavardage",
     "status": {
       "idle": "Prêt quand vous l’êtes",
       "requesting_microphone": "Demande d’accès au microphone",

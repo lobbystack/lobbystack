@@ -146,6 +146,20 @@ describe("approved content retention", () => {
     expect(query.sql).toContain('"conversations"."summary" = $');
     expect(query.params).toContain(quote);
   });
+  it("clears insights for expired transcripts on both summary and booked sessions", async () => {
+    const insights = { intent: "book", keyFacts: ["Prefers mornings"], nextSteps: ["Confirm intake"], sentimentStart: "neutral", sentimentEnd: "positive" };
+    directlySelected = [
+      { id: "summary-session", conversationId: "conversation", summary: { kind: "summary", summary: "Asked about mornings." }, insights },
+      { id: "booked-session", conversationId: "conversation", summary: { kind: "booked", serviceName: "Cut" }, insights },
+    ];
+    await runPrivacyRetentionSweep(context, { businessId: "business", now });
+    expect(updates.filter((entry) => entry.table === conversationSessions).map((entry) => entry.values)).toEqual([
+      { summary: null, summaryKind: null, insights: null, updatedAt: now },
+      { insights: null, updatedAt: now },
+    ]);
+    // Only the summary session clears conversations.summary; the booked session has no quoting text.
+    expect(updates.filter((entry) => entry.table === conversations)).toHaveLength(1);
+  });
   it("deletes unanswered questions whose content expired", async () => {
     const result = await runPrivacyRetentionSweep(context, { businessId: "business", now });
     expect(result.deletedUnansweredQuestions).toBe(1);

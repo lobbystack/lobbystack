@@ -1,7 +1,7 @@
 import { and, count, asc, desc, eq, gte, ilike, inArray, isNull, ne, or, sql } from "drizzle-orm";
 
 import { appointments, billingUsageEvents, calls, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, inboxItems, inOrder, phoneNumbers, services, staff, storageObjects, transcripts, withBusinessTransaction, type DatabaseTransaction, type NewOutboxMessage } from "@lobbystack/db";
-import { APPOINTMENT_REQUESTS, billableVoiceSeconds, CANCELLATION_REQUEST, isNonBillableCallDisposition, MAX_PHONE_CALL_MS, RESCHEDULE_REQUEST } from "@lobbystack/shared";
+import { APPOINTMENT_REQUESTS, billableVoiceSeconds, CANCELLATION_REQUEST, isNonBillableCallDisposition, MAX_PHONE_CALL_MS, RESCHEDULE_REQUEST, sanitizeCallInsights, type CallInsights } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem, type TelemetryEventName, type TelemetryProperties } from "@lobbystack/telemetry";
 
 import { requireBusinessMembership } from "../authz";
@@ -644,6 +644,7 @@ export async function getCallDetail(
   outcome: CallOutcome;
   /** The call's summary sentence, when the outcome isn't it already. */
   summary: string | null;
+  insights: CallInsights | null;
   actions: CallAction[];
   timeline: Array<{ type: string; at: Date | null; status: string }>;
   transcript: Array<Record<string, unknown>>;
@@ -664,6 +665,7 @@ export async function getCallDetail(
       reason: conversations.summary,
       currentIntent: conversations.currentIntent,
       persistedOutcome: conversationSessions.summary,
+      persistedInsights: conversationSessions.insights,
       transferState: calls.transferState,
       startedAt: calls.startedAt,
       endedAt: calls.endedAt,
@@ -735,6 +737,7 @@ export async function getCallDetail(
       contact: row.contactId ? { id: row.contactId, name: row.contactName, phone: row.contactPhone, email: row.contactEmail, blockedAt: row.contactBlockedAt } : null,
       outcome,
       summary: outcome.kind === "summary" ? null : summaryText ?? fallbackSummary,
+      insights: sanitizeCallInsights(row.persistedInsights),
       actions,
       timeline,
       transcript,

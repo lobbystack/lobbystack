@@ -189,3 +189,27 @@ describe("extra numbers", () => {
     expect(api.sent[0]!.body).toEqual({ agent_id: agent });
   });
 });
+
+describe("services bookable flag", () => {
+  const serviceId = "0b7c1d2e-3f40-4a51-8b62-7c83d94ea5b6";
+
+  it("shows a bookable column on services list and sends --bookable on add and update", async () => {
+    const api = fakeApi({
+      "GET /api/v1/services": { body: { data: [{ id: serviceId, name: "Brake pads", bookable: false, duration_minutes: null, active: true, staff_ids: [] }], next_cursor: null, has_more: false } },
+      "POST /api/v1/services": { status: 201, body: { data: { id: serviceId, name: "Brake pads", slug: "brake-pads", description: null, bookable: false, duration_minutes: null, active: true, staff_ids: [], calendar_event_type_id: null, sync_source: "manual", created_at: "2026-12-10T00:00:00.000Z", updated_at: "2026-12-10T00:00:00.000Z" } } },
+      [`PATCH /api/v1/services/${serviceId}`]: { body: { data: { id: serviceId, name: "Brake pads", slug: "brake-pads", description: null, bookable: false, duration_minutes: null, active: true, staff_ids: [], calendar_event_type_id: null, sync_source: "manual", created_at: "2026-12-10T00:00:00.000Z", updated_at: "2026-12-10T00:00:00.000Z" } } },
+    });
+    const list = await runCli(["services", "list"], { fetch: api.fetch });
+    expect(list.code).toBe(exitCodes.ok);
+    expect(list.out).toMatch(/^ID\s+NAME\s+BOOKABLE\s+DURATION MINUTES\s+ACTIVE\s+STAFF IDS/);
+    expect(list.out).toMatch(/Brake pads\s+false/);
+
+    const add = await runCli(["services", "add", "Brake pads", "--no-bookable"], { fetch: api.fetch });
+    expect(add.code).toBe(exitCodes.ok);
+    expect(api.sent[1]!.body).toEqual({ name: "Brake pads", bookable: false });
+
+    const update = await runCli(["services", "update", serviceId, "--bookable", "false"], { fetch: api.fetch });
+    expect(update.code).toBe(exitCodes.ok);
+    expect(api.sent[2]!.body).toEqual({ bookable: false });
+  });
+});

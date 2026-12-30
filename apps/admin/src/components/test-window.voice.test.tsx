@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render as renderView, screen, waitFor } from "
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { TestWindow } from "./test-window";
+import { TestPanel, TestWindow } from "./test-window";
 import { UpgradePlanDialogProvider } from "./upgrade-plan-dialog-context";
 import { DISCONNECT_GRACE_MS } from "@lobbystack/web-voice";
 import { createRecordedBrowserTelemetry } from "@/lib/telemetry-testing";
@@ -216,13 +216,47 @@ describe("the call in the window", () => {
     play.mockRestore();
   });
 
-  it("shows a refused microphone and stops counting as a call", async () => {
+  it("shows a refused microphone, offers a 1-click chat fallback, and stops counting as a call", async () => {
     vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia: vi.fn(async () => { throw new DOMException("Denied", "NotAllowedError"); }) } });
     placeCall();
     await waitFor(() => expect(eventNames()).toContain("web.voice.test_call_error"));
     expect(screen.getByRole("dialog")).toBeTruthy();
     expect(statusText()).toMatch(/^testCall\.errors\./);
     expect(isTestCallActive()).toBe(false);
+
+    const fallback = screen.getByRole("button", { name: "testCall.useChatInstead" });
+    const chatInput = screen.getByRole("textbox", { name: "testWindow.message" });
+    fallback.focus();
+    expect(document.activeElement).toBe(fallback);
+    fireEvent.click(fallback);
+    expect(document.activeElement).toBe(chatInput);
+  });
+
+  it("offers the 1-click chat fallback when no microphone is found", async () => {
+    vi.stubGlobal("navigator", { ...navigator, mediaDevices: { getUserMedia: vi.fn(async () => { throw new DOMException("No mic", "NotFoundError"); }) } });
+    placeCall();
+    await waitFor(() => expect(eventNames()).toContain("web.voice.test_call_error"));
+    const fallback = screen.getByRole("button", { name: "testCall.useChatInstead" });
+    const chatInput = screen.getByRole("textbox", { name: "testWindow.message" });
+    fallback.focus();
+    expect(document.activeElement).toBe(fallback);
+    fireEvent.click(fallback);
+    expect(document.activeElement).toBe(chatInput);
+  });
+
+  it("renders the primary Start test call CTA in onboarding Meet emphasis mode", () => {
+    render(
+      <TestPanel
+        businessId="business-1"
+        businessSlug="acme-dental"
+        startButtonEmphasis="primary"
+        startButtonLabel="meet.startTestCall"
+        surface="onboarding_meet"
+      />,
+    );
+    const startButton = screen.getByRole("button", { name: "meet.startTestCall" });
+    expect(startButton.className).toContain("bg-primary");
+    expect(startButton.className).toContain("h-10");
   });
 });
 

@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
 
 import { calls, conversations, conversationSessions, enqueueOutbox, inboxItems, messages, operatorNotificationDeliveries, storageObjects, transcripts, unansweredQuestions, withBusinessTransaction } from "@lobbystack/db";
 
@@ -31,20 +31,36 @@ export async function runPrivacyRetentionSweep(
       .where(and(eq(unansweredQuestions.businessId, input.businessId), isNotNull(unansweredQuestions.contentExpiresAt), lt(unansweredQuestions.contentExpiresAt, now)))
       .returning({ id: unansweredQuestions.id });
     const expiredCallIds = [...new Set(deletedTranscripts.map((row) => row.callId))];
-    // A call's summary often quotes the caller, so its text expires with the transcript.
-    const quotingSessions = !expiredCallIds.length ? [] : await tx.select({ id: conversationSessions.id, conversationId: conversationSessions.conversationId, summary: conversationSessions.summary })
+    // A call's summary and insights often quote the caller, so both expire with the transcript.
+    const quotingSessions = !expiredCallIds.length ? [] : await tx.select({
+      id: conversationSessions.id,
+      conversationId: conversationSessions.conversationId,
+      summary: conversationSessions.summary,
+      insights: conversationSessions.insights,
+    })
       .from(conversationSessions)
-      .where(and(eq(conversationSessions.businessId, input.businessId), inArray(conversationSessions.callId, expiredCallIds), inArray(conversationSessions.summaryKind, ["summary", "message_taking"])));
+      .where(and(
+        eq(conversationSessions.businessId, input.businessId),
+        inArray(conversationSessions.callId, expiredCallIds),
+        or(inArray(conversationSessions.summaryKind, ["summary", "message_taking"]), isNotNull(conversationSessions.insights)),
+      ));
     for (const session of quotingSessions) {
-      const text = session.summary?.summary;
-      if (typeof text !== "string") continue;
+      const text = typeof session.summary?.summary === "string" ? session.summary.summary : undefined;
+      const hasInsights = session.insights !== null && session.insights !== undefined;
+      if (!text && !hasInsights) continue;
       await tx.update(conversationSessions)
-        .set(session.summary?.kind === "message_taking" ? { summary: { kind: "message_taking" }, updatedAt: now } : { summary: null, summaryKind: null, updatedAt: now })
+        .set({
+          ...(text ? (session.summary?.kind === "message_taking" ? { summary: { kind: "message_taking" } } : { summary: null, summaryKind: null }) : {}),
+          ...(hasInsights ? { insights: null } : {}),
+          updatedAt: now,
+        })
         .where(and(eq(conversationSessions.id, session.id), eq(conversationSessions.businessId, input.businessId)));
-      // A conversation spans many calls: clear its summary only while it still holds this call's text.
-      await tx.update(conversations)
-        .set({ summary: null, updatedAt: now })
-        .where(and(eq(conversations.id, session.conversationId), eq(conversations.businessId, input.businessId), eq(conversations.summary, text)));
+      if (text) {
+        // A conversation spans many calls: clear its summary only while it still holds this call's text.
+        await tx.update(conversations)
+          .set({ summary: null, updatedAt: now })
+          .where(and(eq(conversations.id, session.conversationId), eq(conversations.businessId, input.businessId), eq(conversations.summary, text)));
+      }
     }
     const scrubbedOperatorDeliveries = await tx.update(operatorNotificationDeliveries)
       .set({ subject: "[content expired]", body: "[content expired]", destination: "[expired]", sender: null, details: null, contentExpiresAt: new Date("9999-12-31T00:00:00.000Z"), updatedAt: now })

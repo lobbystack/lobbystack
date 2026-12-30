@@ -119,6 +119,7 @@
     "connecting": "Conectando...",
     "hangUp": "Colgar",
     "upgrade": "Cambiar de plan",
+    "useChatInstead": "Probar en el chat",
     "status": {
       "idle": "Listo cuando usted quiera",
       "requesting_microphone": "Solicitando acceso al micrófono",

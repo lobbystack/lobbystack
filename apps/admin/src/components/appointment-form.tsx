@@ -24,7 +24,7 @@ import { formatPhoneNumberDisplay } from "@/lib/phone";
 import { requestJson } from "@/lib/request-json";
 
 type ContactOption = { id: string; name: string | null; phone: string | null; email: string | null; channels?: string[] };
-type CatalogService = { id: string; name: string; active: boolean; assignedStaffIds: string[]; durationMinutes?: number };
+type CatalogService = { id: string; name: string; active: boolean; bookable?: boolean; assignedStaffIds: string[]; durationMinutes?: number | null };
 type CatalogStaff = { id: string; name: string; active: boolean; isEmployee: boolean };
 type Catalog = { services: CatalogService[]; staff: CatalogStaff[] };
 
@@ -130,7 +130,7 @@ export function AppointmentForm({ businessId, timeZone: fallbackTimeZone, initia
   // Booking texts the contact and finds them by phone, so only contacts with a number are offered.
   const contactOptions = (contacts.data?.contacts ?? []).filter((option) => option.phone);
   const catalog = useQuery({ queryKey: ["catalog", businessId], queryFn: () => requestJson<Catalog>(`/api/catalog?businessId=${encodeURIComponent(businessId)}&limit=100`) });
-  const services = (catalog.data?.services ?? []).filter((option) => option.active);
+  const services = (catalog.data?.services ?? []).filter((option) => option.active && option.bookable !== false);
   const selectedService = services.find((option) => option.id === service);
   const choices = staffChoices(selectedService, catalog.data?.staff ?? []);
   const staffPick = choices.some((member) => member.id === staff) ? staff : ANYONE;

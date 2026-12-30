@@ -141,8 +141,8 @@ export async function loadBusinessResource(tx: DatabaseTransaction, businessId: 
   };
 }
 
-export function serializeService(row: Pick<typeof services.$inferSelect, "id" | "name" | "slug" | "description" | "durationMinutes" | "active" | "createdAt" | "updatedAt"> & Partial<Pick<typeof services.$inferSelect, "calendarEventTypeId" | "syncSource">>, staffIds: string[]): ApiService {
-  return { id: row.id, name: row.name, slug: row.slug, description: row.description, duration_minutes: row.durationMinutes, active: row.active, staff_ids: staffIds, calendar_event_type_id: row.syncSource === "calendar" ? row.calendarEventTypeId ?? null : null, sync_source: row.syncSource === "calendar" ? "calendar" : "manual", created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
+export function serializeService(row: Pick<typeof services.$inferSelect, "id" | "name" | "slug" | "description" | "durationMinutes" | "bookable" | "active" | "createdAt" | "updatedAt"> & Partial<Pick<typeof services.$inferSelect, "calendarEventTypeId" | "syncSource">>, staffIds: string[]): ApiService {
+  return { id: row.id, name: row.name, slug: row.slug, description: row.description, duration_minutes: row.durationMinutes, bookable: row.bookable, active: row.active, staff_ids: staffIds, calendar_event_type_id: row.syncSource === "calendar" ? row.calendarEventTypeId ?? null : null, sync_source: row.syncSource === "calendar" ? "calendar" : "manual", created_at: iso(row.createdAt), updated_at: iso(row.updatedAt) };
 }
 
 async function serviceStaffIds(tx: DatabaseTransaction, businessId: string, serviceIds: string[]): Promise<Map<string, string[]>> {
@@ -173,7 +173,7 @@ export async function loadServiceResource(tx: DatabaseTransaction, businessId: s
 export async function listStaffResources(tx: DatabaseTransaction, businessId: string): Promise<ApiStaff[]> {
   const [members, activeServices, assignments] = await inOrder([
     () => tx.select().from(staff).where(eq(staff.businessId, businessId)).orderBy(asc(staff.name), asc(staff.id)),
-    () => tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true))).orderBy(asc(services.name), asc(services.id)),
+    () => tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, businessId), eq(services.active, true), eq(services.bookable, true))).orderBy(asc(services.name), asc(services.id)),
     () => tx.select({ staffId: staffServiceAssignments.staffId, serviceId: staffServiceAssignments.serviceId }).from(staffServiceAssignments).where(eq(staffServiceAssignments.businessId, businessId)),
   ]);
   const assigned = new Map<string, Set<string>>();

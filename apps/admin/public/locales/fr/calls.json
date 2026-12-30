@@ -169,6 +169,30 @@
       "markingDone": "Mise à jour…",
       "contact": "Contact"
     },
+    "insights": {
+      "keyFactsTitle": "Détails de l'appel",
+      "nextStepsTitle": "Prochaines étapes",
+      "intent": {
+        "book": "Réservation",
+        "change_booking": "Modification de rendez-vous",
+        "price_question": "Tarifs",
+        "hours_or_location": "Horaires ou adresse",
+        "problem_or_complaint": "Problème",
+        "sales": "Ventes",
+        "other": "Autre"
+      },
+      "sentiment": {
+        "positive_positive": "Positif",
+        "neutral_neutral": "Calme",
+        "negative_negative": "Tendu",
+        "negative_neutral": "Début tendu, fin calme",
+        "negative_positive": "Début tendu, fin positive",
+        "neutral_positive": "Début calme, fin positive",
+        "neutral_negative": "Début calme, fin tendue",
+        "positive_neutral": "Début positif, fin calme",
+        "positive_negative": "Début positif, fin tendue"
+      }
+    },
     "notFound": "Appel introuvable.",
     "notFoundDescription": "Cet appel n'existe pas ou vous n'y avez pas accès.",
     "actions": {

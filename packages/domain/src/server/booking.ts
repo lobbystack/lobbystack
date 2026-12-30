@@ -94,11 +94,11 @@ type Schedule = {
  * it after each staff lock so it never validates against stale rules.
  */
 async function loadSchedule(tx: DatabaseTransaction, input: { businessId: string; serviceId: string; from: Date }): Promise<Schedule> {
-  const [service] = await tx.select({ id: services.id, name: services.name, durationMinutes: services.durationMinutes, syncSource: services.syncSource, calendarSlots: services.calendarSlots, calendarSlotsSyncedAt: services.calendarSlotsSyncedAt }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), eq(services.active, true))).limit(1);
+  const [service] = await tx.select({ id: services.id, name: services.name, durationMinutes: services.durationMinutes, syncSource: services.syncSource, calendarSlots: services.calendarSlots, calendarSlotsSyncedAt: services.calendarSlotsSyncedAt }).from(services).where(and(eq(services.id, input.serviceId), eq(services.businessId, input.businessId), eq(services.active, true), eq(services.bookable, true))).limit(1);
   const [business] = await tx.select({ timezone: businesses.timezone }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
-  // 409: the API and MCP answer a turned-off service as a client error, not a 500.
+  // 409: the API and MCP answer a turned-off or price-only service as a client error, not a 500.
   if (!service || !business) throw Object.assign(new Error("Service is not available."), { status: 409 });
-  if (!Number.isFinite(input.from.getTime()) || !Number.isSafeInteger(service.durationMinutes) || service.durationMinutes <= 0) throw new Error("A valid appointment time and duration are required.");
+  if (!Number.isFinite(input.from.getTime()) || service.durationMinutes === null || !Number.isSafeInteger(service.durationMinutes) || service.durationMinutes <= 0) throw new Error("A valid appointment time and duration are required.");
   const activeStaff = await tx.select({ id: staff.id, name: staff.name, isEmployee: staff.isEmployee }).from(staff).where(and(eq(staff.businessId, input.businessId), eq(staff.active, true))).orderBy(asc(staff.id));
   const activeStaffIds = activeStaff.map((row) => row.id);
   const assignments = await tx.select({ staffId: staffServiceAssignments.staffId }).from(staffServiceAssignments).where(and(eq(staffServiceAssignments.businessId, input.businessId), eq(staffServiceAssignments.serviceId, input.serviceId)));
@@ -831,8 +831,9 @@ export async function rescheduleAppointmentInTransaction(
   tx: DatabaseTransaction,
   input: { businessId: string; appointmentId: string; startsAt: string; change: AppointmentChangeSource; callerPhone?: string; staffId?: string; beforeUpdate?: () => Promise<boolean> },
 ): Promise<{ appointmentId: string; serviceId: string; startsAt: Date; endsAt: Date } | null> {
-  const row = (await tx.select({ id: appointments.id, serviceId: appointments.serviceId, staffId: appointments.staffId, durationMinutes: services.durationMinutes }).from(appointments).innerJoin(contacts, and(eq(appointments.contactId, contacts.id), eq(contacts.businessId, input.businessId))).innerJoin(services, and(eq(appointments.serviceId, services.id), eq(services.businessId, input.businessId))).where(and(eq(appointments.id, input.appointmentId), eq(appointments.businessId, input.businessId), input.callerPhone !== undefined ? eq(contacts.phone, input.callerPhone) : undefined)).limit(1))[0];
+  const row = (await tx.select({ id: appointments.id, serviceId: appointments.serviceId, staffId: appointments.staffId, bookable: services.bookable, durationMinutes: services.durationMinutes }).from(appointments).innerJoin(contacts, and(eq(appointments.contactId, contacts.id), eq(contacts.businessId, input.businessId))).innerJoin(services, and(eq(appointments.serviceId, services.id), eq(services.businessId, input.businessId))).where(and(eq(appointments.id, input.appointmentId), eq(appointments.businessId, input.businessId), input.callerPhone !== undefined ? eq(contacts.phone, input.callerPhone) : undefined)).limit(1))[0];
   if (!row) return null;
+  if (!row.bookable || row.durationMinutes === null) throw Object.assign(new Error("Service is not available."), { status: 409 });
   const startsAt = new Date(input.startsAt);
   if (!Number.isFinite(startsAt.getTime())) throw new Error("A valid appointment start time is required.");
   const endsAt = new Date(startsAt.getTime() + row.durationMinutes * 60_000);

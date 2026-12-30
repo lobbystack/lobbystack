@@ -348,12 +348,12 @@ export const handWrittenMcpTools: McpTool[] = [
     annotations: creates,
     inputSchema: z.object({
       service_id: uuid("service"),
-      starts_at: z.string().describe("An open start time, exactly as the availability list returned it."),
+      starts_at: z.string().describe("An open appointment start time in ISO 8601 UTC format."),
       contact_id: z.uuid().optional().describe("An existing contact that has a phone number. Give contact_id or contact_phone."),
       contact_phone: z.string().optional().describe("Customer phone in E.164 format. A new contact is created if none has this number."),
       contact_name: z.string().optional().describe("Customer name, used when a new contact is created."),
       staff_id: z.uuid().optional().describe("Preferred staff member, if the customer asked for one."),
-      sms_consent: z.boolean().optional().describe("True only if the customer agreed to confirmation and reminder texts. Never assume it. Has no effect on LobbyStack Cloud, where only the receptionist collects text consent, on a call."),
+      sms_consent: z.boolean().optional().describe("Whether the customer agreed to confirmation and reminder texts. Ignored on LobbyStack Cloud, where text consent is collected during calls."),
       idempotency_key: idempotencyKeyInput,
     }),
     outputSchema: contractSchema(apiAppointmentSchema),
@@ -376,7 +376,7 @@ export const handWrittenMcpTools: McpTool[] = [
     annotations: updates,
     inputSchema: z.object({
       appointment_id: uuid("appointment"),
-      starts_at: z.string().describe("An open start time, exactly as the availability list returned it."),
+      starts_at: z.string().describe("A new open appointment start time in ISO 8601 UTC format."),
       staff_id: z.uuid().optional().describe("Move the appointment to this active staff member. Defaults to the current one. The new time must be open for that staff member."),
     }),
     outputSchema: contractSchema(apiAppointmentSchema),

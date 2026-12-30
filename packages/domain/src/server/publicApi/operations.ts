@@ -1752,17 +1752,20 @@ async function loadService(tx: DatabaseTransaction, businessId: string, serviceI
 export async function createServiceForApi(context: DomainContext, caller: ApiCaller, input: ApiServiceCreate): Promise<ApiService> {
   const slug = input.slug ?? serviceSlugFrom(input.name);
   if (!slug) throw invalidRequest("Send a slug: this name has no letters or digits to make one from.", [{ path: "slug", message: "Required for this name." }]);
+  const bookable = input.bookable ?? true;
+  if (bookable && input.duration_minutes == null) throw invalidRequest("duration_minutes is required when bookable is true.", [{ path: "duration_minutes", message: "Required when bookable is true." }]);
+  if (!bookable && input.staff_ids?.length) throw invalidRequest("Price-only items take no staff assignments.", [{ path: "staff_ids", message: "Remove staff_ids when bookable is false." }]);
   return await inBusiness(context, caller, async (tx) => {
     await requireFreeServiceSlug(tx, caller.businessId, slug);
     let serviceId: string;
     try {
-      serviceId = (await insertServiceInTransaction(tx, { businessId: caller.businessId, name: input.name, slug, durationMinutes: input.duration_minutes, description: input.description, active: input.active })).id;
+      serviceId = (await insertServiceInTransaction(tx, { businessId: caller.businessId, name: input.name, slug, bookable, durationMinutes: bookable ? input.duration_minutes ?? null : null, description: input.description, active: input.active })).id;
     } catch (error) {
       // Another request took the slug after the check above.
       if (isUniqueViolation(error)) throw serviceSlugTaken(slug);
       throw error;
     }
-    if (input.staff_ids?.length) await setServiceStaff(tx, caller.businessId, serviceId, input.staff_ids);
+    if (bookable && input.staff_ids?.length) await setServiceStaff(tx, caller.businessId, serviceId, input.staff_ids);
     await audit(tx, caller, { eventType: "api.service.created", entityType: "service", entityId: serviceId });
     return await loadService(tx, caller.businessId, serviceId);
   });
@@ -1777,14 +1780,19 @@ export async function updateServiceForApi(context: DomainContext, caller: ApiCal
     if (!current) throw notFound("Service");
     // The event type sets these on a linked service, and the next sync would undo a change.
     if (current.syncSource === "calendar") {
-      const synced = ([["name", input.name, current.name], ["description", input.description, current.description], ["duration_minutes", input.duration_minutes, current.durationMinutes]] as const).filter(([, wanted, now]) => wanted !== undefined && wanted !== now).map(([field]) => field);
+      const synced = ([["name", input.name, current.name], ["description", input.description, current.description], ["duration_minutes", input.duration_minutes, current.durationMinutes], ["bookable", input.bookable, current.bookable]] as const).filter(([, wanted, now]) => wanted !== undefined && wanted !== now).map(([field]) => field);
       if (synced.length) throw new PublicApiError(422, "invalid_request", "The calendar event type sets this service's name, description and length. Change them in the calendar.", synced.map((path) => ({ path, message: "Set by the calendar event type." })));
     }
+    const nextBookable = input.bookable ?? current.bookable;
+    if (!nextBookable && input.staff_ids?.length) throw invalidRequest("Price-only items take no staff assignments.", [{ path: "staff_ids", message: "Remove staff_ids when bookable is false." }]);
+    const nextDurationMinutes = nextBookable ? (input.duration_minutes !== undefined ? input.duration_minutes : current.durationMinutes) : null;
+    if (nextBookable && nextDurationMinutes == null) throw invalidRequest("duration_minutes is required when bookable is true.", [{ path: "duration_minutes", message: "Required when bookable is true." }]);
     const changes = {
       ...(input.name !== undefined && input.name !== current.name ? { name: input.name } : {}),
       ...(input.slug !== undefined && input.slug !== current.slug ? { slug: input.slug } : {}),
       ...(input.description !== undefined && input.description !== current.description ? { description: input.description } : {}),
-      ...(input.duration_minutes !== undefined && input.duration_minutes !== current.durationMinutes ? { durationMinutes: input.duration_minutes } : {}),
+      ...(nextBookable !== current.bookable ? { bookable: nextBookable } : {}),
+      ...(nextDurationMinutes !== current.durationMinutes ? { durationMinutes: nextDurationMinutes } : {}),
       ...(input.active !== undefined && input.active !== current.active ? { active: input.active } : {}),
     };
     const fields: string[] = Object.keys(changes).map((field) => (field === "durationMinutes" ? "duration_minutes" : field));
@@ -1797,7 +1805,7 @@ export async function updateServiceForApi(context: DomainContext, caller: ApiCal
         throw error;
       }
     }
-    if (input.staff_ids !== undefined && await setServiceStaff(tx, caller.businessId, serviceId, input.staff_ids)) {
+    if (nextBookable && input.staff_ids !== undefined && await setServiceStaff(tx, caller.businessId, serviceId, input.staff_ids)) {
       // A change of staff alone still moves updated_at, so clients that sync by it see it.
       if (!fields.length) await tx.update(services).set({ updatedAt: new Date() }).where(and(eq(services.businessId, caller.businessId), eq(services.id, serviceId)));
       fields.push("staff_ids");
@@ -2067,7 +2075,7 @@ const inactiveService = () => invalidRequest("service_id is not an active servic
 
 export async function getAvailabilityForApi(context: DomainContext, caller: ApiCaller, input: { serviceId: string; startDate: string; endDate?: string | undefined; staffId?: string | undefined }): Promise<ApiAvailabilitySlot[]> {
   return await inBusiness(context, caller, async (tx) => {
-    const [service] = await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, caller.businessId), eq(services.id, input.serviceId), eq(services.active, true))).limit(1);
+    const [service] = await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, caller.businessId), eq(services.id, input.serviceId), eq(services.active, true), eq(services.bookable, true))).limit(1);
     if (!service) throw inactiveService();
     if (input.staffId) await assertBookableStaff(tx, caller.businessId, input.staffId, service.id);
     // Whole calendar dates: the business's timezone doesn't change how many days a range spans.

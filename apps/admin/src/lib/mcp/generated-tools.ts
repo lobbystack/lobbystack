@@ -13,7 +13,7 @@ import type { McpTool, McpToolRun } from "./tools";
 // in tools.ts or generated here, or a reason it has none in mcpToolOptOuts.
 
 /** What a generated tool changes from what the registry gives it. */
-export type McpToolOverride = { name?: string; title?: string; description?: string; annotations?: Partial<ToolAnnotations> };
+export type McpToolOverride = { name?: string; title?: string; description?: string; annotations?: Partial<ToolAnnotations>; inputDescriptions?: Record<string, string> };
 
 const readOnly: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
 const creates: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false };
@@ -30,6 +30,49 @@ function defaultAnnotations(operation: ApiOperation): ToolAnnotations {
 
 // Descriptions say what a tool takes and returns, never what to call next: the server instructions carry the workflows.
 export const mcpToolOverrides: Partial<Record<ApiOperationId, McpToolOverride>> = {
+  getReceptionist: { description: "Returns the default agent's greeting, business description, transfer settings, and booking behavior." },
+  listAgents: { description: "Lists the business's active agents, default agent first and then oldest first." },
+  getAgent: { description: "Returns one active agent's configuration by id." },
+  updateReceptionist: { description: "Updates the default agent's settings. Fields left out stay unchanged." },
+  listRules: { description: "Lists every rule for the business in evaluation order, active and inactive." },
+  createRule: { description: "Adds an instruction rule at the end of the business's rule list (up to 100 rules)." },
+  updateRule: { description: "Updates a rule's fields. Fields left out stay unchanged." },
+  deleteRule: { description: "Deletes one rule from the business by id." },
+  reorderRules: { description: "Sets the evaluation order of the business's rules by sending every rule id once in the desired order.", annotations: updates },
+  getOnboarding: { description: "Returns the business's onboarding checklist and remaining required setup steps." },
+  updateOnboarding: { description: "Marks onboarding setup steps as skipped or brings skipped steps back." },
+  completeOnboarding: { description: "Marks onboarding complete for the business once required steps are satisfied.", annotations: { idempotentHint: true } },
+  listWidgetKeys: { description: "Lists the business's website chat widget keys, newest first, without revealing secret values." },
+  createWidgetKey: { description: "Creates a website chat widget key and returns the embed script tag and one-time key." },
+  updateWidgetKey: { description: "Updates a website chat widget key's settings. Fields left out stay unchanged." },
+  createCalendarConnectLink: { description: "Returns an expiring OAuth link for an owner or admin to connect a Google Calendar account." },
+  createCalcomConnectLink: { description: "Returns an expiring OAuth link for an owner or admin to connect a Cal.com account." },
+  createCalendlyConnectLink: { description: "Returns an expiring OAuth link for an owner or admin to connect a paid Calendly account." },
+  listCalendarConnections: { description: "Lists connected calendar accounts for the business and its employees, oldest first." },
+  listAccountCalendars: { description: "Lists the calendars or event types available on a connected calendar account." },
+  updateCalendarConnection: {
+    description: "Assigns which writable calendar or employee a connected calendar account uses.",
+    inputDescriptions: {
+      calendar_id: "A writable calendar id on this connection. Picking another one re-reads the calendar, so the staff it covers can't be booked until that finishes.",
+      staff_id: "An active staff member id, or null for the business's calendar.",
+    },
+  },
+  deleteCalendarConnection: { description: "Disconnects a calendar account and removes its stored authorization and busy times." },
+  getNotificationPreferences: { description: "Returns the email and SMS alert preferences for this business." },
+  updateNotificationPreferences: { description: "Updates email and SMS alert preferences for this business. Fields left out stay unchanged." },
+  createService: { description: "Adds a bookable service to the business's service catalog." },
+  updateService: { description: "Updates a bookable service's fields. Fields left out stay unchanged." },
+  deleteService: { description: "Removes a service from the business's catalog so it can no longer be booked." },
+  listKnowledgeEntries: { description: "Lists the business's text knowledge entries and FAQs, newest first." },
+  getKnowledgeEntry: { description: "Returns one text knowledge entry or FAQ by id." },
+  updateKnowledgeEntry: { description: "Updates a knowledge entry's content, tags, priority, or active state." },
+  deleteKnowledgeEntry: { description: "Deletes one text knowledge entry or FAQ by id." },
+  listKnowledgeSources: { description: "Lists crawled websites, crawled pages, and uploaded document sources, newest first." },
+  getKnowledgeSource: { description: "Returns one knowledge source and its extracted text, up to 100,000 characters." },
+  updateKnowledgeSource: { description: "Enables or disables a knowledge source without altering its child pages." },
+  deleteKnowledgeSource: { description: "Removes a website, page, or document source and its extracted text from the business." },
+  expandKnowledgeSource: { description: "Crawls the rest of a sampled website up to the plan's page limit and replaces the initial sample." },
+  retryKnowledgeSource: { description: "Re-crawls a website or re-reads an uploaded file and replaces its extracted content." },
   searchKnowledge: { name: "search_knowledge", description: "Returns what the agent would read to answer a question: website and file passages and matching text entries and FAQs, best match first, with each source's title and address.", annotations: readOnly },
   listKnowledgeQuestions: { name: "list_unanswered_questions", description: "Lists the questions callers asked that the agent couldn't answer, most asked first, up to 50." },
   answerKnowledgeQuestion: { name: "answer_unanswered_question", description: "Saves an answer to an unanswered question as a shared FAQ that every agent uses, and takes the question off the list. Returns the FAQ." },
@@ -37,9 +80,7 @@ export const mcpToolOverrides: Partial<Record<ApiOperationId, McpToolOverride>> 
   completeMessage: { name: "mark_message_done", description: "Marks a message handled. A message that is done already comes back as it is.", annotations: { idempotentHint: true } },
   getCallRecording: { name: "get_call_recording", description: "Returns a link that downloads a call's recording for the next 5 minutes. A call without a recording fails with not_found." },
   createKnowledgeSource: { name: "add_website", description: "Starts reading a public website the agent can answer from, a sample of its pages at first. Returns the website with its status." },
-  cancelKnowledgeSource: { annotations: { destructiveHint: true } },
-  reorderRules: { annotations: updates },
-  completeOnboarding: { annotations: { idempotentHint: true } },
+  cancelKnowledgeSource: { description: "Stops a website crawl or file read that is still processing.", annotations: { destructiveHint: true } },
 };
 
 /**
@@ -122,6 +163,11 @@ export function generatedTool(id: ApiOperationId): McpTool {
   const bodyKeys = flatBody ? Object.keys((request as z.ZodObject).shape) : [];
   if (flatBody) Object.assign(shape, (request as z.ZodObject).shape);
   else if (request) shape.body = request;
+  if (override.inputDescriptions) {
+    for (const [key, description] of Object.entries(override.inputDescriptions)) {
+      if (shape[key]) shape[key] = shape[key].describe(description);
+    }
+  }
   if (operation.idempotent) shape.idempotency_key = operation.idempotent === "required" ? idempotencyKeyInput : idempotencyKeyInput.optional();
   const response = (apiComponentSchemas as Record<string, z.ZodType>)[operation.response];
   if (!response) throw new Error(`The v1 registry names no schema ${operation.response} for ${id}.`);
@@ -150,8 +196,8 @@ export function generatedTool(id: ApiOperationId): McpTool {
   return {
     name: toolNameFor(id),
     title: override.title ?? operation.summary,
-    // The registry's own descriptions are written for REST callers and point at other endpoints, so a tool names only what it does.
-    description: override.description ?? `${operation.summary}, as ${operation.method} /v1${operation.path} does in the REST API.`,
+    // The registry's own descriptions are written for REST callers and point at other endpoints, so a tool states only what it does.
+    description: override.description ?? `${operation.summary} for the business.`,
     operation: id,
     annotations: { ...defaultAnnotations(operation), ...override.annotations },
     inputSchema: z.object(shape),

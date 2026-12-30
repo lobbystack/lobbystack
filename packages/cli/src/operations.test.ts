@@ -237,13 +237,15 @@ describe("one command per endpoint", () => {
     const help = (await runCli(["services", "update", "--help"])).out;
     expect(help).toContain("Arguments:\n  <service_id>  The service id.");
     expect(help).toContain("Options for every command:");
-    expect((await runCli(["services", "add", "--help"])).out).toMatch(/--duration-minutes <number>\s+Required\. /);
+    expect((await runCli(["services", "add", "--help"])).out).toMatch(/--duration-minutes <number>\s+How long an appointment for it lasts/);
+    expect((await runCli(["rules", "add", "--help"])).out).toMatch(/--title <value>\s+Required\. /);
     expect((await runCli(["onboarding", "skip", "--help"])).out).toContain("none sends an empty list");
   });
 
   it("explains yes-or-no flags as flags, not as the API's true and false", async () => {
     const update = (await runCli(["services", "update", "--help"])).out;
-    expect(update).toMatch(/--active\s+--no-active \(or --active false\) stops new bookings for it without deleting it\.\n/);
+    expect(update).toMatch(/--active\s+--no-active \(or --active false\) stops the receptionist from offering it without deleting it\.\n/);
+    expect(update).toMatch(/--bookable\s+--no-bookable \(or --bookable false\) turns it into a price-only item/);
     expect(update).not.toContain("false stops");
     expect((await runCli(["services", "add", "--help"])).out).toMatch(/--active\s+On by default\. --no-active \(or --active false\) turns it off\.\n/);
     expect((await runCli(["knowledge", "source-update", "--help"])).out).toMatch(/--active\s+Required\. --no-active \(or --active false\) stops/);

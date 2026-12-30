@@ -9,7 +9,9 @@ import {
   apiPhoneNumberSearchSchema,
   apiReceptionistUpdateSchema,
   apiRuleCreateSchema,
+  apiServiceCreateBaseSchema,
   apiServiceCreateSchema,
+  refineServiceCreate,
   type ApiBusiness,
   type ApiBusinessUpdate,
   type ApiKnowledgeEntry,
@@ -149,7 +151,7 @@ const { transfer_number: _transferNumber, regenerate_summary: _regenerateSummary
 const templateFields = {
   business: apiBusinessCreateSchema.omit({ slug: true, owner_email: true, access_level: true }).extend({ hours: z.array(hoursWindow).max(28).optional() }),
   receptionist: z.strictObject(templateReceptionistShape).optional(),
-  services: z.array(apiServiceCreateSchema.omit({ staff_ids: true })).optional(),
+  services: z.array(apiServiceCreateBaseSchema.omit({ staff_ids: true }).superRefine(refineServiceCreate)).optional(),
   rules: z.array(apiRuleCreateSchema).optional(),
 };
 
@@ -289,7 +291,7 @@ export async function applyReceptionist(run: SetupRun, wanted: ApiReceptionistUp
 }
 
 // What a linked service's calendar event type sets. Name differences are only in case, since services match by name.
-const CALENDAR_SERVICE_FIELDS = new Set(["name", "description", "duration_minutes"]);
+const CALENDAR_SERVICE_FIELDS = new Set(["name", "description", "duration_minutes", "bookable"]);
 
 export async function applyServices(run: SetupRun, wanted: readonly ApiServiceCreate[] | undefined): Promise<void> {
   if (!wanted?.length) return;

@@ -129,14 +129,15 @@ describe("refreshBusinessSnapshot write-through", () => {
     mocks.withBusinessTransaction.mockImplementation(async (_db, _ctx, callback) => callback(makeTx({
       businesses: [businessRow],
       agents: [profileRow],
-      services: [{ id: "service-colour", name: "Colour", durationMinutes: 60 }, { id: "service-haircut", name: "Haircut", durationMinutes: 30 }],
+      services: [{ id: "service-colour", name: "Colour", durationMinutes: 60, bookable: true, priceMinor: null }, { id: "service-haircut", name: "Haircut", durationMinutes: 30, bookable: true, priceMinor: null }, { id: "service-shampoo", name: "Shampoo", durationMinutes: null, bookable: false, priceMinor: null }],
       staff: [{ name: "Ana Petrović", staffId: "staff-ana" }, { name: "Marko Jovanović", staffId: "staff-marko" }],
-      // A deleted or inactive service isn't in the snapshot's services, so it's left off.
-      staff_service_assignments: [{ staffId: "staff-ana", serviceId: "service-haircut" }, { staffId: "staff-ana", serviceId: "service-colour" }, { staffId: "staff-marko", serviceId: "service-gone" }],
+      // A deleted, inactive, or price-only service isn't bookable with employees.
+      staff_service_assignments: [{ staffId: "staff-ana", serviceId: "service-haircut" }, { staffId: "staff-ana", serviceId: "service-colour" }, { staffId: "staff-ana", serviceId: "service-shampoo" }, { staffId: "staff-marko", serviceId: "service-gone" }],
     })));
     const cache = memoryCache();
     await refreshBusinessSnapshot({ db: {} as never, snapshotCache: cache }, { businessId });
     expect((await cache.get(businessId))?.employees).toEqual([{ name: "Ana Petrović", services: ["Colour", "Haircut"] }, { name: "Marko Jovanović" }]);
+    expect((await cache.get(businessId))?.services).toContainEqual({ id: "service-shampoo", name: "Shampoo", durationMinutes: null, bookable: false });
   });
 
   describe("agents", () => {

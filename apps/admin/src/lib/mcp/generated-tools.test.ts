@@ -70,4 +70,29 @@ describe("MCP tools from the operation registry", () => {
     expect(mcpToolCatalog.map(key).sort()).toEqual(mcpTools.map(key).sort());
     expect(Object.fromEntries(handWrittenMcpTools.map((tool) => [tool.operation, tool.name]))).toEqual(handWrittenToolNames);
   });
+
+  // Claude Connectors Directory attestation 5: tool descriptions stay self-contained and never reference other tools or REST endpoints.
+  it("keeps every business and partner tool description free of cross-tool and REST endpoint references", () => {
+    const allTools = [...mcpTools, ...partnerMcpTools];
+    const allNames = allTools.map((tool) => tool.name);
+    const toolNamePattern = new RegExp(`\\b(${allNames.join("|")})\\b`, "g");
+    const restEndpointPattern = /\b(?:GET|POST|PATCH|PUT|DELETE)\s+\/|\/v1\/|\bREST API\b/;
+    const violations: string[] = [];
+
+    for (const tool of allTools) {
+      const descToolRefs = (tool.description.match(toolNamePattern) ?? []).filter((match) => match !== tool.name);
+      if (descToolRefs.length) violations.push(`${tool.name} description references other tools: ${descToolRefs.join(", ")}`);
+      if (restEndpointPattern.test(tool.description)) violations.push(`${tool.name} description references REST API: ${tool.description}`);
+
+      const schema = z.toJSONSchema(tool.inputSchema, { io: "input" }) as { properties?: Record<string, { description?: string }> };
+      for (const [paramName, property] of Object.entries(schema.properties ?? {})) {
+        const desc = property.description ?? "";
+        const paramToolRefs = (desc.match(toolNamePattern) ?? []).filter((match) => match !== tool.name);
+        if (paramToolRefs.length) violations.push(`${tool.name}.${paramName} references other tools: ${paramToolRefs.join(", ")}`);
+        if (restEndpointPattern.test(desc)) violations.push(`${tool.name}.${paramName} references REST API: ${desc}`);
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
 });

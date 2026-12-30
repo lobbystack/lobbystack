@@ -1,6 +1,13 @@
 import posthog from "posthog-js";
 
 import { DEFAULT_POSTHOG_HOST } from "../../csp";
+import {
+  consumeAnalyticsHandoffFromLocation,
+  hasPersistedIdentifiedUser,
+  isSensitiveAnalyticsRoute,
+  readPendingAnalyticsHandoff,
+  savePendingAnalyticsHandoff,
+} from "./analytics-handoff";
 import { sanitizeAnalyticsProperties } from "./analytics-sanitize";
 import { sendBrowserErrorsTo } from "./browser-error-reporting";
 
@@ -20,7 +27,13 @@ const apiHost = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim() || DEFAULT_POSTHOG_
  */
 export function initializeClientAnalytics(): void {
   if (typeof window === "undefined" || !projectToken) return;
+  const incomingHandoff = consumeAnalyticsHandoffFromLocation();
+  const identified = hasPersistedIdentifiedUser(projectToken);
+  if (incomingHandoff && (!identified || isSensitiveAnalyticsRoute(window.location.pathname))) {
+    savePendingAnalyticsHandoff(incomingHandoff);
+  }
   if (!posthog.__loaded) {
+    const handoff = identified ? null : (incomingHandoff ?? readPendingAnalyticsHandoff());
     posthog.init(projectToken, {
       api_host: apiHost,
       ui_host: "https://us.posthog.com",
@@ -42,13 +55,16 @@ export function initializeClientAnalytics(): void {
       capture_performance: { web_vitals: true, network_timing: false, web_vitals_attribution: false },
       // Read and write the cookie lobbystack.com sets once a visitor consents, so
       // the anonymous id from the landing site reaches identify() and is merged
-      // into the operator. Cookies are named per project token, so both sites
-      // must use the same one.
+      // into the operator. `cookieWinsOnConflict` ensures the shared cookie beats
+      // stale per-origin localStorage across subdomains even while `defaults` stays
+      // pinned to 2026-05-30.
       persistence: "localStorage+cookie",
       cross_subdomain_cookie: true,
+      cookieWinsOnConflict: true,
       opt_out_capturing_by_default: true,
-      save_campaign_params: false,
-      save_referrer: false,
+      save_campaign_params: true,
+      save_referrer: true,
+      ...(handoff ? { bootstrap: { distinctID: handoff.distinctID, sessionID: handoff.sessionID } } : {}),
       before_send: event => {
         if (!event) return null;
         if (posthog.has_opted_out_capturing()) return null;

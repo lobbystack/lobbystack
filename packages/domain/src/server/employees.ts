@@ -134,12 +134,12 @@ async function assertPhoneAvailable(tx: DatabaseTransaction, input: { businessId
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The services an employee does: at least one, all of them the business's own. */
+/** The services an employee does: at least one, all of them the business's own bookable services. */
 async function requireServiceIds(tx: DatabaseTransaction, businessId: string, serviceIds: string[]): Promise<string[]> {
   const ids = [...new Set(serviceIds)];
   if (!ids.length) throw Object.assign(new Error("Choose at least one service."), { status: 400, code: "employee_services_required" });
   const found = ids.every((id) => UUID.test(id))
-    ? await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, businessId), isNull(services.deletedAt), inArray(services.id, ids)))
+    ? await tx.select({ id: services.id }).from(services).where(and(eq(services.businessId, businessId), isNull(services.deletedAt), eq(services.bookable, true), inArray(services.id, ids)))
     : [];
   if (found.length !== ids.length) throw Object.assign(new Error("A chosen service no longer exists."), { status: 400, code: "employee_service_invalid" });
   return ids;
@@ -190,7 +190,7 @@ export async function listEmployees(
       () => tx.select(employeeColumns)
         .from(staff).where(filter).orderBy(desc(staff.createdAt), asc(staff.id)).limit(limit + 1).offset(offset),
       () => tx.select({ count: count() }).from(staff).where(filter),
-      () => tx.select({ id: services.id, name: services.name }).from(services).where(and(eq(services.businessId, input.businessId), isNull(services.deletedAt))).orderBy(asc(services.name), asc(services.id)),
+      () => tx.select({ id: services.id, name: services.name }).from(services).where(and(eq(services.businessId, input.businessId), isNull(services.deletedAt), eq(services.bookable, true))).orderBy(asc(services.name), asc(services.id)),
       () => businessTimezone(tx, input.businessId),
     ]);
     const today = businessToday(timezone);
@@ -298,7 +298,7 @@ export async function resolveEmployee(context: DomainContext, input: { businessI
     const [assigned, timezone, refusal] = await inOrder([
       () => tx.select({ name: services.name }).from(staffServiceAssignments)
         .innerJoin(services, eq(services.id, staffServiceAssignments.serviceId))
-        .where(and(eq(staffServiceAssignments.businessId, input.businessId), eq(staffServiceAssignments.staffId, match.staffId), eq(services.active, true), isNull(services.deletedAt)))
+        .where(and(eq(staffServiceAssignments.businessId, input.businessId), eq(staffServiceAssignments.staffId, match.staffId), eq(services.active, true), eq(services.bookable, true), isNull(services.deletedAt)))
         .orderBy(asc(services.name)),
       () => businessTimezone(tx, input.businessId),
       async () => match.phone ? await transferNumberRefusalInTransaction(tx, { businessId: input.businessId, phone: match.phone }) : null,

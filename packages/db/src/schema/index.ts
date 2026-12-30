@@ -609,7 +609,8 @@ export const services = pgTable(
     slug: varchar("slug", { length: 120 }).notNull(),
     localizedNames: jsonb("localized_names").$type<Record<string, string>>(),
     description: text("description"),
-    durationMinutes: integer("duration_minutes").notNull(),
+    durationMinutes: integer("duration_minutes"),
+    bookable: boolean("bookable").default(true).notNull(),
     /** In the business currency's smallest unit; null when no price is set. The lower bound for a range. */
     priceMinor: bigint("price_minor", { mode: "number" }),
     priceMaxMinor: bigint("price_max_minor", { mode: "number" }),
@@ -1074,6 +1075,7 @@ export const conversationSessions = pgTable(
     summaryGeneratedAt: timestamp("summary_generated_at", { withTimezone: true }),
     summaryKind: varchar("summary_kind", { length: 32 }),
     summary: jsonb("summary").$type<Record<string, unknown>>(),
+    insights: jsonb("insights").$type<Record<string, unknown>>(),
     ...legacyId,
     ...timestamps,
   },
