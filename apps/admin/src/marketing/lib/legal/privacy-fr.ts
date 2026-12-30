@@ -152,8 +152,8 @@ export const privacyFr: LegalDocument = {
           ul: [
             `<strong>OpenAI :</strong> conversations vocales par IA, réponses de clavardage, résumés, plongements vectoriels et stockage des enregistrements d’appels pendant 30 jours;`,
             `<strong>Twilio :</strong> numéros de téléphone, acheminement et transfert des appels, et SMS;`,
-            `<strong>Railway :</strong> hébergement de l’application, bases de données et stockage de fichiers, y compris les enregistrements;`,
-            `<strong>Cloudflare :</strong> hébergement du site Web, diffusion de contenu, sécurité et protection contre les robots à l’inscription;`,
+            `<strong>OVHcloud :</strong> hébergement de l’application et du site Web, et bases de données aux États-Unis (US-East, Virginie);`,
+            `<strong>Cloudflare :</strong> stockage de fichiers, y compris les enregistrements (Cloudflare R2), diffusion de contenu, routage par serveur mandataire, sécurité et protection contre les robots à l’inscription;`,
             `<strong>PostHog :</strong> analytique du site Web et du produit et, avec consentement, enregistrements de session du site Web;`,
             `<strong>Polar :</strong> paiement en ligne, abonnements, facturation de l’utilisation et traitement des paiements;`,
             `<strong>Google :</strong> accès à l’agenda, seulement lorsque vous connectez Google Agenda;`,

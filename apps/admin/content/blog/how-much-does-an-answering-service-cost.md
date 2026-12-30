@@ -283,7 +283,7 @@ LobbyStack costs $30 at 40 calls, $60 at 100 calls and $118 at 200 calls (Pro, $
 
 Starter includes 150 minutes, one business number in the US, Canada, Puerto Rico, the UK, Australia or New Zealand, booking into Google Calendar, Cal.com or Calendly, and confirmation and 24-hour reminder texts to US, Canadian and Puerto Rican numbers. It also includes 20 transfer attempts a month, then $0.02 each.
 
-The receptionist answers 5 calls at once on Free and 10 on Starter, with no limit on Pro. Each call opens in your default language, and the receptionist switches when a caller speaks another one (70+ languages). You keep your number by forwarding it, and your carrier's forwarding rule decides whether LobbyStack takes overflow, after-hours or every call.
+The receptionist answers 2 calls at once on Free and 10 on Starter, with no limit on Pro. Each call opens in your default language, and the receptionist switches when a caller speaks another one (70+ languages). You keep your number by forwarding it, and your carrier's forwarding rule decides whether LobbyStack takes overflow, after-hours or every call.
 
 ### What you give up without a live agent
 
@@ -291,7 +291,7 @@ The receptionist answers 5 calls at once on Free and 10 on Starter, with no limi
 - The AI doesn't reply to texts.
 - Google Calendar, Cal.com and Calendly are the only calendars. For a CRM or practice software, you use webhooks and the REST API.
 - LobbyStack makes no HIPAA claim, and a phone call ends at 30 minutes.
-- The Free plan includes a phone number for 14 days. After that, you test in the browser.
+- The Free plan includes 15 browser test minutes and 50 website chats a month, with no phone number. Starter and Pro include a dedicated phone number and a 14-day money-back guarantee.
 
 A live service is the better buy when you want a person on every call or your callers won't talk to an AI. Live agents also suit upset callers and sensitive subjects, and some vendors offer warm transfers (Moneypenny) and emergency dispatch (PATLive). For other AI vendors' prices and the cost of hiring, see [what AI receptionists cost and save](/blog/ai-receptionist-savings/).
 
@@ -355,4 +355,4 @@ Most live services in our table bill month to month, with a notice period in pla
 
 Multiply your monthly calls by your average call length, then find the closest minutes row in the volume table. That row shows each billing model's cost before you call a vendor.
 
-If the AI row fits, [LobbyStack pricing](/pricing/) starts at $30 a month for 150 minutes, then $0.20 a minute. Pro costs $100 for 500 minutes, then $0.18. No plan has a setup fee. The Free plan gives you 30 voice minutes a month to test your hardest calls, and a phone number free for 14 days. It needs no card. [Create a free account](https://app.lobbystack.com/en/signup).
+If the AI row fits, [LobbyStack pricing](/pricing/) starts at $30 a month for 150 minutes, then $0.20 a minute, with a dedicated phone number and a 14-day money-back guarantee. Pro costs $100 for 500 minutes, then $0.18. No plan has a setup fee. The Free plan gives you 15 browser test minutes and 50 website chats a month to test your hardest calls in the browser. It needs no card. [Create a free account](https://app.lobbystack.com/en/signup).

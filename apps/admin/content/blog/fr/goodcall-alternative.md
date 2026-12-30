@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "goodcall-alternative"
 ---
 
-Une **alternative à Goodcall** peut faire passer le prix d'entrée mensuel de 79 $ à 30 $, et à zéro pendant vos tests. LobbyStack inclut 30 minutes sur Gratuit et 150 minutes pour 30 $. Goodcall commence à 79 $ par mois pour 100 appelants uniques, avec un membre d'équipe, un outil externe et 30 jours d'historique d'appels sur Starter.
+Une **alternative à Goodcall** peut faire passer le prix d'entrée mensuel de 79 $ à 30 $, et à zéro pendant vos tests. LobbyStack inclut 15 minutes d'essai dans le navigateur et 50 clavardages par mois sur Gratuit, et 150 minutes pour 30 $ sur Starter. Goodcall commence à 79 $ par mois pour 100 appelants uniques, avec un membre d'équipe, un outil externe et 30 jours d'historique d'appels sur Starter.
 
 Goodcall ne compte jamais les minutes, et son modèle favorise donc les appels longs et répétés des mêmes personnes. LobbyStack fournit à la plupart des petites entreprises un départ moins cher, des dossiers de réception complets, un cloud géré et l'auto-hébergement.
 
@@ -22,7 +22,7 @@ Goodcall ne compte jamais les minutes, et son modèle favorise donc les appels l
 | Critère | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Unité | Appelants uniques par mois, un forfait par agent | Minutes vocales, comptées à la seconde |
-| Option gratuite | Agent de démonstration gratuit ; facturation à la connexion d'un numéro | Gratuit : 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
+| Option gratuite | Agent de démonstration gratuit ; facturation à la connexion d'un numéro | Gratuit : 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, aucun numéro |
 | Premier forfait payant | 79 $ pour 100 appelants uniques (environ 150 appels) | 30 $ pour 150 minutes |
 | Niveaux supérieurs | 129 $ pour 500 appelants, 299 $ pour 2 000 | 100 $ pour 500 minutes |
 | Usage supplémentaire | 0,79 $, 0,26 $ ou 0,15 $ par appelant en plus | 0,20 $ ou 0,18 $ par minute en plus |
@@ -56,7 +56,7 @@ Tous les forfaits sont mensuels, et la FAQ indique que Goodcall ne propose pas d
 
 Goodcall compte un numéro une seule fois par mois, quel que soit le nombre d'appels, et ne compte jamais les minutes. Le spam et les faux numéros ne comptent pas. Si les mêmes 80 clients appellent plusieurs fois et parlent longtemps, Goodcall absorbe cette durée sans nouveaux crédits d'appelants.
 
-LobbyStack compte chaque minute. Les forfaits Gratuit, Starter et Pro incluent 30, 150 et 500 minutes. Les longs appels répétés consomment le quota.
+LobbyStack compte chaque minute. Gratuit inclut 15 minutes d'essai dans le navigateur par mois, Starter 150 minutes téléphoniques et Pro 500. Les longs appels répétés consomment le quota.
 
 Le résultat change pour des centaines de demandes de 30 secondes venant de personnes différentes. Goodcall compte chaque personne. LobbyStack additionne la durée.
 

@@ -65,7 +65,7 @@ Treća odluka ticala se potrošnje. Partner od nas kupuje **nivo**, a svaki nivo
 
 | Nivo | Mesečna cena | Fond mesečno | Brojevi telefona | Prekoračenje posle fonda |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minuta, 50 četova | Jedan probni broj na 14 dana | Isključeno |
+| Free | $0 | 30 minuta, 50 četova | 0 | Isključeno |
 | Starter | $49 | 250 minuta, 1,000 četova | 2 uključena | $0.20 po minutu, $0.02 po četu |
 | Growth | $199 | 1,300 minuta, 5,000 četova | 10 uključenih | $0.15 po minutu, $0.015 po četu |
 | Scale | $499 | 4,000 minuta, 10,000 četova | 25 uključenih | $0.12 po minutu, $0.01 po četu |
@@ -145,7 +145,7 @@ To je AI recepcioner koji agencija ili preprodavac prodaje klijentima pod svojim
 
 ### Koliko košta LobbyStack White Label?
 
-Nivo Free košta $0 i uključuje 30 minuta razgovora i 50 četova mesečno, uz jedan probni broj na 14 dana. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
+Nivo Free košta $0 i uključuje 30 minuta u pregledaču i 50 četova mesečno, bez brojeva telefona. Plaćeni nivoi koštaju $49, $199 i $499 mesečno, prema cenama iz oktobra 2026, i svaki ima veći zajednički fond i uključene brojeve telefona.
 
 ### Mogu li sam da hostujem LobbyStack White Label?
 

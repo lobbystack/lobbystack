@@ -103,4 +103,4 @@ Pour les appels courants, oui. Pour les courriels, les factures et les dossiers,
 
 ## Essayez un réceptionniste IA avant d'engager quelqu'un
 
-Le forfait gratuit de LobbyStack inclut 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Ajoutez vos services en français, appelez-le avec vos vraies questions, et voyez quelle part de vos appels il prend seul. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou lisez notre page [réceptionniste IA au Québec](/fr/solutions/ai-receptionist-quebec/).
+Le forfait gratuit de LobbyStack inclut 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Ajoutez vos services en français, testez-le dans votre navigateur avec vos vraies questions, puis passez à Starter ou Pro pour obtenir un numéro dédié couvert par une garantie de remboursement de 14 jours. [Créez un compte gratuit](https://app.lobbystack.com/fr/signup) ou lisez notre page [réceptionniste IA au Québec](/fr/solutions/ai-receptionist-quebec/).

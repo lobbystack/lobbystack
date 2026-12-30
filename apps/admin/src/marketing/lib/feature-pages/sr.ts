@@ -459,7 +459,7 @@ export const featurePagesSr: FeaturePagesCopy = {
       {
         question: "Hoće li zvučati robotski?",
         answer:
-          "Pozovite ga i procenite sami. Paket Free uključuje 30 glasovnih minuta, a probni poziv možete da pokrenete iz pregledača.",
+          "Pozovite ga i procenite sami. Paket Free uključuje 15 minuta probnih poziva u pregledaču mesečno, pa probni poziv možete da pokrenete iz pregledača.",
       },
       {
         question: "Mogu li kasnije da promenim glas?",

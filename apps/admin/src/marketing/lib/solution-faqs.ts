@@ -9,7 +9,7 @@ export const aiPhoneAnsweringFaqs: FaqItem[] = [
   {
     question: "Is it a good AI answering service for a small business?",
     answer:
-      "Yes. LobbyStack is made for owner-run shops, trades, clinics and salons whose phone rings while everyone is busy. The free plan includes 30 voice minutes a month. Starter costs $30 a month for 150 minutes and Pro costs $100 a month for 500, with no setup fee on any plan.",
+      "Yes. LobbyStack is made for owner-run shops, trades, clinics and salons whose phone rings while everyone is busy. The free plan includes 15 browser test minutes and 50 website chats a month with no phone number. Starter costs $30 a month for 150 minutes and a dedicated number, and Pro costs $100 a month for 500, with no setup fee on any plan.",
   },
   {
     question: "How long does setup take?",
@@ -54,6 +54,6 @@ export const aiPhoneAnsweringFaqs: FaqItem[] = [
   {
     question: "How much does AI phone answering cost?",
     answer:
-      "Free includes 30 voice minutes a month. Starter costs $30 a month with 150 minutes, then $0.20 a minute. Pro costs $100 a month with 500 minutes, then $0.18 a minute. Annual billing costs 20% less. You can set a monthly cap on overage from your billing settings.",
+      "Free includes 15 browser test minutes and 50 website chats a month with no phone number. Starter costs $30 a month with 150 minutes and a dedicated number, then $0.20 a minute. Pro costs $100 a month with 500 minutes, then $0.18 a minute. Annual billing costs 20% less. You can set a monthly cap on overage from your billing settings.",
   },
 ]

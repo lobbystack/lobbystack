@@ -15,7 +15,7 @@ canonicalSlug: "rosie-ai-alternative"
 
 Le réceptionniste IA **Rosie AI** coûte 49 $ par mois pour 250 minutes, 149 $ pour 1 000 et 299 $ pour 2 000, au 9 octobre 2026. Le forfait Professional à 49 $ prend des messages et envoie un lien de réservation par SMS. La réservation dans le calendrier, les transferts et les SMS pendant l'appel commencent avec Scale. Si vous dépassez 250 minutes, Rosie vous fait passer à Scale jusqu'à ce que vous repassiez au forfait inférieur.
 
-LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes et inclut la réservation et les transferts. Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
+LobbyStack a écrit cette page, et nous vendons un réceptionniste IA concurrent. Notre [forfait Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes, un numéro dédié, la réservation, les transferts et une garantie de remboursement de 14 jours. Le forfait gratuit vous donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Aucun forfait LobbyStack n'a de frais de mise en service. Nous avons vérifié les prix de Rosie le 9 octobre 2026 sur sa page de prix, sa FAQ et ses conditions de service, dont les liens figurent dans la section Sources.
 
 ## Qu'est-ce que Rosie AI ?
 
@@ -64,12 +64,12 @@ LobbyStack est une des alternatives à Rosie AI. Le tableau aligne les limites q
 | Forfait libre-service le plus élevé | 299 $ pour 2 000 minutes (Growth) | 100 $ pour 500 minutes (Pro) |
 | Dépassement de vos minutes | Vous fait passer au forfait suivant, à son prix standard, jusqu'à ce que vous repassiez au forfait inférieur (voir la note sur les conditions plus haut) | 0,20 $ la minute sur Starter, 0,18 $ sur Pro, avec un plafond de dépenses facultatif |
 | Unité de facturation | Chaque appel arrondi aux 60 secondes supérieures | À la seconde, sans arrondi |
-| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
+| Option gratuite | Essai gratuit de 7 jours ; les conditions exigent un moyen de paiement enregistré | Forfait gratuit : 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, aucun numéro |
 | Calendriers | Google Calendar, Calendly, Acuity, Appointlet (Scale et plus) | Google Calendar, Cal.com, Calendly (Calendly exige un forfait Calendly payant) |
 | Transferts | En direct et assistés (Scale), en cascade (Growth) | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom (Starter et Pro) |
 | SMS aux appelants | Liens de réservation sur chaque forfait ; SMS pendant l'appel à partir de Scale | Confirmation de rendez-vous et rappel 24 heures avant, si l'appelant accepte, vers les numéros des États-Unis, du Canada et de Porto Rico ; l'IA ne répond pas aux SMS |
 | Langues des appelants | Anglais et espagnol à chaque appel | Parle plus de 70 langues, dont l'espagnol |
-| Chat sur votre site | Gratuit sur chaque forfait | Non proposé ; appels téléphoniques seulement |
+| Chat sur votre site | Gratuit sur chaque forfait | Inclus : 50 clavardages par mois sur Gratuit (avec badge), 500 sur Starter, 2 000 sur Pro |
 | Applis et voix | Applis natives iOS et Android, plus de 10 voix | Tableau de bord web, une voix téléphonique intégrée |
 | Spam et appels courts | Détection du spam ; la page ne dit pas si les minutes de spam comptent | Les appels de moins de 10 secondes et ceux que le réceptionniste termine comme spam ne comptent pas |
 | Conservation des enregistrements | 30 jours, puis suppression automatique | 90 jours sur les forfaits payants, 30 sur le forfait gratuit |
@@ -132,7 +132,7 @@ Rosie vous donne plus de minutes par dollar à gros volume. Les 1 000 minutes d
 - Une formation automatique à partir de votre fiche Google Business Profile et de votre site.
 - Des e-mails d'avertissement avant que vous atteigniez votre limite de minutes.
 
-Quatre lacunes pourraient vous faire écarter LobbyStack. Il ne propose pas de chat sur votre site. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il ne transfère que vers votre numéro ou vers un employé que l'appelant nomme, et ne se connecte ni à Acuity ni à Appointlet. Rosie inclut le chat sur votre site dans chaque forfait, et ajoute d'autres types de transfert et de calendriers sur Scale et Growth.
+Trois lacunes pourraient vous faire écarter LobbyStack. Son IA ne répond pas aux SMS, donc votre équipe y répond à la main depuis le tableau de bord. Il ne transfère que vers votre numéro ou vers un employé que l'appelant nomme, et ne se connecte ni à Acuity ni à Appointlet. Rosie ajoute des transferts assistés et en cascade ainsi que d'autres calendriers sur Scale et Growth.
 
 ## Dans quelles langues Rosie et LobbyStack répondent-ils ?
 
@@ -173,7 +173,7 @@ Si vous envisagez aussi une permanence téléphonique humaine, comparez [les mei
 
 ## Comment configurer et tester une alternative à Rosie ?
 
-1. Inscrivez-vous sur [app.lobbystack.com](https://app.lobbystack.com/fr/signup). Le forfait gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte.
+1. Inscrivez-vous sur [app.lobbystack.com](https://app.lobbystack.com/fr/signup). Le forfait gratuit vous donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte.
 2. La configuration vous guide à travers les informations de votre entreprise, l'import de votre site, vos connaissances, le message d'accueil et le choix d'un forfait.
 3. Écrivez vos règles d'appel en langage courant et choisissez un mode de réservation : réserver le rendez-vous, prendre une demande que votre équipe confirmera, ou prendre un message. Connectez Google Calendar, Cal.com ou Calendly et indiquez vos heures d'ouverture. Sans eux, la réservation ne fonctionne pas.
 4. Passez des appels de test depuis le tableau de bord, dans votre navigateur.
@@ -196,7 +196,7 @@ Rosie prend en charge le même renvoi d'appel pour les débordements et les appe
 - Vos appels restent sous environ 772 minutes par mois, ou se situent entre 1 001 et environ 1 605.
 - Vous voulez une facturation à la seconde et un dépassement à la minute avec un plafond de dépenses facultatif, plutôt qu'un saut de forfait.
 - Vos appelants parlent d'autres langues que l'anglais et l'espagnol.
-- Vous voulez un forfait gratuit qui n'expire pas (30 minutes vocales par mois, plus un numéro de téléphone pendant 14 jours).
+- Vous voulez un forfait gratuit qui n'expire pas (15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte).
 - Vous voulez des enregistrements conservés 90 jours sur les forfaits payants.
 - Vous voulez du code sous licence MIT, l'auto-hébergement, une API REST, des webhooks ou le serveur MCP.
 
@@ -226,4 +226,4 @@ Toutes consultées le 9 octobre 2026 :
 
 LobbyStack vous coûte moins cher pour obtenir la réservation et un transfert quand vos appels restent sous environ 772 minutes par mois. Rosie donne plus de minutes par dollar d'environ 773 à 1 000 minutes et d'environ 1 606 à 2 000. Rosie propose aussi plus de types de transfert, plus de calendriers, le chat sur votre site et des applis mobiles. Chiffrez votre propre mois avec le tableau des coûts plus haut, en comptant les minutes comme chaque fournisseur les compte.
 
-Pour entendre comment LobbyStack répond aux questions de vos appelants, [commencez avec le forfait gratuit](https://app.lobbystack.com/fr/signup). Vous obtenez 30 minutes vocales par mois, avec votre propre accueil et vos règles, et vous n'avez pas besoin de carte. Si vous prenez plus tard un forfait payant, vous pourrez passer à un forfait inférieur ou annuler depuis les paramètres de facturation, sans frais d'annulation.
+Pour entendre comment LobbyStack répond aux questions de vos appelants, [commencez avec le forfait gratuit](https://app.lobbystack.com/fr/signup). Vous obtenez 15 minutes d'essai dans le navigateur et 50 clavardages par mois, avec votre propre accueil et vos règles, et vous n'avez pas besoin de carte. Les forfaits payants ajoutent un numéro dédié avec une garantie de remboursement de 14 jours, et vous pouvez changer de forfait ou annuler depuis les paramètres de facturation, sans frais d'annulation.

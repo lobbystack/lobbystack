@@ -36,7 +36,7 @@ También intentamos incluir CallFluent. Su sitio no nos cargó el 27 de octubre 
 
 [LobbyStack White Label](/es/white-label/) vende un solo producto: una recepcionista con IA que atiende llamadas y chats del sitio web, reserva en Google Calendar, Cal.com o Calendly, envía confirmaciones por SMS y transfiere las llamadas urgentes. Usted no construye agentes desde cero. Configura la recepcionista de cada cliente o parte de una plantilla.
 
-**Precio de socio.** El nivel Free cuesta $0 e incluye 30 minutos de voz y 50 chats al mes, además de un número de prueba de 14 días. Starter cuesta $49 al mes por 250 minutos y 1,000 chats, Growth $199 por 1,300 minutos y 5,000 chats, y Scale $499 por 4,000 minutos y 10,000 chats. Todos los clientes usan esa misma bolsa, sin cuota por negocio. Al agotarla, el minuto cuesta $0.20, $0.15 o $0.12 según el nivel.
+**Precio de socio.** El nivel Free cuesta $0 e incluye 30 minutos en el navegador y 50 chats al mes, sin números de teléfono. Starter cuesta $49 al mes por 250 minutos y 1,000 chats, Growth $199 por 1,300 minutos y 5,000 chats, y Scale $499 por 4,000 minutos y 10,000 chats. Todos los clientes usan esa misma bolsa, sin cuota por negocio. Al agotarla, el minuto cuesta $0.20, $0.15 o $0.12 según el nivel.
 
 **Marca y dominio.** Los clientes inician sesión en un subdominio de `receptionistportal.com` en cualquier nivel, o en un subdominio de su propio sitio web en los niveles de pago. Ven su nombre, logotipo, favicon y color, y los correos salen a su nombre. El primer SMS a cada cliente y las respuestas a HELP siguen nombrando a LobbyStack, como exigen los operadores.
 
@@ -106,7 +106,7 @@ Después revise estos cinco puntos:
 
 ## Elija LobbyStack si
 
-Elija LobbyStack si vende una recepcionista con IA a pequeños negocios y quiere empezar sin pagar: el nivel Free no pide tarjeta e incluye un número de prueba para una llamada de demo real. El nivel Starter de $49 trae una bolsa compartida, dos números y su propio dominio. Los clientes le pagan a través de su propia cuenta de Stripe, y la licencia MIT le permite llevarse más adelante todo el programa a sus propios servidores.
+Elija LobbyStack si vende una recepcionista con IA a pequeños negocios y quiere empezar sin pagar: el nivel Free no pide tarjeta e incluye 30 minutos en el navegador para enviar demos a clientes potenciales. Cuando necesite números de teléfono, el nivel Starter de $49 trae una bolsa compartida, dos números y su propio dominio. Los clientes le pagan a través de su propia cuenta de Stripe, y la licencia MIT le permite llevarse más adelante todo el programa a sus propios servidores.
 
 Elija otra plataforma si necesita campañas salientes, flujos de llamada a medida para otras tareas, correo con su marca desde su propio dominio o GoHighLevel en el centro de su entorno. Nuestra [comparativa con GoHighLevel](/es/blog/gohighlevel-ai-receptionist-alternative/) cubre ese último caso, y nuestra guía para [vender un agente de IA de marca blanca](/es/blog/white-label-ai-agent/) compara un panel con su marca con su propia interfaz.
 
@@ -118,7 +118,7 @@ Es un agente de IA, de llamadas de voz o de chat, que un revendedor vende con su
 
 ### ¿Cuál es la plataforma de agente de voz IA de marca blanca más barata?
 
-LobbyStack y VoiceAIWrapper empiezan en $0, en octubre de 2026. El nivel Free de LobbyStack incluye 30 minutos al mes y un número de prueba de 14 días. El plan Pay as You Go de VoiceAIWrapper cubre un cliente con créditos de prueba de un solo uso.
+LobbyStack y VoiceAIWrapper empiezan en $0, en octubre de 2026. El nivel Free de LobbyStack incluye 30 minutos en el navegador y 50 chats al mes, sin números de teléfono. El plan Pay as You Go de VoiceAIWrapper cubre un cliente con créditos de prueba de un solo uso.
 
 ### ¿Se puede autoalojar una recepcionista con IA de marca blanca?
 

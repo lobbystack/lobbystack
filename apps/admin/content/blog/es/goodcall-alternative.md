@@ -13,7 +13,7 @@ locale: "es"
 canonicalSlug: "goodcall-alternative"
 ---
 
-Una **alternativa a Goodcall** puede bajar el precio de entrada mensual de $79 a $30, y a cero mientras hace pruebas. LobbyStack incluye 30 minutos de voz en Free y 150 minutos por $30. Goodcall empieza en $79 al mes por 100 personas únicas que llaman, con un miembro del equipo, una herramienta externa y 30 días de historial de llamadas en Starter.
+Una **alternativa a Goodcall** puede bajar el precio de entrada mensual de $79 a $30, y a cero mientras hace pruebas. LobbyStack incluye 15 minutos de prueba en el navegador en Free y 150 minutos por $30 en Starter. Goodcall empieza en $79 al mes por 100 personas únicas que llaman, con un miembro del equipo, una herramienta externa y 30 días de historial de llamadas en Starter.
 
 Goodcall nunca mide los minutos, así que su modelo puede favorecer las llamadas largas y repetidas de las mismas personas. LobbyStack ofrece a la mayoría de los pequeños negocios un punto de partida más barato, registros de recepción completos, nube gestionada y autoalojamiento de código abierto.
 
@@ -22,7 +22,7 @@ Goodcall nunca mide los minutos, así que su modelo puede favorecer las llamadas
 | Área | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Unidad de cobro | Personas únicas que llaman al mes, con un plan por agente | Minutos de voz, contados por segundo |
-| Opción gratuita | Agente de demostración gratis; el cobro empieza al conectar un número | Free: 30 minutos de voz al mes, sin tarjeta, número de teléfono gratis durante 14 días |
+| Opción gratuita | Agente de demostración gratis; el cobro empieza al conectar un número | Free: 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta |
 | Primer plan de pago | $79 por 100 personas únicas (unas 150 llamadas) | $30 por 150 minutos |
 | Niveles superiores | $129 por 500 personas, $299 por 2,000 | $100 por 500 minutos |
 | Uso adicional | 79¢, 26¢ o 15¢ por cada persona adicional | $0.20 o $0.18 por minuto adicional |
@@ -37,7 +37,7 @@ Precios y funciones verificados el 9 de octubre de 2026.
 
 ## LobbyStack cuesta menos y le da el control
 
-Con LobbyStack, un negocio puede probar la atención de llamadas, las reservas, los resúmenes y el historial de llamadas en el navegador sin pagar una cuota mensual. Goodcall ofrece un agente de demostración gratis para lo mismo, y su cobro empieza cuando conecta un número. LobbyStack Starter añade 150 minutos por $30, menos de la mitad del precio de entrada de $79 de Goodcall.
+Con LobbyStack, un negocio puede probar la atención de llamadas, las reservas, los resúmenes y el historial de llamadas en el navegador sin pagar una cuota mensual. Goodcall ofrece un agente de demostración gratis para lo mismo, y su cobro empieza cuando conecta un número. LobbyStack Starter añade un número dedicado, garantía de reembolso de 14 días y 150 minutos por $30, menos de la mitad del precio de entrada de $79 de Goodcall.
 
 Las preguntas frecuentes de Goodcall dicen que cada sede puede tener su propio agente y le piden elegir un plan según los clientes que atiende cada agente. Una empresa con varias sedes puede necesitar varias suscripciones, y un flujo de personas nuevas consume la cuota aunque las conversaciones duren 30 segundos. LobbyStack mide el tiempo al teléfono y no cuenta las llamadas de menos de 10 segundos ni el spam que cuelga la recepcionista.
 
@@ -56,7 +56,7 @@ Todos los planes se facturan cada mes, y las preguntas frecuentes dicen que Good
 
 Goodcall cuenta un número de teléfono una sola vez al mes, llame las veces que llame, y nunca mide los minutos. El spam y los números equivocados no cuentan. Si los mismos 80 clientes llaman varias veces y mantienen conversaciones largas, Goodcall absorbe esa duración sin consumir créditos adicionales.
 
-LobbyStack cuenta cada minuto de voz. Sus planes Free, Starter y Pro incluyen 30, 150 y 500 minutos. Las llamadas largas y repetidas consumen la cuota cada vez.
+LobbyStack cuenta cada minuto de voz. Sus planes Free, Starter y Pro incluyen 15 minutos de prueba en el navegador, 150 y 500 minutos. Las llamadas largas y repetidas consumen la cuota cada vez.
 
 El resultado se invierte para un negocio que recibe cientos de consultas distintas de 30 segundos. Goodcall cuenta cada persona. LobbyStack cuenta la duración total. Revise su registro de llamadas antes de comparar los nombres de los planes.
 

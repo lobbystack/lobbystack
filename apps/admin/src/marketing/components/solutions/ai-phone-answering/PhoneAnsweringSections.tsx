@@ -30,7 +30,7 @@ export function PhoneAnsweringSections() {
         intro="When you're on a job or with a customer, the caller you can't answer dials the next business on their list. LobbyStack picks up on your number, and rings your phone when a call is urgent."
         primary={signupLink("Try for free", signup, "phone_answering_hero")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
-        footnote="Free plan with 30 voice minutes a month. No credit card required."
+        footnote="Free plan with 15 browser test minutes a month. No credit card required."
         art={<SceneArt scene={{ product: "callCapture" }} locale={locale} fit="hero" />}
       />
 
@@ -111,7 +111,7 @@ export function PhoneAnsweringSections() {
           {
             icon: PhoneCall,
             title: "Place a test call",
-            body: "Call it from the browser or from the trial number. The free plan includes 30 voice minutes a month and a phone number for 14 days.",
+            body: "Call it from the browser before a customer dials in. The free plan includes 15 browser test minutes and 50 website chats a month, and Starter and Pro add a dedicated phone number with a 14-day money-back guarantee.",
           },
         ]}
       />
@@ -176,7 +176,7 @@ export function PhoneAnsweringSections() {
 
       <SolutionClosing
         title="Let LobbyStack answer the next call you can't take"
-        body="Add your details, forward your number and call it yourself. The free plan includes 30 voice minutes a month."
+        body="Add your details and test a call in your browser before you go live on a dedicated number. The free plan includes 15 browser test minutes a month."
         primary={signupLink("Try for free", signup, "phone_answering_closing")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
         footnote="No credit card required. Cancel anytime."

@@ -54,28 +54,28 @@ const layout: Record<Locale, GeneralLayoutCopy> = {
     faqHeading: "Common questions",
     ctaHeading: "Let LobbyStack take the next call",
     ctaBody:
-      "The free plan includes 30 voice minutes a month. Add your services, hours and rules, then test a call in your browser before you forward your number.",
+      "The free plan includes 15 browser test minutes and 50 website chats a month. Add your services, hours and rules, then test a call in your browser before you pick a paid plan and forward your number.",
   },
   fr: {
     reassurance: "Aucune carte de crédit requise. Gardez votre numéro et transférez vos appels vers LobbyStack.",
     faqHeading: "Questions fréquentes",
     ctaHeading: "Laissez LobbyStack prendre le prochain appel",
     ctaBody:
-      "Le forfait gratuit comprend 30 minutes vocales par mois. Ajoutez vos services, vos heures et vos règles, puis testez un appel dans votre navigateur avant de transférer votre numéro.",
+      "Le forfait gratuit comprend 15 minutes d’essai dans le navigateur et 50 clavardages Web par mois. Ajoutez vos services, vos heures et vos règles, puis testez un appel dans votre navigateur avant de passer à un forfait payant et de transférer votre numéro.",
   },
   es: {
     reassurance: "No necesita tarjeta de crédito. Conserve su número y desvíe las llamadas a LobbyStack.",
     faqHeading: "Preguntas frecuentes",
     ctaHeading: "Deje que LobbyStack conteste la próxima llamada",
     ctaBody:
-      "El plan gratuito incluye 30 minutos de voz al mes. Agregue sus servicios, su horario y sus reglas, y pruebe una llamada en el navegador antes de desviar su número.",
+      "El plan gratuito incluye 15 minutos de prueba en el navegador y 50 chats web al mes. Agregue sus servicios, su horario y sus reglas, y pruebe una llamada en el navegador antes de elegir un plan de pago y desviar su número.",
   },
   sr: {
     reassurance: "Nije potrebna platna kartica. Zadržite svoj broj i preusmerite pozive na LobbyStack.",
     faqHeading: "Česta pitanja",
     ctaHeading: "Neka LobbyStack primi sledeći poziv",
     ctaBody:
-      "Besplatni paket uključuje 30 minuta razgovora mesečno. Dodajte usluge, radno vreme i pravila, pa isprobajte poziv u pregledaču pre nego što preusmerite svoj broj.",
+      "Besplatni paket uključuje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno. Dodajte usluge, radno vreme i pravila, pa isprobajte poziv u pregledaču pre nego što izaberete plaćeni paket i preusmerite svoj broj.",
   },
 }
 

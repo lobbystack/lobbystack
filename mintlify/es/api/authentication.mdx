@@ -102,7 +102,7 @@ Con la clave de plataforma de un socio, `POST /businesses` crea un negocio del s
 
 Omita `owner_email` para un negocio que el socio gestiona por sí mismo. Nadie recibe una invitación, y una clave no puede invitar a un propietario más tarde, así que el negocio no se puede entregar. `package_id` devuelve entonces `400`, porque el pago se abre desde la invitación del propietario.
 
-Con `phone_numbers:manage` y `phone_numbers:purchase`, la clave de un socio busca, reserva y reemplaza números en su propio nombre. En un despliegue que factura los niveles, esto necesita un nivel de pago, y Free devuelve `409`. Una clave solo puede reservar una oferta que ella misma buscó, y nunca recibe una oferta de prueba. Las claves del socio comparten 20 búsquedas cada 10 minutos.
+Con `phone_numbers:manage` y `phone_numbers:purchase`, la clave de un socio busca, reserva y reemplaza números en su propio nombre. En un despliegue que factura los niveles, esto necesita un nivel de pago, y Free devuelve `409`. Una clave solo puede reservar una oferta que ella misma buscó. Las claves del socio comparten 20 búsquedas cada 10 minutos.
 
 Los enlaces que devuelve la API para el negocio de un socio, como la etiqueta de script de un widget o un enlace para conectar un calendario, también llevan al panel del socio.
 

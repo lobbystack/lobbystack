@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "upfirst-alternative"
 ---
 
-Vous pouvez tester une **alternative à Upfirst** sans acheter de forfait. Avec LobbyStack, vous obtenez 30 minutes vocales par mois sur Gratuit et un numéro de téléphone gratuit pendant 14 jours. Le premier niveau Upfirst coûte 24,95 $ pour 30 appels.
+Vous pouvez tester une **alternative à Upfirst** sans acheter de forfait. Avec LobbyStack, vous obtenez 15 minutes d'essai dans le navigateur et 50 clavardages par mois sur Gratuit, sans carte. Starter ajoute un numéro dédié à 30 $ par mois avec une garantie satisfait ou remboursé de 14 jours. Le premier niveau Upfirst coûte 24,95 $ pour 30 appels.
 
 Upfirst facture chaque appel traité. LobbyStack facture les minutes et ajoute le code public, le contrôle des fournisseurs et l'auto-hébergement que les pages Upfirst consultées n'annoncent pas.
 
@@ -21,8 +21,8 @@ Upfirst facture chaque appel traité. LobbyStack facture les minutes et ajoute l
 
 | Critère | Upfirst | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non, essai de 14 jours annoncé | 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
-| Forfait d'entrée | 24,95 $ pour 30 appels | Gratuit pour 30 minutes vocales par mois |
+| Forfait gratuit durable | Non, essai de 14 jours annoncé | 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, aucun numéro |
+| Forfait d'entrée | 24,95 $ pour 30 appels | Gratuit : 15 minutes d'essai par mois ; Starter : 30 $ pour 150 minutes |
 | Usage payant | Quotas et dépassements par appel | Quotas et dépassements par minute |
 | Réservation | Calendrier pendant l'appel | Réservation, modifications et règles métier |
 | Transferts | Transferts assistés et en cascade | Transfert à l'aveugle vers votre numéro, ou vers un employé demandé par son nom |
@@ -34,7 +34,7 @@ Prix et fonctions vérifiés le 30 juillet 2026.
 
 ## LobbyStack commence gratuitement et reste sous votre contrôle
 
-Gratuit permet de tester l'accueil, les réponses et de vrais appels sur un numéro de téléphone pendant 14 jours. Choisissez un forfait payant pour garder un numéro dédié et transférer les appels à votre équipe. Le spam et les appels de moins de 10 secondes ne consomment pas le quota.
+Gratuit permet de tester l'accueil, les réponses et la réservation dans le navigateur sans payer. Choisissez Starter ou Pro pour obtenir un numéro dédié, transférer les appels à votre équipe et profiter d'une garantie de remboursement de 14 jours. Le spam et les appels de moins de 10 secondes ne consomment pas le quota.
 
 Le prix par appel Upfirst peut favoriser les longues admissions. Le prix à la minute LobbyStack peut coûter moins cher pour des demandes brèves. Quatre-vingt-dix appels d'une minute entrent dans Starter à 30 $, contre 59,95 $ pour 90 appels chez Upfirst.
 
@@ -59,7 +59,7 @@ Upfirst facture par appel traité. Ses forfaits mensuels publics indiquent 24,95
 
 Un appel de plusieurs minutes ne consomme qu'un crédit. Ce modèle peut convenir aux entreprises dont les entretiens d'admission sont longs.
 
-LobbyStack facture l'usage vocal hébergé à la minute. Le forfait Gratuit inclut 30 minutes, Starter 150 minutes pour 30 $, et Pro 500 minutes pour 100 $. Ce modèle peut mieux convenir à de nombreux appels courts sur les horaires, les zones desservies ou les disponibilités.
+LobbyStack facture l'usage vocal hébergé à la minute. Le forfait Gratuit inclut 15 minutes d'essai dans le navigateur par mois, Starter 150 minutes pour 30 $, et Pro 500 minutes pour 100 $. Ce modèle peut mieux convenir à de nombreux appels courts sur les horaires, les zones desservies ou les disponibilités.
 
 Prenez un mois d'historique et calculez les deux unités. Vingt longues admissions peuvent favoriser les appels. Deux cents demandes brèves peuvent favoriser les minutes.
 

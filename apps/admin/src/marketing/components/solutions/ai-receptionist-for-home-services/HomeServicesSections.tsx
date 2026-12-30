@@ -76,7 +76,7 @@ export function HomeServicesSections() {
         intro="You can't answer from under a sink or on a roof. LobbyStack picks up, collects the address and the problem, books the visit into Google Calendar, Cal.com or Calendly and transfers the emergencies you define to your on-call phone."
         primary={signupLink("Try for free", signup, "home_services_hero")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
-        footnote="Free plan with 30 voice minutes a month. Works with your existing business number."
+        footnote="Free plan with 15 browser test minutes a month. Paid plans work with your existing business number."
         art={<SceneArt scene={{ product: "jobBooked" }} locale={locale} fit="hero" />}
       />
 
@@ -190,7 +190,7 @@ export function HomeServicesSections() {
 
       <SolutionClosing
         title="Book the next job without leaving this one"
-        body="Add your services, emergency rules and service area, forward your number and call it to test. The free plan includes 30 voice minutes a month."
+        body="Add your services, emergency rules and service area, then test a call in your browser before you go live. The free plan includes 15 browser test minutes a month."
         primary={signupLink("Try for free", signup, "home_services_closing")}
         secondary={{ label: "View pricing", href: "/pricing/" }}
         footnote="No credit card required. Cancel anytime."

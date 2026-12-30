@@ -65,7 +65,7 @@ La troisième décision portait sur la consommation. Un partenaire nous achète 
 
 | Palier | Prix mensuel | Réserve par mois | Numéros de téléphone | Dépassement au-delà de la réserve |
 | --- | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 minutes, 50 clavardages | Un numéro d'essai de 14 jours | Désactivé |
+| Gratuit | 0 $ | 30 minutes, 50 clavardages | 0 | Désactivé |
 | Starter | 49 $ | 250 minutes, 1 000 clavardages | 2 inclus | 0,20 $ la minute, 0,02 $ le clavardage |
 | Growth | 199 $ | 1 300 minutes, 5 000 clavardages | 10 inclus | 0,15 $ la minute, 0,015 $ le clavardage |
 | Scale | 499 $ | 4 000 minutes, 10 000 clavardages | 25 inclus | 0,12 $ la minute, 0,01 $ le clavardage |
@@ -145,7 +145,7 @@ C'est une réceptionniste IA qu'une agence ou un revendeur vend à ses clients s
 
 ### Combien coûte LobbyStack White Label ?
 
-Le palier Gratuit coûte 0 $ et comprend 30 minutes vocales et 50 clavardages par mois, plus un numéro d'essai de 14 jours. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
+Le palier Gratuit coûte 0 $ et comprend 30 minutes de voix dans le navigateur et 50 clavardages par mois, sans numéro de téléphone. Les paliers payants coûtent 49 $, 199 $ et 499 $ par mois, en octobre 2026, chacun avec une réserve partagée plus grande et des numéros inclus.
 
 ### Puis-je auto-héberger LobbyStack White Label ?
 

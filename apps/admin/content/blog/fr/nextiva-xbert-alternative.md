@@ -13,7 +13,7 @@ locale: "fr"
 canonicalSlug: "nextiva-xbert-alternative"
 ---
 
-Une **alternative à Nextiva XBert** peut se tester gratuitement au lieu de commencer à 99 $ plus un forfait Nextiva. LobbyStack inclut 30 minutes sur Gratuit et 150 minutes pour 30 $. XBert affiche 100 interactions partagées entre voix, SMS et chat pour 99 $, puis 0,99 $ par interaction.
+Une **alternative à Nextiva XBert** peut se tester gratuitement au lieu de commencer à 99 $ plus un forfait Nextiva. LobbyStack inclut 15 minutes d'essai dans le navigateur et 50 clavardages par mois sur Gratuit, et 150 minutes avec un numéro dédié pour 30 $ sur Starter. XBert affiche 100 interactions partagées entre voix, SMS et chat pour 99 $, puis 0,99 $ par interaction.
 
 LobbyStack consacre le budget à la réception : rendez-vous, modifications, relais, alertes SMS, transcriptions, résumés et historique. Le produit reste indépendant de Nextiva, en cloud géré ou auto-hébergé.
 
@@ -21,10 +21,10 @@ LobbyStack consacre le budget à la réception : rendez-vous, modifications, rel
 
 | Critère | Nextiva XBert | LobbyStack |
 | --- | --- | --- |
-| Forfait gratuit durable | Non annoncé | 30 minutes vocales par mois, sans carte, numéro de téléphone gratuit pendant 14 jours |
+| Forfait gratuit durable | Non annoncé | 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte, aucun numéro |
 | Prix d'entrée | 99 $ pour 100 interactions | 30 $ pour 150 minutes |
 | Dépassement | 0,99 $ par interaction | À la minute selon le forfait |
-| Canaux | Voix, SMS, chat web | Voix, SMS de réservation et alertes SMS |
+| Canaux | Voix, SMS, chat web | Voix, clavardage web, SMS de réservation et alertes SMS |
 | Réservation | Réservation et déplacement annoncés | Réservation et modifications |
 | Plateforme de base | Ajout à un forfait Nextiva | Produit indépendant |
 | Code source | Non annoncé | Dépôt public sous licence MIT |
@@ -35,7 +35,7 @@ Prix et fonctions vérifiés le 30 juillet 2026.
 
 XBert s'ajoute à un abonnement Nextiva. L'acheteur doit chiffrer les deux produits et vérifier comment la voix, les SMS et le chat consomment les 100 interactions.
 
-Avec LobbyStack, vous pouvez tester Gratuit sans forfait Nextiva : 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours. Vous obtenez 150 minutes et un numéro dédié pour 30 $ sur Starter.
+Avec LobbyStack, vous pouvez tester Gratuit sans forfait Nextiva : 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Vous obtenez 150 minutes, un numéro dédié et une garantie de remboursement de 14 jours pour 30 $ sur Starter.
 
 XBert offre le chat web et un espace Nextiva unifié. Si vous achetez la couverture téléphonique, LobbyStack coûte moins cher et préserve le choix des fournisseurs.
 

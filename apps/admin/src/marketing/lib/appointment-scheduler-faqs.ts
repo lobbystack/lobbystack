@@ -49,6 +49,6 @@ export const appointmentSchedulerFaqs: FaqItem[] = [
   {
     question: "How much does an AI appointment scheduler cost?",
     answer:
-      "Free includes 30 voice minutes a month. Starter is $30 a month for 150 minutes, then $0.20 a minute. Pro is $100 a month for 500 minutes, then $0.18 a minute. Annual billing costs 20% less, and no plan has a setup fee.",
+      "Free includes 15 browser test minutes and 50 website chats a month with no phone number. Starter is $30 a month for 150 minutes and a dedicated number, then $0.20 a minute. Pro is $100 a month for 500 minutes, then $0.18 a minute. Annual billing costs 20% less, and no plan has a setup fee.",
   },
 ]

@@ -133,7 +133,7 @@ LobbyStack is a TypeScript monorepo on PostgreSQL and Redis:
 | | For one business | For your clients, under your brand |
 | --- | --- | --- |
 | **Run it yourself** | Free under MIT. [Support](https://lobbystack.com/pricing/self-hosted/): $25 or $100 a month per business | Free under MIT. [Support](https://lobbystack.com/white-label/#self-hosted-tiers): $199 or $499 a month |
-| **LobbyStack hosts it** | [LobbyStack Cloud](https://lobbystack.com/pricing/): free with 30 minutes a month, then $30 or $100 a month | [White Label](https://lobbystack.com/white-label/): free, then $49, $199 or $499 a month |
+| **LobbyStack hosts it** | [LobbyStack Cloud](https://lobbystack.com/pricing/): free with 15 browser minutes and 50 chats a month, then $30 or $100 a month | [White Label](https://lobbystack.com/white-label/): free, then $49, $199 or $499 a month |
 
 Annual billing takes 20% off each paid plan. Self-hosters get community help on [Discord](https://discord.gg/WKX4wCTTpJ) and GitHub, and pay their own OpenAI and carrier bills.
 

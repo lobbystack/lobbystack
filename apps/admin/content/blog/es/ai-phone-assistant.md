@@ -88,7 +88,7 @@ Sí. Usted activa con su compañía telefónica un desvío de llamadas al númer
 
 ### ¿Puedo probarlo gratis?
 
-Sí. El plan gratuito de LobbyStack incluye 30 minutos de voz al mes y un número de teléfono gratis durante 14 días, sin tarjeta. Durante la prueba, las transferencias van solo al celular que usted verificó.
+Sí. El plan gratuito de LobbyStack incluye 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Starter y Pro incluyen un número dedicado y garantía de reembolso de 14 días.
 
 ## Configure el suyo esta tarde
 

@@ -311,7 +311,7 @@ Sa LobbyStack-om kao primerom (više na stranici [AI odgovaranje na pozive](/sr/
 
 ### Testirajte pravila pre nego što ih čuju klijenti
 
-Pozovite svog recepcionera i odglumite svakog pozivaoca: hitan slučaj, zakazivanje, pitanje o ceni, nezadovoljnog klijenta i pogrešan broj. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice, što je dovoljno da svaki scenario probate više puta. Tokom probnog perioda preusmeravanja idu samo na mobilni broj koji ste potvrdili, pa preusmeravanje na svoj tim proverite na plaćenom paketu pre nego što se oslonite na njega.
+Pozovite svog recepcionera iz pregledača i odglumite svakog pozivaoca: hitan slučaj, zakazivanje, pitanje o ceni, nezadovoljnog klijenta i pogrešan broj. Paket Free u LobbyStack-u daje Vam 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice, što je dovoljno da probate svaki scenario. Kada izaberete Starter ili Pro (uz namenski broj i garanciju povraćaja novca od 14 dana), proverite preusmeravanje na svoj tim pre nego što se oslonite na njega.
 
 Ispravite pravilo iza svakog odgovora koji Vam se ne dopada. Zatim [prosledite poslovni broj](/sr/blog/how-to-forward-business-calls/) za sve pozive, samo za propuštene ili za pozive van radnog vremena. Za više primera pravila pogledajte [pravila za pozive običnim jezikom](/sr/blog/ai-receptionist-workflows/).
 
@@ -339,4 +339,4 @@ Prosledite poslovni broj na uslugu odgovaranja na pozive ili AI recepcionera pre
 
 ## Isprobajte svoje skripte na AI recepcioneru
 
-Napišite pravila za jedno veče i testirajte ih iste večeri. Paket Free u LobbyStack-u daje Vam 30 minuta razgovora mesečno i broj telefona besplatno 14 dana, bez kartice. Kada pozivi zvuče kako treba, Starter košta $30 mesečno za 150 minuta i poslovni broj (SAD, Kanada, Portoriko, Velika Britanija, Australija ili Novi Zeland), zatim $0.20 po minutu, bez naknade za aktivaciju. [Počnite besplatno](https://app.lobbystack.com/sr/signup) i isprobajte prvu skriptu u pregledaču.
+Napišite pravila za jedno veče i testirajte ih iste večeri. Paket Free u LobbyStack-u daje Vam 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Kada pozivi zvuče kako treba, Starter košta $30 mesečno za 150 minuta i poslovni broj (SAD, Kanada, Portoriko, Velika Britanija, Australija ili Novi Zeland), uz garanciju povraćaja novca od 14 dana, zatim $0.20 po minutu, bez naknade za aktivaciju. [Počnite besplatno](https://app.lobbystack.com/sr/signup) i isprobajte prvu skriptu u pregledaču.

@@ -85,7 +85,7 @@ On LobbyStack's cloud, you pay one tier, and every client draws on its shared po
 
 | Tier | Monthly price | Pool each month | Phone numbers | Extra minute |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minutes | 1 trial number for 14 days | None |
+| Free | $0 | 30 minutes | 0 | None |
 | Starter | $49 | 250 minutes | 2 | $0.20 |
 | Growth | $199 | 1,300 minutes | 10 | $0.15 |
 | Scale | $499 | 4,000 minutes | 25 | $0.12 |

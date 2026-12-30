@@ -20,7 +20,6 @@ Votre assistant ne peut pas répondre seul à votre téléphone. LobbyStack rép
 ## Que vous faut-il pour créer un agent IA ?
 
 - l'adresse de votre site, si vous en avez un
-- un téléphone mobile qui peut recevoir un texto, car LobbyStack ne peut pas vérifier les numéros Internet (VoIP)
 - un compte Claude ou ChatGPT pour les étapes 5 et 6
 
 ## Étape 1 : créer votre compte et importer votre site
@@ -39,11 +38,11 @@ Les nouvelles entreprises commencent avec la voix Marin, et vous pourrez choisir
 
 Lancez un appel de test et parlez comme le ferait un appelant. Posez des questions sur vos prix, vos horaires et le point que vos clients comprennent toujours de travers. Chaque mauvaise réponse vous indique quoi ajouter à l'étape 6.
 
-Les appels de test comptent dans les 30 minutes vocales mensuelles du forfait Gratuit : gardez-les courts.
+Les appels de test comptent dans les 15 minutes d'essai dans le navigateur par mois du forfait Gratuit : gardez-les courts.
 
 ## Étape 4 : obtenir un numéro de téléphone
 
-Vérifiez votre mobile avec un code à 6 chiffres, puis choisissez un numéro. LobbyStack vend des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Sans forfait payant, votre numéro est gratuit pendant 14 jours, sauf en Australie, où les numéros viennent seulement avec un forfait payant. Pendant l'essai, la réceptionniste transfère les appels uniquement vers le mobile que vous avez vérifié. Appelez le numéro depuis n'importe quel téléphone pour entendre votre message d'accueil.
+Choisissez Starter ou Pro pour ajouter un numéro dédié, avec une garantie de remboursement de 14 jours. LobbyStack vend des numéros aux États-Unis, au Canada, à Porto Rico, au Royaume-Uni, en Australie et en Nouvelle-Zélande. Appelez le numéro depuis n'importe quel téléphone pour entendre votre message d'accueil.
 
 ## Étape 5 : connecter Claude ou ChatGPT
 
@@ -97,7 +96,7 @@ Votre assistant travaille avec les autorisations que vous avez approuvées, et L
 | Changer les horaires d'ouverture | Votre assistant |
 | Lire les appels, les transcriptions et les messages | Votre assistant |
 | Trouver des contacts, et réserver ou déplacer des rendez-vous | Votre assistant |
-| Créer votre compte et vérifier votre mobile | Vous |
+| Créer votre compte et choisir un forfait | Vous |
 | Choisir ou acheter un numéro de téléphone | Vous, dans le tableau de bord |
 | Changer le message d'accueil, la voix, les règles et les services | Vous, sous **Agent** dans le tableau de bord |
 | Connecter votre agenda | Vous, car Google vous demande de donner votre accord dans un navigateur |
@@ -111,17 +110,17 @@ Ouvrez **Agent** dans le tableau de bord et vérifiez une dernière fois **Param
 Vos appelants entendent le nom de votre entreprise et votre message d'accueil : les couleurs ne les atteignent donc pas. Elles comptent à deux autres endroits :
 
 - **Votre tableau de bord, si vous le vendez à d'autres.** Avec [White Label](/fr/white-label/), vous définissez un nom, un logo, un favicon et une couleur de marque, et vos clients les voient sur votre propre adresse. Connectez Claude à votre partenaire, puis demandez « Définis notre couleur de marque sur #0f766e. » Notre guide pour [vendre un agent IA en marque blanche](/fr/blog/white-label-ai-agent/) donne la suite.
-- **Un widget de site.** Le widget a son propre réglage de couleur, mais le clavardage du site ne fait pas partie des forfaits hébergés. Vous pouvez l'activer si vous auto-hébergez.
+- **Un widget de site.** Le widget a son propre réglage de couleur et est inclus dans chaque forfait (50 clavardages par mois sur Gratuit avec un badge « Propulsé par LobbyStack », 500 sur Starter, 2 000 sur Pro).
 
 ## Combien ça coûte ?
 
 | Forfait | Prix mensuel | Minutes vocales par mois | Minute supplémentaire |
 | --- | --- | --- | --- |
-| Gratuit | 0 $ | 30 | Aucune |
+| Gratuit | 0 $ | 15 (essai navigateur) | Aucune |
 | Starter | 30 $ | 150 | 0,20 $ |
 | Pro | 100 $ | 500 | 0,18 $ |
 
-La facturation annuelle retire 20 %. Starter et Pro incluent un numéro. Prix en dollars américains, au 1er novembre 2026. Voir [ce que coûte une réceptionniste IA](/fr/blog/ai-receptionist-savings/) pour comparer avec d'autres fournisseurs.
+La facturation annuelle retire 20 %. Starter et Pro incluent un numéro dédié et une garantie de remboursement de 14 jours. Prix en dollars américains, au 1er novembre 2026. Voir [ce que coûte une réceptionniste IA](/fr/blog/ai-receptionist-savings/) pour comparer avec d'autres fournisseurs.
 
 ## FAQ
 

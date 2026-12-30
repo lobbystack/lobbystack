@@ -156,4 +156,4 @@ The clips use one of the ChatGPT app voices, and the API doesn't offer those nam
 
 ## Hear a GPT-Live voice on a call
 
-Press the call button on [our homepage](/) to talk to LobbyStack's receptionist on `gpt-live-1.1` and `marin`. To hear it answer for your own business, [create a free account](https://app.lobbystack.com/en/signup): the Free plan gives you 30 voice minutes a month with no card, and a phone number free for 14 days. See [pricing](/pricing/) for paid plans.
+Press the call button on [our homepage](/) to talk to LobbyStack's receptionist on `gpt-live-1.1` and `marin`. To hear it answer for your own business, [create a free account](https://app.lobbystack.com/en/signup): the Free plan gives you 15 browser test minutes and 50 website chats a month with no card. See [pricing](/pricing/) for paid plans with a dedicated phone number and a 14-day money-back guarantee.

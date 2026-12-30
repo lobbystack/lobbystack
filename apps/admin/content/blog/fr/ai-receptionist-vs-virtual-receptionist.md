@@ -239,7 +239,7 @@ Sur les forfaits payants, **Le personnel répond d'abord** fait sonner un télé
 
 Chaque appel commence dans la langue par défaut de votre entreprise, et le réceptionniste change de langue quand l'appelant en parle une autre, parmi plus de 70 langues avec GPT-Live d'OpenAI.
 
-[Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, sans frais de mise en service. Le forfait Gratuit vous donne 30 minutes vocales par mois et un numéro de téléphone gratuit pendant 14 jours, sans carte. Le code est [sous licence MIT sur GitHub](https://github.com/lobbystack/lobbystack), et vous pouvez [l'auto-héberger](https://docs.lobbystack.com/self-hosting/overview) avec vos propres comptes OpenAI et Twilio.
+[Starter](/fr/pricing/) coûte 30 $ par mois pour 150 minutes, puis 0,20 $ la minute, avec un numéro dédié, sans frais de mise en service et avec une garantie de remboursement de 14 jours. Le forfait Gratuit vous donne 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte et sans numéro de téléphone. Le code est [sous licence MIT sur GitHub](https://github.com/lobbystack/lobbystack), et vous pouvez [l'auto-héberger](https://docs.lobbystack.com/self-hosting/overview) avec vos propres comptes OpenAI et Twilio.
 
 Connaissez les limites avant de vous inscrire :
 
@@ -247,7 +247,7 @@ Connaissez les limites avant de vous inscrire :
 - Il n'offre aucune synchronisation directe avec les logiciels de gestion de cabinet ou d'interventions. Vous reliez d'autres outils avec les webhooks et l'API REST.
 - L'IA ne répond pas aux SMS. Votre équipe y répond depuis le tableau de bord.
 - La personne qui décroche un transfert n'entend pas de présentation orale de l'appel.
-- Pendant l'essai de 14 jours du numéro, les transferts vont seulement vers le cellulaire que vous avez vérifié.
+- Le forfait Gratuit couvre les appels de test dans le navigateur et le clavardage sur votre site, sans numéro de téléphone ; les appels téléphoniques commencent sur Starter et Pro.
 - Le personnel répond d'abord ne fonctionne qu'avec les numéros Twilio.
 
 Si vous voulez une personne à chaque appel, une permanence téléphonique est le meilleur achat. Pour le prix d'entrée IA le plus bas, les [14 $ pour 75 minutes](https://ai-receptionist.com/pricing) d'AI-Receptionist.com reviennent moins cher à la minute que notre forfait Starter, mais ce forfait ne prend que 2 appels à la fois.
@@ -270,10 +270,10 @@ Non. Une assistante virtuelle travaille à distance sur des tâches administrati
 
 ### Les réceptionnistes virtuelles sont-elles fiables ?
 
-Oui. La réceptionniste virtuelle est une catégorie de service établie : jugez donc chaque entreprise sur ses prix publiés, ses conditions de contrat et son essai. [SAS](https://www.specialtyansweringservice.net/pricing/) et [PATLive](https://www.patlive.com/pricing/) offrent un essai gratuit de 14 jours, [Abby Connect](https://www.abby.com/pricing/) offre un essai gratuit sur chaque forfait, et le forfait Gratuit de LobbyStack inclut un numéro de téléphone pendant 14 jours.
+Oui. La réceptionniste virtuelle est une catégorie de service établie : jugez donc chaque entreprise sur ses prix publiés, ses conditions de contrat et son essai. [SAS](https://www.specialtyansweringservice.net/pricing/) et [PATLive](https://www.patlive.com/pricing/) offrent un essai gratuit de 14 jours, [Abby Connect](https://www.abby.com/pricing/) offre un essai gratuit sur chaque forfait, et LobbyStack permet de tester gratuitement dans le navigateur tout en couvrant Starter et Pro par une garantie de remboursement de 14 jours.
 
 ## Verdict
 
 Choisissez une réceptionniste humaine quand vos appels demandent de l'empathie, de l'improvisation ou une personne sur chaque ligne. Une réceptionniste virtuelle couvre le téléphone seul, et une employée couvre aussi l'accueil. Choisissez un réceptionniste IA quand le volume d'appels est prévisible, que la rapidité compte et que le travail suit des règles claires.
 
-Si vous hésitez, testez d'abord une formule hybride. Confiez à l'IA les appels de débordement ou hors horaires, lisez les transcriptions pendant quelques semaines, puis élargissez ce qu'elle traite. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) avec 30 minutes vocales par mois et un numéro de téléphone pendant 14 jours, sans carte.
+Si vous hésitez, testez d'abord une formule hybride. Confiez à l'IA les appels de débordement ou hors horaires, lisez les transcriptions pendant quelques semaines, puis élargissez ce qu'elle traite. [Essayez LobbyStack gratuitement](https://app.lobbystack.com/fr/signup) avec 15 minutes d'essai dans le navigateur et 50 clavardages par mois, sans carte.

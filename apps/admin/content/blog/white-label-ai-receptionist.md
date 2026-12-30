@@ -65,7 +65,7 @@ Usage was the third decision. A partner buys a **tier** from us, and each tier i
 
 | Tier | Monthly price | Pool each month | Phone numbers | Overage past the pool |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minutes, 50 chats | One 14-day trial number | Off |
+| Free | $0 | 30 minutes, 50 chats | 0 | Off |
 | Starter | $49 | 250 minutes, 1,000 chats | 2 included | $0.20 a minute, $0.02 a chat |
 | Growth | $199 | 1,300 minutes, 5,000 chats | 10 included | $0.15 a minute, $0.015 a chat |
 | Scale | $499 | 4,000 minutes, 10,000 chats | 25 included | $0.12 a minute, $0.01 a chat |
@@ -145,7 +145,7 @@ It's an AI receptionist that an agency or reseller sells to clients under its ow
 
 ### How much does LobbyStack White Label cost?
 
-The Free tier costs $0 and includes 30 voice minutes and 50 chats a month, plus one 14-day trial number. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
+The Free tier costs $0 and includes 30 browser voice minutes and 50 chats a month, with no phone numbers. Paid tiers cost $49, $199 and $499 a month, as of October 2026, each with a larger shared pool and included phone numbers.
 
 ### Can I self-host LobbyStack White Label?
 

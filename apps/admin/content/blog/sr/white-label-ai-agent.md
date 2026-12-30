@@ -85,7 +85,7 @@ Na LobbyStack cloud-u plaćate jedan nivo, a svaki klijent troši njegov zajedni
 
 | Nivo | Mesečna cena | Fond mesečno | Brojevi telefona | Dodatni minut |
 | --- | --- | --- | --- | --- |
-| Free | $0 | 30 minuta | 1 probni broj na 14 dana | Nema |
+| Free | $0 | 30 minuta | 0 | Nema |
 | Starter | $49 | 250 minuta | 2 | $0.20 |
 | Growth | $199 | 1,300 minuta | 10 | $0.15 |
 | Scale | $499 | 4,000 minuta | 25 | $0.12 |

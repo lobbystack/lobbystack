@@ -122,7 +122,7 @@ Elija un proveedor francés si quiere un número francés incluido en el plan, S
 2. **Calcule sus minutos.** Multiplique las llamadas mensuales por su duración media y aplique el paquete y el minuto extra de cada plan.
 3. **Revise el número y el desvío.** Pregunte de qué país es el número incluido y cuánto cobra su operador por el desvío.
 4. **Pruebe la transferencia.** Pida que transfieran una llamada a su móvil y vea qué pasa si no contesta.
-5. **Pruebe con llamadas reales.** Aproveche las pruebas: 100 minutos en Konten, 7 días en Tala y Callsens, 30 minutos en el navegador en LobbyStack.
+5. **Pruebe con llamadas reales.** Aproveche las pruebas: 100 minutos en Konten, 7 días en Tala y Callsens, 15 minutos de prueba en el navegador en LobbyStack.
 6. **Lea las transcripciones de la primera semana.** Corrija sus instrucciones donde el agente dude.
 
 ## Preguntas sobre el conmutador virtual con IA en Francia
@@ -133,7 +133,7 @@ Sí. Las cinco ofertas francesas de esta guía responden en francés. LobbyStack
 
 ### ¿Se puede probar gratis?
 
-Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 30 minutos de voz al mes, sin tarjeta. Un número francés es gratis durante 14 días cuando el operador aprueba los documentos de su empresa, normalmente en 3 días hábiles. Mientras tanto, puede probar la recepcionista con llamadas desde el navegador, pero aún no contestará la línea de su empresa.
+Sí, en varios proveedores. Konten da 100 minutos sin tarjeta, Callsens 7 días sin cobro y Tala 7 días por €1 sin IVA. Elio no tiene prueba gratis. El plan gratuito de LobbyStack le da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Para obtener un número, elija Starter o Pro, ambos con garantía de reembolso de 14 días; en Francia, el operador revisa primero los documentos de su empresa, normalmente en 3 días hábiles.
 
 ### ¿En qué se diferencia de una secretaria virtual?
 
@@ -149,4 +149,4 @@ No. Conserva su línea y la desvía al número del conmutador con IA: todas las 
 
 ## Pruebe un conmutador con IA con sus llamadas reales
 
-Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 30 minutos de voz al mes, sin tarjeta. Desde Francia, los usa en el navegador mientras el operador revisa los documentos de su empresa. Después, su número francés es gratis durante 14 días. Llame a la recepcionista en francés con sus preguntas más difíciles antes de pagar un plan y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).
+Anote cuántas llamadas recibió el mes pasado y su duración media, y compare dos o tres planes en la tabla de 40 y 100 llamadas. Para probar LobbyStack, el plan gratuito le da 15 minutos de prueba en el navegador y 50 chats web al mes, sin número de teléfono ni tarjeta. Llame a la recepcionista en francés desde el navegador con sus preguntas más difíciles antes de pasar a Starter o Pro, ambos con garantía de reembolso de 14 días, pedir su número francés y activar el desvío. [Cree una cuenta gratis](https://app.lobbystack.com/es/signup) o [vea los precios](/es/pricing/).

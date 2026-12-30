@@ -51,7 +51,7 @@ Price from your costs. On LobbyStack, you pay for a partner tier, and all your c
 
 | Tier | Monthly price | Shared pool each month | Phone numbers included |
 | --- | --- | --- | --- |
-| Free | $0 | 30 minutes, 50 chats | One 14-day trial number |
+| Free | $0 | 30 minutes, 50 chats | 0 |
 | Starter | $49 | 250 minutes, 1,000 chats | 2 |
 | Growth | $199 | 1,300 minutes, 5,000 chats | 10 |
 | Scale | $499 | 4,000 minutes, 10,000 chats | 25 |
@@ -109,7 +109,7 @@ Yes. LobbyStack's code is MIT licensed, and every partner feature works on a sel
 
 ### How much does it cost to start an AI receptionist business?
 
-On LobbyStack, you can start for $0. The Free tier needs no card and includes 30 minutes and 50 chats a month, plus one 14-day trial number. When your first client signs, Starter costs $49 a month, as of October 2026.
+On LobbyStack, you can start for $0. The Free tier needs no card and includes 30 browser voice minutes and 50 chats a month, with no phone numbers. When your first client signs, Starter costs $49 a month and includes 2 phone numbers, as of October 2026.
 
 ### How do you sell AI voice agents to local businesses?
 

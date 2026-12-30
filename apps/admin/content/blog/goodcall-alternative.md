@@ -13,7 +13,7 @@ locale: "en"
 canonicalSlug: "goodcall-alternative"
 ---
 
-A **Goodcall alternative** can cut the monthly entry price from $79 to $30, and to zero while you test. LobbyStack includes 30 voice minutes on Free and 150 minutes for $30. Goodcall starts at $79 a month for 100 unique callers, with one team member, one external tool, and 30 days of call history on Starter.
+A **Goodcall alternative** can cut the monthly entry price from $79 to $30, and to zero while you test. LobbyStack includes 15 browser test minutes and 50 website chats a month on Free, and 150 voice minutes for $30 on Starter. Goodcall starts at $79 a month for 100 unique callers, with one team member, one external tool, and 30 days of call history on Starter.
 
 Goodcall never meters minutes, so its model can favor repeated long calls from the same people. LobbyStack gives most small businesses a lower-cost starting point, complete receptionist records, managed cloud, and open-source self-hosting.
 
@@ -22,7 +22,7 @@ Goodcall never meters minutes, so its model can favor repeated long calls from t
 | Area | Goodcall | LobbyStack |
 | --- | --- | --- |
 | Billing unit | Unique callers a month, with a plan for each agent | Voice minutes, counted by the second |
-| Free option | Free demo agent; billing starts when you connect a number | Free: 30 voice minutes a month, no card, phone number free for 14 days |
+| Free option | Free demo agent; billing starts when you connect a number | Free: 15 browser test minutes and 50 website chats a month, no card, no phone number |
 | Entry paid plan | $79 for 100 unique callers (about 150 calls) | $30 for 150 minutes |
 | Higher tiers | $129 for 500 callers, $299 for 2,000 | $100 for 500 minutes |
 | Extra usage | 79¢, 26¢, or 15¢ per extra caller | $0.20 or $0.18 per extra minute |
@@ -56,7 +56,7 @@ Every plan bills monthly, and the FAQ says Goodcall doesn't offer annual plans f
 
 Goodcall counts one phone number once a month, however many times it calls, and never meters minutes. Spam and wrong numbers don't count. If the same 80 customers call several times and hold long conversations, Goodcall absorbs that duration without using extra caller credits.
 
-LobbyStack counts each voice minute. Its Free, Starter, and Pro plans include 30, 150, and 500 minutes. Repeated long calls use the allowance each time.
+LobbyStack counts each voice minute. Its Free plan includes 15 browser test minutes a month, Starter includes 150 phone minutes, and Pro includes 500. Repeated long calls use the allowance each time.
 
 The result flips for a business that receives hundreds of distinct 30-second inquiries. Goodcall counts each person. LobbyStack counts the combined duration. Pull a phone log before comparing the plan labels.
 

@@ -20,7 +20,6 @@ Your assistant can't answer your phone by itself. LobbyStack answers the calls o
 ## What do you need before you start?
 
 - your website address, if you have one
-- a mobile phone that can receive a text, because LobbyStack can't verify internet (VoIP) numbers
 - a Claude or ChatGPT account for steps 5 and 6
 
 ## Step 1: Create your account and import your website
@@ -39,11 +38,11 @@ New businesses start with the voice Marin, and you can pick another of [GPT-Live
 
 Start a test call and talk the way a caller would. Ask about your prices, your hours and the thing customers always get wrong. Each wrong answer tells you what to add in step 6.
 
-Test calls count toward the Free plan's 30 voice minutes a month, so keep them short.
+Test calls count toward the Free plan's 15 browser test minutes a month, so keep them short.
 
 ## Step 4: Get a phone number
 
-Verify your mobile with a 6-digit code, then pick a number. LobbyStack sells numbers in the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand. Without a paid plan, your number is free for 14 days, except in Australia, where numbers come with paid plans only. During the trial, the receptionist transfers calls only to the mobile you verified. Call the number from any phone to hear your greeting.
+Choose Starter or Pro to add a dedicated phone number, backed by a 14-day money-back guarantee. LobbyStack sells numbers in the United States, Canada, Puerto Rico, the United Kingdom, Australia and New Zealand. Call the number from any phone to hear your greeting.
 
 ## Step 5: Connect Claude or ChatGPT
 
@@ -93,7 +92,7 @@ Your assistant works with the permissions you approved, and LobbyStack records e
 | Change opening hours | Your assistant |
 | Read calls, transcripts and messages | Your assistant |
 | Find contacts, and book or move appointments | Your assistant |
-| Create your account and verify your mobile | You |
+| Create your account and choose a plan | You |
 | Choose or buy a phone number | You, in the dashboard |
 | Change the greeting, voice, rules and services | You, under **Agent** in the dashboard |
 | Connect your calendar | You, because Google asks you to agree in a browser |
@@ -107,17 +106,17 @@ Open **Agent** in the dashboard and check **AI settings**, **Knowledge**, **Serv
 Your callers hear your business name and greeting, so colors don't reach them. They matter in two other places:
 
 - **Your dashboard, if you sell it to others.** With [White Label](/white-label/), you set a name, logo, favicon and brand color, and your clients see them on your own address. Connect Claude to your partner, then ask "Set our brand color to #0f766e." Our guide to [selling a white label AI agent](/blog/white-label-ai-agent/) has the rest.
-- **A website widget.** The widget has its own color setting, but website chat isn't part of hosted plans. You can turn it on when you self-host.
+- **A website widget.** The widget has its own color setting and is included on every plan (50 chats a month on Free with a "Powered by LobbyStack" badge, 500 on Starter, 2,000 on Pro).
 
 ## How much does it cost?
 
 | Plan | Monthly price | Voice minutes a month | Extra minute |
 | --- | --- | --- | --- |
-| Free | $0 | 30 | None |
+| Free | $0 | 15 (browser test) | None |
 | Starter | $30 | 150 | $0.20 |
 | Pro | $100 | 500 | $0.18 |
 
-Annual billing takes 20% off. Starter and Pro include one number. Prices are in US dollars, as of November 1, 2026. See [what an AI receptionist costs](/blog/ai-receptionist-savings/) for how other vendors compare.
+Annual billing takes 20% off. Starter and Pro include one dedicated phone number and a 14-day money-back guarantee. Prices are in US dollars, as of November 1, 2026. See [what an AI receptionist costs](/blog/ai-receptionist-savings/) for how other vendors compare.
 
 ## FAQ
 

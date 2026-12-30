@@ -13,7 +13,7 @@ locale: "sr"
 canonicalSlug: "zoom-ai-receptionist-alternative"
 ---
 
-**Alternativa za Zoom AI recepcionera** može da uključi 50% više vremena za razgovor po istoj mesečnoj ceni. Zoom je svoj samostalni Virtual Agent Receptionist predstavio 9. jula 2026. Danas navodi $29.99 mesečno za 100 minuta, ili $25.00 mesečno uz godišnju naplatu. LobbyStack naplaćuje $30 za 150 minuta, ili $24 mesečno uz godišnju naplatu, i nudi 30 besplatnih minuta pre nego što firma bilo šta plati.
+**Alternativa za Zoom AI recepcionera** može da uključi 50% više vremena za razgovor po istoj mesečnoj ceni. Zoom je svoj samostalni Virtual Agent Receptionist predstavio 9. jula 2026. Danas navodi $29.99 mesečno za 100 minuta, ili $25.00 mesečno uz godišnju naplatu. LobbyStack naplaćuje $30 za 150 minuta, ili $24 mesečno uz godišnju naplatu, i na paketu Free nudi 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno pre nego što firma bilo šta plati.
 
 LobbyStack uključuje zakazivanje, preusmeravanje poziva, SMS obaveštenja, transkripte, rezimee i istoriju poziva. Tehničkim timovima daje i javni izvorni kod, izbor provajdera i samostalno hostovanje.
 
@@ -21,7 +21,7 @@ LobbyStack uključuje zakazivanje, preusmeravanje poziva, SMS obaveštenja, tran
 
 | Oblast | Zoom Virtual Agent Receptionist | LobbyStack |
 | --- | --- | --- |
-| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 30 minuta razgovora mesečno, bez kartice, broj telefona besplatno 14 dana |
+| Besplatna opcija | Ponuđena besplatna proba, trajanje nije navedeno | 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice |
 | Mesečna cena | $29.99 za 100 minuta | $30 za 150 minuta |
 | Godišnja cena | $25.00 mesečno za 100 minuta | $24 mesečno za 150 minuta |
 | Dodatni minuti | Cena nije objavljena | $0.20 na Starter paketu, $0.18 na Pro paketu |
@@ -36,7 +36,7 @@ Cene i funkcije su proverene 9. oktobra 2026.
 
 ## LobbyStack Vam daje više prostora da proverite tok rada
 
-Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više. Na paketu Free možete da testirate 30 minuta razgovora mesečno, uz broj telefona besplatno 14 dana. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
+Samostalni Zoom paket uključuje 100 minuta. LobbyStack Starter uključuje 150 za jedan cent više, uz namenski broj i garanciju povraćaja novca od 14 dana. Na paketu Free dobijate 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona. Uz godišnju naplatu, LobbyStack košta $1 manje mesečno i uključuje 50 minuta više.
 
 Taj dodatni kapacitet maloj firmi daje više prostora da testira pravila zakazivanja, preusmeravanja van radnog vremena, pitanja pozivalaca i postupanje u slučaju greške. Tim može da pregleda transkripte i rezimee pre nego što prosledi sav saobraćaj.
 
@@ -92,7 +92,7 @@ Izaberite Zoom ako želite upravljanog recepcionera od proverenog dobavljača ko
 
 ## Izaberite LobbyStack ako
 
-Izaberite LobbyStack ako želite 30 besplatnih minuta mesečno za test, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
+Izaberite LobbyStack ako želite 15 minuta probnih poziva u pregledaču mesečno, 50% više uključene potrošnje za oko $30, kompletnu evidenciju poziva, javni kod, samostalno hostovanje ili izbor provajdera. Upravljana cloud verzija ostaje dostupna ako ne želite sami da ga održavate.
 
 ## Izvori
 
@@ -105,6 +105,6 @@ Izaberite LobbyStack ako želite 30 besplatnih minuta mesečno za test, 50% viš
 
 ## Zaključak
 
-Uz LobbyStack dobijate više minuta nego na samostalnom Zoom paketu, i po mesečnoj i po godišnjoj ceni, i možete 14 dana da ga testirate na besplatnom broju. Izaberite Zoom ako Vaš tim više voli njegovu administraciju komunikacija ili mu treba asistirano preusmeravanje.
+Uz LobbyStack dobijate više minuta nego na samostalnom Zoom paketu, i po mesečnoj i po godišnjoj ceni, možete besplatno da počnete u pregledaču, a plaćeni paketi imaju garanciju povraćaja novca od 14 dana. Izaberite Zoom ako Vaš tim više voli njegovu administraciju komunikacija ili mu treba asistirano preusmeravanje.
 
-[Počnite besplatno sa LobbyStack](/sr/pricing/) i testirajte ga 14 dana na besplatnom broju.
+[Počnite besplatno sa LobbyStack](/sr/pricing/) i isprobajte recepcionera u pregledaču.

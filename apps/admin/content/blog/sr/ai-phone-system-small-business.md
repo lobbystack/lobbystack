@@ -122,7 +122,7 @@ Izaberite francuskog dobavljača ako želite francuski broj uključen u paket, S
 2. **Izračunajte minute.** Pomnožite mesečni broj poziva sa prosečnim trajanjem, pa primenite paket i cenu dodatnog minuta svake ponude.
 3. **Proverite broj i preusmeravanje.** Pitajte iz koje zemlje je uključeni broj i koliko Vaš operater naplaćuje preusmeravanje.
 4. **Testirajte prebacivanje.** Neka Vam prebace poziv na mobilni i pogledajte šta se dešava ako se ne javite.
-5. **Testirajte sa pravim pozivima.** Iskoristite probne periode: 100 minuta kod Kontena, 7 dana kod Tale i Callsensa, 30 minuta u pregledaču kod LobbyStacka.
+5. **Testirajte sa pravim pozivima.** Iskoristite probne periode: 100 minuta kod Kontena, 7 dana kod Tale i Callsensa, 15 minuta probnih poziva u pregledaču kod LobbyStacka.
 6. **Čitajte transkripte prve nedelje.** Ispravite uputstva tamo gde agent okleva.
 
 ## Pitanja o AI telefonskoj centrali u Francuskoj
@@ -133,7 +133,7 @@ Da. Svih pet francuskih ponuda iz ovog vodiča odgovara na francuskom. LobbyStac
 
 ### Može li AI telefonska centrala da se isproba besplatno?
 
-Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 30 minuta razgovora mesečno, bez kartice. Francuski broj je besplatan 14 dana kada operater odobri dokumente Vaše firme, obično za 3 radna dana. Do tada AI recepcionera testirate u pregledaču, a on se još ne javlja na liniju Vaše firme.
+Da, kod više dobavljača. Konten daje 100 minuta bez kartice, Callsens 7 dana bez naplate, a Tala 7 dana za €1 bez PDV-a. Elio nema besplatnu probu. Besplatni LobbyStack paket daje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Za broj telefona izaberite Starter ili Pro, uz garanciju povraćaja novca od 14 dana; u Francuskoj operater prvo pregleda dokumente Vaše firme, obično za 3 radna dana.
 
 ### Po čemu se razlikuje od eksternog call centra?
 
@@ -149,4 +149,4 @@ Ne. Zadržavate liniju i preusmeravate je na broj AI centrale: sve pozive, ili s
 
 ## Testirajte AI centralu na svojim pravim pozivima
 
-Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 30 minuta razgovora mesečno, bez kartice. Iz Francuske ih koristite u pregledaču dok operater pregleda dokumente Vaše firme. Posle toga je Vaš francuski broj besplatan 14 dana. Pozovite AI recepcionera na francuskom sa najtežim pitanjima pre nego što platite paket i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).
+Zapišite broj poziva iz prošlog meseca i njihovo prosečno trajanje, pa uporedite dve ili tri ponude u tabeli za 40 i 100 poziva. Za probu LobbyStacka, besplatni paket daje 15 minuta probnih poziva u pregledaču i 50 četova na sajtu mesečno, bez broja telefona i bez kartice. Pozovite AI recepcionera na francuskom iz pregledača sa najtežim pitanjima pre nego što pređete na Starter ili Pro, uz garanciju povraćaja novca od 14 dana, zatražite francuski broj i uključite preusmeravanje. [Napravite besplatan nalog](https://app.lobbystack.com/sr/signup) ili [pogledajte cene](/sr/pricing/).

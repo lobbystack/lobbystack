@@ -152,8 +152,8 @@ export const privacyEn: LegalDocument = {
           ul: [
             `<strong>OpenAI:</strong> AI voice conversations, chat replies, summaries, embeddings, and storage of call recordings for 30 days;`,
             `<strong>Twilio:</strong> phone numbers, call routing and transfers, and text messages;`,
-            `<strong>Railway:</strong> application hosting, databases, and file storage, including recordings;`,
-            `<strong>Cloudflare:</strong> website hosting, content delivery, security, and bot protection at signup;`,
+            `<strong>OVHcloud:</strong> application and website hosting and databases in the United States (US-East, Virginia);`,
+            `<strong>Cloudflare:</strong> file storage, including recordings (Cloudflare R2), content delivery, proxy routing, security, and bot protection at signup;`,
             `<strong>PostHog:</strong> website and product analytics and, with consent, website session recordings;`,
             `<strong>Polar:</strong> checkout, subscriptions, usage billing, and payment processing;`,
             `<strong>Google:</strong> calendar access, only when you connect Google Calendar;`,

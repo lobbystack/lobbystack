@@ -36,7 +36,7 @@ Pokušali smo da uključimo i CallFluent. Njegov sajt nam se nije učitao 27. ok
 
 [LobbyStack White Label](/sr/white-label/) prodaje jedan proizvod: AI recepcionera koji odgovara na pozive i četove sa sajta, zakazuje u Google Calendar, Cal.com ili Calendly, šalje potvrde SMS-om i prebacuje hitne pozive. Agente ne pravite od nule. Podešavate recepcionera za svakog klijenta, ili ga pokrećete iz šablona.
 
-**Partnerska cena.** Nivo Free košta $0 i uključuje 30 minuta razgovora i 50 četova mesečno, uz jedan probni broj na 14 dana. Starter košta $49 mesečno za 250 minuta i 1,000 četova, Growth $199 za 1,300 minuta i 5,000 četova, a Scale $499 za 4,000 minuta i 10,000 četova. Svi klijenti troše taj jedan fond, bez naknade po firmi. Posle fonda minut košta $0.20, $0.15 ili $0.12, zavisno od nivoa.
+**Partnerska cena.** Nivo Free košta $0 i uključuje 30 minuta u pregledaču i 50 četova mesečno, bez brojeva telefona. Starter košta $49 mesečno za 250 minuta i 1,000 četova, Growth $199 za 1,300 minuta i 5,000 četova, a Scale $499 za 4,000 minuta i 10,000 četova. Svi klijenti troše taj jedan fond, bez naknade po firmi. Posle fonda minut košta $0.20, $0.15 ili $0.12, zavisno od nivoa.
 
 **Brend i domen.** Klijenti se prijavljuju na poddomenu `receptionistportal.com` na svakom nivou, ili na poddomenu vašeg sajta na plaćenim nivoima. Vide vaše ime, logo, favikon i boju, a imejlovi stižu pod vašim imenom. Prva SMS poruka svakom kupcu i odgovori na HELP i dalje navode LobbyStack, jer to operateri zahtevaju.
 
@@ -106,7 +106,7 @@ Zatim proverite ovih pet stvari:
 
 ## Izaberite LobbyStack kada
 
-Izaberite LobbyStack kada prodajete AI recepcionera malim firmama i želite da počnete bez plaćanja: nivo Free ne traži karticu i uključuje probni broj za pravi demo poziv. Nivo Starter od $49 donosi zajednički fond, dva broja i sopstveni domen. Klijenti vam plaćaju preko vašeg Stripe naloga, a MIT licenca vam dozvoljava da ceo program kasnije preselite na svoje servere.
+Izaberite LobbyStack kada prodajete AI recepcionera malim firmama i želite da počnete bez plaćanja: nivo Free ne traži karticu i uključuje 30 minuta u pregledaču za demo pozive potencijalnih klijenata. Kada vam zatrebaju brojevi telefona, nivo Starter od $49 donosi zajednički fond, dva broja i sopstveni domen. Klijenti vam plaćaju preko vašeg Stripe naloga, a MIT licenca vam dozvoljava da ceo program kasnije preselite na svoje servere.
 
 Izaberite drugu platformu kada vam trebaju odlazne kampanje, prilagođeni tokovi poziva za druge poslove, imejl sa brendom sa vašeg domena, ili GoHighLevel u centru vašeg sistema. Naše [poređenje sa GoHighLevel-om](/sr/blog/gohighlevel-ai-receptionist-alternative/) pokriva taj poslednji slučaj, a naš vodič za [prodaju white label AI agenta](/sr/blog/white-label-ai-agent/) upoređuje kontrolnu tablu sa brendom i vaš sopstveni UI.
 
@@ -118,7 +118,7 @@ To je AI agent, za glasovne pozive ili čet, koji preprodavac prodaje pod svojim
 
 ### Koja je najjeftinija platforma za white-label AI glasovnog agenta?
 
-LobbyStack i VoiceAIWrapper počinju od $0, prema stanju iz oktobra 2026. LobbyStack nivo Free uključuje 30 minuta mesečno i probni broj na 14 dana. VoiceAIWrapper Pay as You Go pokriva jednog klijenta sa jednokratnim kreditima za testiranje.
+LobbyStack i VoiceAIWrapper počinju od $0, prema stanju iz oktobra 2026. LobbyStack nivo Free uključuje 30 minuta u pregledaču i 50 četova mesečno, bez brojeva telefona. VoiceAIWrapper Pay as You Go pokriva jednog klijenta sa jednokratnim kreditima za testiranje.
 
 ### Mogu li sam da hostujem white-label AI recepcionera?
 
