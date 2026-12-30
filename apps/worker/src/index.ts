@@ -283,7 +283,7 @@ async function main(): Promise<void> {
     }));
     return worker;
   });
-  const dispatcher = new OutboxDispatcher(dispatcherDatabase.db, new Map(queues));
+  const dispatcher = new OutboxDispatcher(dispatcherDatabase.db, new Map(queues), { listenPool: dispatcherDatabase.pool });
   const abort = new AbortController();
   const dispatchLoop = dispatcher.run(abort.signal).catch((error) => failures.reportDispatcherStopped(error));
   // Workers already take jobs here, so a long pass over every business at boot
@@ -336,18 +336,18 @@ async function main(): Promise<void> {
   const schedulerRefresh = setInterval(() => void refreshSchedulers().catch((error) => console.error("scheduler refresh failed", redactOtelExceptionText(error instanceof Error ? error.message : String(error)))), 5 * 60_000);
   schedulerRefresh.unref();
   const checkHealth = async () => {
-    const [databaseStatus, schemaStatus, storageStatus, ...redisStatuses] = await Promise.all([
+    const [databaseStatus, schemaStatus, storageStatus, redisStatus] = await Promise.all([
       databaseHealthCheck(database).then((result) => result.ok).catch(() => false),
       // No query once the schema has been current.
       schemaReadiness.check(),
       storage.ensureReady().then(() => true).catch(() => false),
-      ...[...queues.values()].map(async (queue) => { try { await queue.getJobCounts(); return true; } catch { return false; } }),
+      // One PING checks the shared Redis instance without running 5 BullMQ Lua scripts every 10s.
       realtime.ping().then((result) => result === "PONG").catch(() => false),
     ]);
     state.database = databaseStatus;
     applySchemaStatus(state, schemaStatus);
     state.storage = storageStatus;
-    state.redis = redisStatuses.every(Boolean);
+    state.redis = redisStatus;
     state.ready = state.database && state.schema === "current" && state.redis && state.storage;
   };
   await checkHealth();

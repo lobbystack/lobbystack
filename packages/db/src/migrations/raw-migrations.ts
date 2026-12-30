@@ -261,6 +261,12 @@ export const SCHEMA_MIGRATIONS = [
   "0262_conversation_session_insights.sql",
   "0263_service_bookable.sql",
   "0264_partner_number_registrations.sql",
+  "0265_scheduler_business_capabilities.sql",
+  "0266_outbox_notify_trigger.sql",
+  "0267_outbox_pending_index.sql",
+  "0268_product_events_unsent_index.sql",
+  "0269_conversation_last_message.sql",
+  "0270_conversations_last_message_index.sql",
 ] as const;
 
 const CONCURRENT_INDEX_DIRECTIVE = /^-- lobbystack:concurrent-index ([a-z][a-z0-9_]*)$/m;

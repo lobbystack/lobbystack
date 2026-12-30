@@ -113,4 +113,36 @@ describe("OutboxDispatcher", () => {
     expect(mocks.prunePublishedOutbox).toHaveBeenCalledTimes(2);
     expect(mocks.prunePublishedOutbox).toHaveBeenCalledWith(db, { publishedBefore: new Date("2026-02-15T00:00:00Z"), limit: 5_000 });
   });
+
+  it("wakes immediately on PostgreSQL LISTEN notifications instead of waiting for the fallback poll", async () => {
+    const { EventEmitter } = await import("node:events");
+    const abort = new AbortController();
+    const emitter = new EventEmitter();
+    const queries: string[] = [];
+    const release = vi.fn();
+    const client = {
+      query: async (sql: string) => { queries.push(sql); },
+      on: (event: string, fn: (...args: unknown[]) => void) => emitter.on(event, fn),
+      removeListener: (event: string, fn: (...args: unknown[]) => void) => emitter.removeListener(event, fn),
+      release,
+    };
+    const listenPool = { connect: vi.fn().mockResolvedValue(client) };
+    let polls = 0;
+    mocks.claimOutboxBatch.mockImplementation(async () => {
+      polls += 1;
+      if (polls === 1) {
+        queueMicrotask(() => emitter.emit("notification", { channel: "lobbystack_outbox" }));
+      } else if (polls >= 2) {
+        abort.abort();
+      }
+      return [];
+    });
+    const started = performance.now();
+    await new OutboxDispatcher({} as Database, new Map(), { listenPool, minIdleMs: 5_000, maxIdleMs: 10_000 }).run(abort.signal);
+    expect(polls).toBeGreaterThanOrEqual(2);
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(queries).toContain("LISTEN lobbystack_outbox");
+    expect(queries).toContain("UNLISTEN lobbystack_outbox");
+    expect(release).toHaveBeenCalledWith(false);
+  });
 });

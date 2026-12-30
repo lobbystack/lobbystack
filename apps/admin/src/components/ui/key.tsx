@@ -1,10 +1,10 @@
 "use client";
 
-import { motion, useAnimation } from "framer-motion";
 import type { HTMLAttributes } from "react";
-import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
+import { forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
+import { useAnimatedIcon } from "./use-animated-icon";
 
 export interface KeyIconHandle {
   startAnimation: () => void;
@@ -17,74 +17,28 @@ interface KeyIconProps extends HTMLAttributes<HTMLDivElement> {
 
 const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
   ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
-    const controls = useAnimation();
-    const isControlledRef = useRef(false);
-
-    useImperativeHandle(ref, () => {
-      isControlledRef.current = true;
-      return {
-        startAnimation: () => controls.start("animate"),
-        stopAnimation: () => controls.start("normal"),
-      };
-    });
-
-    const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseEnter?.(e);
-        } else {
-          controls.start("animate");
-        }
-      },
-      [controls, onMouseEnter]
-    );
-
-    const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseLeave?.(e);
-        } else {
-          controls.start("normal");
-        }
-      },
-      [controls, onMouseLeave]
-    );
+    const { animating, handleMouseEnter, handleMouseLeave } = useAnimatedIcon(ref, onMouseEnter, onMouseLeave);
 
     return (
       <div
         className={cn(className)}
+        data-ls-icon-animated=""
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
       >
-        <motion.svg
-          animate={controls}
+        <svg
           fill="none"
           height={size}
-          initial="normal"
           stroke="currentColor"
           strokeLinecap="round"
           strokeLinejoin="round"
           strokeWidth="2"
-          style={{ originX: 0.3, originY: 0.7 }}
-          variants={{
-            normal: {
-              rotate: 0,
-              transition: {
-                type: "spring",
-                stiffness: 120,
-                damping: 14,
-                duration: 0.8,
-              },
-            },
-            animate: {
-              rotate: [-3, -33, -25, -28],
-              transition: {
-                duration: 0.6,
-                times: [0, 0.6, 0.8, 1],
-                ease: "easeInOut",
-              },
-            },
+          style={{
+            transformOrigin: "30% 70%",
+            transform: animating ? "rotate(-28deg)" : "rotate(0deg)",
+            transition: "transform 400ms ease-out",
+            animation: animating ? "ls-icon-key-turn 600ms ease-in-out forwards" : undefined,
           }}
           viewBox="0 0 24 24"
           width={size}
@@ -93,7 +47,7 @@ const KeyIcon = forwardRef<KeyIconHandle, KeyIconProps>(
           <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
           <path d="m21 2-9.6 9.6" />
           <circle cx="7.5" cy="15.5" r="5.5" />
-        </motion.svg>
+        </svg>
       </div>
     );
   }

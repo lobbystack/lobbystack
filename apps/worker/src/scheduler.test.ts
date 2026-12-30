@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { JobQueue } from "@lobbystack/jobs";
 
-import { configureSchedulers, type Schedule } from "./scheduler";
+import { configureSchedulers, type Schedule, type SchedulerBusiness } from "./scheduler";
 
 function fakeQueues() {
   const upsertJobScheduler = vi.fn().mockResolvedValue(undefined);
@@ -12,11 +12,25 @@ function fakeQueues() {
   return { queues: queues as never, upsertJobScheduler, removeJobScheduler };
 }
 
+const allCapabilities = {
+  openRegistration: true,
+  hasCalendar: true,
+  hasInstagram: true,
+  hasReclaimableNumber: true,
+  hasNumberSweep: true,
+  hasPendingStorage: true,
+  hasWebsiteSource: true,
+  hasApiHistory: true,
+} satisfies Omit<SchedulerBusiness, "id" | "active">;
+
 describe("worker schedulers", () => {
   it("creates tenant-scoped schedules and one orphan recovery job for all businesses", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
 
-    await configureSchedulers(queues, [{ id: "business-a", active: true, openRegistration: true }, { id: "business-b", active: true, openRegistration: true }]);
+    await configureSchedulers(queues, [
+      { id: "business-a", active: true, ...allCapabilities },
+      { id: "business-b", active: true, ...allCapabilities },
+    ]);
 
     expect(upsertJobScheduler).toHaveBeenCalledTimes(40);
     const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId !== null);
@@ -31,7 +45,7 @@ describe("worker schedulers", () => {
       ["live-orphan-recovery", { every: 60_000 }, "critical", null],
     ]);
     // The per-business recovery schedulers from before go away.
-    expect(removeJobScheduler.mock.calls.map((call) => call[0])).toEqual(["live-orphan-recovery:business-a", "live-orphan-recovery:business-b"]);
+    expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["live-orphan-recovery:business-a", "live-orphan-recovery:business-b"]);
     expect(upsertJobScheduler.mock.calls.find((call) => call[2].data.type === "affiliate.generatePayoutRun")?.[2].data).toEqual(expect.objectContaining({ businessId: null, recurring: true }));
     expect(upsertJobScheduler.mock.calls.find((call) => call[2].data.type === "prospectDemo.expire")?.[2].data).toEqual(expect.objectContaining({ businessId: null, recurring: true }));
     // Partners' numbers are charged by one hourly job across every partner.
@@ -71,7 +85,7 @@ describe("worker schedulers", () => {
   it("keeps a busy business's housekeeping jobs off the minute", async () => {
     const { queues, upsertJobScheduler } = fakeQueues();
 
-    await configureSchedulers(queues, [{ id: "a", active: true }]);
+    await configureSchedulers(queues, [{ id: "a", active: true, hasWebsiteSource: true }]);
 
     const every = (name: string) => upsertJobScheduler.mock.calls.find((call) => call[0] === name)?.[1]?.every;
     expect(every("operator-daily-summary:a")).toBe(60 * 60_000);
@@ -81,43 +95,67 @@ describe("worker schedulers", () => {
     expect(every("website-refresh:a")).toBe(60 * 60_000);
   });
 
-  it("drops the per-minute jobs of a dormant business, keeps its cleanup jobs and flushes its telemetry hourly", async () => {
+  it("skips empty feature sweeps on a dormant business without those features while keeping retention, updates, and telemetry", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
 
-    await configureSchedulers(queues, [{ id: "dormant", active: false, openRegistration: true }]);
+    await configureSchedulers(queues, [{ id: "dormant", active: false }]);
 
     expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual([
+      "api-retention:dormant",
+      "calendar-reconcile:dormant",
+      "instagram-token-refresh:dormant",
       "live-orphan-recovery:dormant",
+      "number-registration-sweep:dormant",
+      "number-trial-sweep:dormant",
       "operator-daily-summary:dormant",
       "outbox-backlog-sample:dormant",
+      "pending-upload-cleanup:dormant",
+      "phone-number-reclaim:dormant",
+      "unit-economics-rollup:dormant",
+      "website-refresh:dormant",
     ]);
-    const tenantTypes = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId === "dormant").map((call) => call[2].data.type);
-    expect(tenantTypes).toHaveLength(12);
-    // Product updates reach a dormant business once a day, so they wait when the owner comes back.
-    expect(upsertJobScheduler).toHaveBeenCalledWith("product-updates:dormant", { every: 24 * 60 * 60_000 }, expect.anything());
-    expect(tenantTypes).toContain("privacy.scrubMessage");
+    const tenantCalls = upsertJobScheduler.mock.calls.filter((call) => call[2].data.businessId === "dormant");
+    expect(tenantCalls.map((call) => [call[0], call[1]]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))).toEqual([
+      ["privacy-retention-sweep:dormant", { every: 24 * 60 * 60_000 }],
+      ["product-updates:dormant", { every: 24 * 60 * 60_000 }],
+      ["telemetry-flush:dormant", { every: 60 * 60_000 }],
+    ]);
+  });
+
+  it("keeps active-feature sweeps running on a dormant business when it has trials, Instagram, or open registrations", async () => {
+    const { queues, upsertJobScheduler } = fakeQueues();
+
+    await configureSchedulers(queues, [{ id: "dormant", active: false, openRegistration: true, hasNumberSweep: true, hasInstagram: true }]);
+
     // A trial must still end, and its emails go out, when the owner stops calling.
-    expect(tenantTypes).toContain("numberTrial.sweep");
+    expect(upsertJobScheduler).toHaveBeenCalledWith("number-trial-sweep:dormant", { every: 60 * 60_000 }, expect.anything());
+    // Instagram tokens lapse after 60 days even when nobody opens the workspace.
+    expect(upsertJobScheduler).toHaveBeenCalledWith("instagram-token-refresh:dormant", { every: 24 * 60 * 60_000 }, expect.anything());
     // A carrier's review of the business's documents is read every half hour, used or not.
     expect(upsertJobScheduler).toHaveBeenCalledWith("number-registration-sweep:dormant", { every: 30 * 60_000 }, expect.anything());
-    expect(upsertJobScheduler).toHaveBeenCalledWith("telemetry-flush:dormant", { every: 60 * 60_000 }, expect.anything());
   });
 
   it("calls Redis on a refresh only for what changed", async () => {
     const { queues, upsertJobScheduler, removeJobScheduler } = fakeQueues();
     const applied = new Map<string, Schedule>();
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, openRegistration: true }], applied);
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, ...allCapabilities }], applied);
     upsertJobScheduler.mockClear();
     removeJobScheduler.mockClear();
 
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, openRegistration: true }], applied);
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: true, ...allCapabilities }], applied);
     expect(upsertJobScheduler).not.toHaveBeenCalled();
     expect(removeJobScheduler).not.toHaveBeenCalled();
 
-    // b goes dormant: only its per-minute and hourly schedulers change.
-    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false, openRegistration: true }], applied);
-    expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["operator-daily-summary:b", "outbox-backlog-sample:b"]);
-    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]])).toEqual([["telemetry-flush:b", { every: 60 * 60_000 }], ["product-updates:b", { every: 24 * 60 * 60_000 }], ["website-refresh:b", { every: 24 * 60 * 60_000 }]]);
+    // b goes dormant while keeping its capabilities: per-minute/unit-economics stop and hourly sweeps slow down.
+    await configureSchedulers(queues, [{ id: "a", active: true }, { id: "b", active: false, ...allCapabilities }], applied);
+    expect(removeJobScheduler.mock.calls.map((call) => call[0]).sort()).toEqual(["operator-daily-summary:b", "outbox-backlog-sample:b", "unit-economics-rollup:b"]);
+    expect(upsertJobScheduler.mock.calls.map((call) => [call[0], call[1]]).sort((a, b) => String(a[0]).localeCompare(String(b[0])))).toEqual([
+      ["api-retention:b", { every: 24 * 60 * 60_000 }],
+      ["privacy-retention-sweep:b", { every: 24 * 60 * 60_000 }],
+      ["product-updates:b", { every: 24 * 60 * 60_000 }],
+      ["telemetry-flush:b", { every: 60 * 60_000 }],
+      ["website-refresh:b", { every: 24 * 60 * 60_000 }],
+    ]);
     upsertJobScheduler.mockClear();
     removeJobScheduler.mockClear();
 
@@ -135,7 +173,6 @@ describe("worker schedulers", () => {
       "privacy-retention-sweep:b",
       "product-updates:b",
       "telemetry-flush:b",
-      "unit-economics-rollup:b",
       "website-refresh:b",
     ]);
     expect([...applied.keys()].some((name) => name.endsWith(":b"))).toBe(false);
@@ -158,7 +195,7 @@ describe("worker schedulers", () => {
     expect(removeJobScheduler.mock.calls.map((call) => call[0])).toEqual(["number-registration-sweep:open"]);
   });
 
-  it("tries a failed call again on the next refresh", async () => {
+  it("tries a failed call again on the next refresh without re-applying succeeded schedulers", async () => {
     const { queues, upsertJobScheduler } = fakeQueues();
     const applied = new Map<string, Schedule>();
     upsertJobScheduler.mockRejectedValueOnce(new Error("Redis is down"));
@@ -166,7 +203,7 @@ describe("worker schedulers", () => {
     upsertJobScheduler.mockClear();
 
     await configureSchedulers(queues, [], applied);
-    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry", "affiliate-payout", "calendar-retired-sweep", "partner-number-charges", "extra-number-charges", "polar-billing-sync", "carrier-number-reconcile", "partner-lifecycle", "partner-domain-check", "partner-api-retention", "number-trial-marks-retention", "live-orphan-recovery"]);
+    expect(upsertJobScheduler.mock.calls.map((call) => call[0])).toEqual(["prospect-demo-expiry"]);
   });
 
   it("does not register tenant jobs when no businesses are available", async () => {

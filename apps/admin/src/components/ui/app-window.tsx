@@ -1,11 +1,10 @@
 "use client";
 
-import type { Variants } from "framer-motion";
-import { motion, useAnimation } from "framer-motion";
 import type { HTMLAttributes } from "react";
-import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
+import { forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
+import { useAnimatedIcon } from "./use-animated-icon";
 
 export interface AppWindowIconHandle {
   startAnimation: () => void;
@@ -16,50 +15,14 @@ interface AppWindowIconProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
 }
 
-const VARIANTS: Variants = {
-  normal: { translateY: 0 },
-  animate: { translateY: -1.5 },
-};
-
 const AppWindowIcon = forwardRef<AppWindowIconHandle, AppWindowIconProps>(
   ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
-    const controls = useAnimation();
-    const isControlledRef = useRef(false);
-
-    useImperativeHandle(ref, () => {
-      isControlledRef.current = true;
-
-      return {
-        startAnimation: () => controls.start("animate"),
-        stopAnimation: () => controls.start("normal"),
-      };
-    });
-
-    const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseEnter?.(e);
-        } else {
-          controls.start("animate");
-        }
-      },
-      [controls, onMouseEnter]
-    );
-
-    const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseLeave?.(e);
-        } else {
-          controls.start("normal");
-        }
-      },
-      [controls, onMouseLeave]
-    );
+    const { animating, handleMouseEnter, handleMouseLeave } = useAnimatedIcon(ref, onMouseEnter, onMouseLeave);
 
     return (
       <div
         className={cn(className)}
+        data-ls-icon-animated=""
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
@@ -76,11 +39,16 @@ const AppWindowIcon = forwardRef<AppWindowIconHandle, AppWindowIconProps>(
           xmlns="http://www.w3.org/2000/svg"
         >
           <rect x="2" y="4" width="20" height="16" rx="2" />
-          <motion.g animate={controls} variants={VARIANTS}>
+          <g
+            style={{
+              transform: animating ? "translateY(-1.5px)" : "translateY(0)",
+              transition: "transform 250ms ease-out",
+            }}
+          >
             <path d="M10 4v4" />
             <path d="M2 8h20" />
             <path d="M6 4v4" />
-          </motion.g>
+          </g>
         </svg>
       </div>
     );

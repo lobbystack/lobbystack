@@ -45,3 +45,130 @@
     --mobile-tab-bar-offset: calc(3.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Pure CSS animations for sidebar and dashboard UI icons (replaces framer-motion). */
+@keyframes ls-icon-hop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes ls-icon-hop-sm {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes ls-icon-book-wiggle {
+  0% { transform: scale(1) rotate(0deg) translateY(0); }
+  20% { transform: scale(1.04) rotate(-8deg) translateY(-2px); }
+  50% { transform: scale(1.02) rotate(8deg) translateY(-1px); }
+  80% { transform: scale(1.02) rotate(-8deg) translateY(-1px); }
+  100% { transform: scale(1) rotate(0deg) translateY(0); }
+}
+
+@keyframes ls-icon-sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(4deg); }
+  50% { transform: rotate(-3deg); }
+  75% { transform: rotate(2deg); }
+}
+
+@keyframes ls-icon-dot-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+@keyframes ls-icon-bar-draw {
+  0% { stroke-dashoffset: 0; opacity: 1; }
+  45% { stroke-dashoffset: 1; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes ls-icon-check-draw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes ls-icon-card-swipe {
+  0%, 100% { transform: translateX(0); }
+  40% { transform: translateX(-4px); }
+  75% { transform: translateX(1.5px); }
+}
+
+@keyframes ls-icon-hand-lift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-1.5px) rotate(-4deg); }
+}
+
+@keyframes ls-icon-nudge-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(1.5px); }
+}
+
+@keyframes ls-icon-key-turn {
+  0% { transform: rotate(-3deg); }
+  60% { transform: rotate(-33deg); }
+  80% { transform: rotate(-25deg); }
+  100% { transform: rotate(-28deg); }
+}
+
+@keyframes ls-icon-panel-up {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes ls-icon-panel-left {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-2px); }
+}
+
+@keyframes ls-icon-panel-right {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(2px); }
+}
+
+@keyframes ls-icon-typing-dot {
+  0%, 100% { opacity: 1; }
+  15%, 30% { opacity: 0; }
+  45%, 55% { opacity: 1; }
+  65%, 80% { opacity: 0; }
+}
+
+@keyframes ls-icon-dot-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.6); }
+}
+
+@keyframes ls-icon-ring-wave {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  25% { stroke-dashoffset: 0; opacity: 1; }
+  75% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@keyframes ls-icon-projector-body {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.08) translateY(-1px); }
+}
+
+@keyframes ls-icon-users-slide {
+  0% { transform: translateX(-6px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes ls-icon-workflow-tl {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(-2px, -2px); }
+}
+
+@keyframes ls-icon-workflow-br {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(2px, 2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-ls-icon-animated],
+  [data-ls-icon-animated] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

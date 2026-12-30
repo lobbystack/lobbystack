@@ -44,6 +44,7 @@ vi.mock("@/lib/domain-context", async () => {
 
 import { agents, businessContextSnapshots, businesses, businessNotifications, calls, createDatabaseClient, partnerLifecycles, partners, phoneNumbers, productEvents, refusedCallForwards, unitEconomicsEvents, defaultAgentIdOf } from "@lobbystack/db";
 import { finishLiveCall, startLivePhoneCall } from "@lobbystack/domain";
+import { flushAfterResponse } from "@/lib/after-response";
 import { getWorkerDatabase } from "@/lib/api-helpers";
 
 import { POST as forwardCall } from "../../twilio/voice/route";
@@ -65,6 +66,7 @@ async function ring(forwarded: Array<{ name: string; value: string }> = [], sess
   setup.unwrap.mockResolvedValueOnce({ type: "live.transport.incoming", created_at: Math.floor(Date.now() / 1000), data: { session_id: sessionId, sip_headers: [...forwarded, { name: "Diversion", value: `<sip:${line}@twilio.example>` }, { name: "From", value: "<sip:+14165550134@example.com>" }] } });
   const response = await incomingCall(new Request("https://desk.example.test/api/webhooks/openai/live", { method: "POST", body: "{}" }));
   expect(response.status).toBe(200);
+  await flushAfterResponse();
   return sessionId;
 }
 
@@ -95,6 +97,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await flushAfterResponse();
   if (!admin) return;
   await admin.db.delete(businesses).where(inArray(businesses.id, [businessId]));
   await admin.db.delete(partners).where(eq(partners.id, partnerId));

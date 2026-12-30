@@ -27,7 +27,11 @@ export type S3StorageConfig = {
   forcePathStyle?: boolean;
   /** Origins whose browsers upload straight to presigned URLs. */
   corsOrigins?: string[];
+  /** How long a successful ensureReady() check stays cached; defaults to 60s. Failures are never cached. */
+  readyCacheTtlMs?: number;
 };
+
+const DEFAULT_READY_CACHE_TTL_MS = 60_000;
 
 export class S3StorageProvider {
   private readonly client: S3Client;
@@ -36,11 +40,15 @@ export class S3StorageProvider {
   private readonly region: string;
   private readonly corsOrigins: string[];
   private corsReady: Promise<void> | undefined;
+  private readonly readyCacheTtlMs: number;
+  private readyUntil = 0;
+  private readyCheck: Promise<void> | undefined;
 
   constructor(config: S3StorageConfig) {
     this.region = config.region;
     this.bucket = config.bucket;
     this.corsOrigins = config.corsOrigins ?? [];
+    this.readyCacheTtlMs = config.readyCacheTtlMs ?? DEFAULT_READY_CACHE_TTL_MS;
     registerStorageHttpEndpoint(config.endpoint);
     this.client = new S3Client({
       region: config.region,
@@ -113,9 +121,25 @@ export class S3StorageProvider {
     }
   }
 
+  resetReadyCache(): void {
+    this.readyUntil = 0;
+  }
+
   async ensureReady(): Promise<void> {
-    await this.ensureBucket();
-    await this.run("health_check", async () => { await this.client.send(new HeadBucketCommand({ Bucket: this.bucket })); });
+    if (this.readyCacheTtlMs > 0 && Date.now() < this.readyUntil) return;
+    if (!this.readyCheck) {
+      this.readyCheck = (async () => {
+        await this.ensureBucket();
+        await this.run("health_check", async () => { await this.client.send(new HeadBucketCommand({ Bucket: this.bucket })); });
+        this.readyUntil = this.readyCacheTtlMs > 0 ? Date.now() + this.readyCacheTtlMs : 0;
+      })().catch((error) => {
+        this.readyUntil = 0;
+        throw error;
+      }).finally(() => {
+        this.readyCheck = undefined;
+      });
+    }
+    await this.readyCheck;
   }
 
   async createUpload(input: { key: string; contentType: string; length: number; checksum?: string }): Promise<{ url: string; headers: Record<string, string>; expiresAt: Date }> {

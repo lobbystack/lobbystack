@@ -1,6 +1,6 @@
 import { Readable } from "node:stream";
 
-import { GetBucketCorsCommand, GetObjectCommand, HeadObjectCommand, PutBucketCorsCommand, PutObjectCommand, S3Client, type CORSRule } from "@aws-sdk/client-s3";
+import { GetBucketCorsCommand, GetObjectCommand, HeadBucketCommand, HeadObjectCommand, PutBucketCorsCommand, PutObjectCommand, S3Client, type CORSRule } from "@aws-sdk/client-s3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createStorageProvider } from "./provider";
@@ -165,5 +165,42 @@ describe("S3StorageProvider.openObject", () => {
   it("turns S3's InvalidRange into the range error routes answer with 416", async () => {
     stubGet(() => { throw Object.assign(new Error("The requested range is not satisfiable"), { name: "InvalidRange" }); });
     await expect(storage().openObject({ key: "recording.wav", range: "bytes=500-" })).rejects.toBeInstanceOf(InvalidByteRangeError);
+  });
+});
+
+describe("S3StorageProvider.ensureReady", () => {
+  it("caches healthy checks within the TTL and never caches failures", async () => {
+    vi.useFakeTimers({ now: new Date("2026-03-01T00:00:00Z") });
+    try {
+      let headBuckets = 0;
+      let shouldFail = false;
+      vi.spyOn(S3Client.prototype, "send").mockImplementation(async (command) => {
+        if (command instanceof HeadBucketCommand) {
+          headBuckets += 1;
+          if (shouldFail) throw new Error("R2 unreachable");
+        }
+        return {} as never;
+      });
+      const provider = new S3StorageProvider({ bucket: "uploads", region: "us-east-1", accessKeyId: "test", secretAccessKey: "test", readyCacheTtlMs: 60_000 });
+      await provider.ensureReady();
+      const afterFirst = headBuckets;
+      await provider.ensureReady();
+      expect(headBuckets).toBe(afterFirst);
+
+      vi.advanceTimersByTime(60_001);
+      shouldFail = true;
+      await expect(provider.ensureReady()).rejects.toThrow("R2 unreachable");
+      const afterFailure = headBuckets;
+      await expect(provider.ensureReady()).rejects.toThrow("R2 unreachable");
+      expect(headBuckets).toBe(afterFailure + 1);
+
+      shouldFail = false;
+      await provider.ensureReady();
+      const afterRecovery = headBuckets;
+      await provider.ensureReady();
+      expect(headBuckets).toBe(afterRecovery);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
