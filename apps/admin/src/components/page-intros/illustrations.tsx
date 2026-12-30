@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Bot, CircleHelp, FileText, Globe, MessageCircle, MessageSquare, MessagesSquare, MoreHorizontal, Phone, Plus, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bot, CircleHelp, ExternalLink, FileText, Globe, MessageCircle, MessageSquare, MessagesSquare, MoreHorizontal, Phone, Plus, type LucideIcon } from "lucide-react";
 import { intlLocale } from "@lobbystack/shared";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -506,6 +506,42 @@ export function PartnerTemplatesIllustration() {
             <span className="flex min-w-0 gap-1.5 overflow-hidden">{template.contents.map((item) => <Badge key={item} variant="secondary">{item}</Badge>)}</span>,
           ])}
         />
+      </MiniPage>
+    </IntroScene>
+  );
+}
+
+export function PartnerPaymentsIllustration() {
+  const { t } = useTranslation("intros");
+  return (
+    <IntroScene tone="green">
+      <MiniPage title={t("sample.partnerPayments.title")}>
+        <Surface className="flex flex-col gap-5 p-5">
+          <div className="flex items-start justify-between gap-4">
+            <span className="type-card-title">{t("sample.partnerPayments.heading")}</span>
+            <Status variant="success">{t("sample.partnerPayments.connected")}</Status>
+          </div>
+          <dl className="grid grid-cols-2 gap-4 type-body">
+            <div className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{t("sample.partnerPayments.country")}</dt>
+              <dd>{t("sample.partnerPayments.countryValue")}</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{t("sample.partnerPayments.currency")}</dt>
+              <dd>USD</dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-muted-foreground">{t("sample.partnerPayments.payouts")}</dt>
+              <dd>{t("sample.partnerPayments.payoutsOn")}</dd>
+            </div>
+          </dl>
+          <div className="flex">
+            <Button size="sm" tabIndex={-1} variant="outline">
+              <ExternalLink />
+              {t("sample.partnerPayments.dashboard")}
+            </Button>
+          </div>
+        </Surface>
       </MiniPage>
     </IntroScene>
   );

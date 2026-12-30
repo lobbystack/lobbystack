@@ -101,15 +101,28 @@ describe("the partner console's setup guide", () => {
     expect(within(guide).getByRole("button", { name: "setupGuide.skip" })).toBeTruthy();
   });
 
-  it("skips every open step on Skip setup, records web.partner.setup_guide_hidden, and goes away", async () => {
+  it("skips every open step on Skip setup, records web.partner.setup_guide_hidden, and goes away without a Setup complete toast", async () => {
     const skipped = guideWith({ brand: "complete", demo: "skipped", payments: "skipped", package: "skipped", business: "skipped", tier: "skipped" });
     const { fetchMock } = renderGuide(guideWith({ brand: "complete" }), (_url, init) => Response.json(init?.method === "PATCH" ? skipped : guideWith({ brand: "complete" })));
     await userEvent.click(await screen.findByRole("button", { name: "setupGuide.skipAll" }));
     await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
     expect(patches(fetchMock)[0]!.body).toEqual({ partnerId: "partner", stepIds: ["demo", "payments", "package", "business", "tier"], skipped: true });
     fixture.telemetry!.expectEvent("web.partner.setup_guide_hidden", { partnerId: "partner", remaining: 5, pathname: "/partner/partner/businesses" });
-    expect(fixture.toast.success).toHaveBeenCalledWith("setupGuide.finished");
+    expect(fixture.toast.success).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: /setupGuide\.title/ })).toBeNull();
+  });
+
+  it("shows Setup complete when the partner finishes the final step", async () => {
+    const almostDone = guideWith({ brand: "complete", demo: "complete", payments: "skipped", package: "skipped", business: "complete" });
+    const allDone = guideWith({ brand: "complete", demo: "complete", payments: "skipped", package: "skipped", business: "complete", tier: "complete" });
+    let current = almostDone;
+    const { rerender } = renderGuide(almostDone, () => Response.json(current));
+    await screen.findByRole("region", { name: "setupGuide.title" });
+    current = allDone;
+    fixture.pathname = "/partner/partner/team";
+    rerender(almostDone);
+    await waitFor(() => expect(screen.queryByRole("region")).toBeNull());
+    expect(fixture.toast.success).toHaveBeenCalledWith("setupGuide.finished");
   });
 
   it("stays quiet on a move to another partner whose guide is done", async () => {

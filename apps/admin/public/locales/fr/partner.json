@@ -12,7 +12,7 @@
     "packages": "Formules",
     "branding": "Image de marque et domaine",
     "team": "Équipe",
-    "stripe": "Paiements",
+    "stripe": "Paiements clients",
     "apiKeys": "Clés API",
     "billing": "Facturation",
     "settings": "Réglages"
@@ -541,7 +541,9 @@
     }
   },
   "stripe": {
-    "title": "Paiements",
+    "title": "Paiements clients",
+    "about": "À propos des paiements clients",
+    "tooltip": "Connectez votre compte Stripe pour que vos clients vous paient directement. {{appName}} prend 0 %.",
     "loadFailed": "Impossible de charger vos réglages de paiement. Actualisez pour réessayer.",
     "ownersOnly": "Seuls les propriétaires peuvent gérer les paiements.",
     "opening": "Ouverture de Stripe…",
@@ -560,7 +562,7 @@
       "title": "Connectez un compte de paiement",
       "countryLabel": "Pays de votre entreprise",
       "countryPlaceholder": "Choisissez un pays",
-      "countryHelp": "Vous ne pourrez pas le changer plus tard.",
+      "countryHelp": "Définit la devise de vos versements Stripe.",
       "action": "Connecter avec Stripe"
     },
     "onboarding": {
@@ -755,6 +757,8 @@
   },
   "billing": {
     "title": "Facturation",
+    "about": "À propos de la facturation",
+    "tooltip": "Gérez votre palier {{appName}}, votre utilisation mensuelle et vos factures.",
     "loadFailed": "Impossible de charger votre facturation. Actualisez la page pour réessayer.",
     "ownersOnly": "Seuls les propriétaires gèrent la facturation. Demandez à l'un d'eux de changer de palier.",
     "unavailable": "Ce tableau de bord ne facture pas de paliers : rien ne limite donc vos entreprises.",
@@ -781,6 +785,7 @@
       "chats_one": "{{formatted}} clavardage par mois",
       "chats_many": "{{formatted}} clavardages par mois",
       "chats_other": "{{formatted}} clavardages par mois",
+      "customDomain": "Domaine personnalisé",
       "numbers_one": "{{count}} numéro de téléphone",
       "numbers_many": "{{count}} numéros de téléphone",
       "numbers_other": "{{count}} numéros de téléphone",
@@ -808,6 +813,7 @@
     "pool": {
       "title": "Ce mois-ci",
       "description": "Ce que vos entreprises ont utilisé ce mois-ci. La réserve repart à zéro le {{resetsAt}}.",
+      "resetsCompact": "Réinitialisation le {{resetsAt}}",
       "minutes": "Minutes",
       "chats": "Clavardages",
       "noLimit": "{{used}}, sans limite"

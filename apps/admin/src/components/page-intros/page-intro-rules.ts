@@ -32,7 +32,7 @@ export function shouldShowPageIntro(page: PageIntroId, state: PageIntroState): b
 }
 
 /** How a card closed, as the dismissal event reports it. */
-export type PageIntroDismissal = "get_started" | "guide" | "close" | "escape" | "outside";
+export type PageIntroDismissal = "get_started" | "guide" | "later" | "close" | "escape" | "outside";
 
 /** The dismissal for the dialog's own close reasons. */
 export function dismissalForReason(reason: string | undefined): PageIntroDismissal {

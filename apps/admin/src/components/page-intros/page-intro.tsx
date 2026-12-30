@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,7 @@ import { usePageIntros } from "./page-intros-provider";
  * The card a page opens with the first time a person visits it. Each page
  * mounts one with its id; the dashboard shell decides whether it shows.
  */
-export function PageIntro({ page }: { page: PageIntroId }) {
+export function PageIntro({ page, actions }: { page: PageIntroId; actions?: (dismiss: (method: PageIntroDismissal) => void) => ReactNode }) {
   const intros = usePageIntros();
   const pathname = usePathname() ?? "";
   const telemetry = useTelemetry();
@@ -53,13 +53,13 @@ export function PageIntro({ page }: { page: PageIntroId }) {
 
   return (
     <Dialog open={open} onOpenChange={(next, details) => { if (!next) dismiss(dismissalForReason(details?.reason)); }}>
-      {open ? <PageIntroCard page={page} onDismiss={dismiss} /> : null}
+      {open ? <PageIntroCard actions={actions} onDismiss={dismiss} page={page} /> : null}
     </Dialog>
   );
 }
 
 /** The card itself: the page's picture, its title, three or four lines and the two ways out. */
-export function PageIntroCard({ page, onDismiss }: { page: PageIntroId; onDismiss: (method: PageIntroDismissal) => void }) {
+export function PageIntroCard({ page, onDismiss, actions }: { page: PageIntroId; onDismiss: (method: PageIntroDismissal) => void; actions?: ((dismiss: (method: PageIntroDismissal) => void) => ReactNode) | undefined }) {
   const { t, i18n } = useTranslation("intros");
   // A partner's businesses never get the host's Help Center, but the partner's own team does in its console.
   const { partner } = useBranding();
@@ -83,14 +83,18 @@ export function PageIntroCard({ page, onDismiss }: { page: PageIntroId; onDismis
             </li>
           ))}
         </ul>
-        <div className="flex flex-col gap-2 pt-1">
-          <Button className="w-full" onClick={() => onDismiss("get_started")}><Check data-icon="inline-start" />{t("actions.getStarted")}</Button>
-          {guideHref ? (
-            <Button className="w-full" variant="ghost" render={<Link href={guideHref} rel="noreferrer" target="_blank" />} nativeButton={false} role="link" onClick={() => onDismiss("guide")}>
-              {t("actions.readGuide")}<ExternalLink data-icon="inline-end" />
-            </Button>
-          ) : null}
-        </div>
+        {actions ? (
+          <div className="flex flex-col gap-2 pt-1">{actions(onDismiss)}</div>
+        ) : (
+          <div className="flex flex-col gap-2 pt-1">
+            <Button className="w-full" onClick={() => onDismiss("get_started")}><Check data-icon="inline-start" />{t("actions.getStarted")}</Button>
+            {guideHref ? (
+              <Button className="w-full" variant="ghost" render={<Link href={guideHref} rel="noreferrer" target="_blank" />} nativeButton={false} role="link" onClick={() => onDismiss("guide")}>
+                {t("actions.readGuide")}<ExternalLink data-icon="inline-end" />
+              </Button>
+            ) : null}
+          </div>
+        )}
       </div>
     </DialogContent>
   );

@@ -1,7 +1,8 @@
 {
   "actions": {
     "getStarted": "Počni",
-    "readGuide": "Pročitaj vodič"
+    "readGuide": "Pročitaj vodič",
+    "later": "Kasnije"
   },
   "pages": {
     "inbox": {
@@ -82,6 +83,12 @@
       "what": "Šablon kopira podešavanja agenta, radno vreme, usluge, pravila i znanje jedne firme.",
       "does": "Izaberite šablon kada pravite firmu i ona počinje sa tim podešavanjem.",
       "how": "Sačuvajte ga ovde ili iz menija firme na stranici Firme."
+    },
+    "partner_payments": {
+      "title": "Primajte uplate direktno preko Stripe-a",
+      "what": "Klijenti Vam plaćaju direktno na Vaš Stripe nalog, u ime Vaše kompanije.",
+      "does": "Uzimamo 0% od onoga što naplatite za svoje ponude.",
+      "how": "Radi i na Besplatnom nivou, pa možete odmah da povežete Stripe i počnete da prodajete ponude."
     }
   },
   "sample": {
@@ -222,6 +229,17 @@
       "faqs_one": "{{count}} često pitanje",
       "faqs_few": "{{count}} česta pitanja",
       "faqs_other": "{{count}} čestih pitanja"
+    },
+    "partnerPayments": {
+      "title": "Uplate klijenata",
+      "heading": "Plaćanja su povezana",
+      "connected": "Povezan",
+      "country": "Zemlja",
+      "countryValue": "Sjedinjene Države",
+      "currency": "Valuta",
+      "payouts": "Isplate",
+      "payoutsOn": "Uključene",
+      "dashboard": "Otvori Stripe kontrolnu tablu"
     }
   }
 }

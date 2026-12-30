@@ -19,7 +19,7 @@ export type PoolUsage = { periodKey: string; voiceSecondsUsed: number; chatsUsed
 export type PoolOverage = { enabled: boolean; capCents: number | null; billed: boolean };
 
 /** When a usage period starts over: the first of the next month, in UTC, as periods run. */
-function periodResetsAt(periodKey: string): Date {
+export function periodResetsAt(periodKey: string): Date {
   const [year, month] = periodKey.split("-").map(Number) as [number, number];
   return new Date(Date.UTC(year, month, 1));
 }

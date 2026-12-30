@@ -12,7 +12,7 @@
     "packages": "Paquetes",
     "branding": "Marca y dominio",
     "team": "Equipo",
-    "stripe": "Pagos",
+    "stripe": "Pagos de clientes",
     "apiKeys": "Claves de API",
     "billing": "Facturación",
     "settings": "Configuración"
@@ -541,7 +541,9 @@
     }
   },
   "stripe": {
-    "title": "Pagos",
+    "title": "Pagos de clientes",
+    "about": "Acerca de los pagos de clientes",
+    "tooltip": "Conecte su cuenta de Stripe para que sus clientes le paguen directamente. {{appName}} cobra un 0 %.",
     "loadFailed": "No pudimos cargar su configuración de pagos. Actualice para intentarlo de nuevo.",
     "ownersOnly": "Solo los propietarios pueden gestionar los pagos.",
     "opening": "Abriendo Stripe…",
@@ -560,7 +562,7 @@
       "title": "Conecte una cuenta de pagos",
       "countryLabel": "País de su empresa",
       "countryPlaceholder": "Elija un país",
-      "countryHelp": "No podrá cambiarlo después.",
+      "countryHelp": "Define la moneda de sus transferencias de Stripe.",
       "action": "Conectar con Stripe"
     },
     "onboarding": {
@@ -755,6 +757,8 @@
   },
   "billing": {
     "title": "Facturación",
+    "about": "Acerca de la facturación",
+    "tooltip": "Gestione su nivel de {{appName}}, su uso mensual y sus facturas.",
     "loadFailed": "No pudimos cargar su facturación. Actualice la página para intentarlo de nuevo.",
     "ownersOnly": "Solo los propietarios gestionan la facturación. Pida a uno que cambie su nivel.",
     "unavailable": "Este panel no cobra niveles, así que nada limita a sus negocios.",
@@ -781,6 +785,7 @@
       "chats_one": "{{formatted}} chat al mes",
       "chats_many": "{{formatted}} chats al mes",
       "chats_other": "{{formatted}} chats al mes",
+      "customDomain": "Dominio personalizado",
       "numbers_one": "{{count}} número de teléfono",
       "numbers_many": "{{count}} números de teléfono",
       "numbers_other": "{{count}} números de teléfono",
@@ -808,6 +813,7 @@
     "pool": {
       "title": "Este mes",
       "description": "Lo que sus negocios usaron este mes. Se reinicia el {{resetsAt}}.",
+      "resetsCompact": "Se reinicia el {{resetsAt}}",
       "minutes": "Minutos",
       "chats": "Chats",
       "noLimit": "{{used}}, sin límite"

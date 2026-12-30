@@ -33,7 +33,9 @@ function renderWith(routes: Record<string, Route>) {
   const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
     const path = url.split("?")[0]!;
     const route = routes[`${init?.method ?? "GET"} ${path}`];
-    return route ? Response.json(route(url, init)) : new Response(null, { status: 404 });
+    if (!route) return new Response(null, { status: 404 });
+    const value = await route(url, init);
+    return value instanceof Response ? value : Response.json(value);
   });
   vi.stubGlobal("fetch", fetchMock);
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><PartnerBillingSurface /></QueryClientProvider>);
@@ -64,7 +66,7 @@ describe("the partner console's Billing page", () => {
     expect(screen.queryByRole("button", { name: /billing\.choose\.action/ })).toBeNull();
   });
 
-  it("shows Free and opens a Polar checkout for the tier and interval the owner picks", async () => {
+  it("shows Free in a compact top strip, defaults to monthly billing, lists custom domain on paid tiers, and opens a Polar checkout for the tier and interval the owner picks", async () => {
     const assign = vi.fn();
     vi.stubGlobal("location", { ...window.location, assign });
     const started: unknown[] = [];
@@ -74,13 +76,49 @@ describe("the partner console's Billing page", () => {
       "GET /api/partner/billing/checkout": () => ({ requestId: "request-1", tier: "growth", status: "ready", checkoutUrl: "https://polar.example.test/co_1", synced: false }),
     });
     expect(await screen.findByText("billing.current.free")).toBeTruthy();
+    // Free collapses current tier + monthly usage into one compact strip so paid tiers sit above the fold.
+    const strip = document.querySelector('[data-slot="partner-billing-free-strip"]')!;
+    expect(strip).not.toBeNull();
+    expect(strip.textContent).toContain("billing.pool.minutes");
+    expect(strip.textContent).toContain("0 / 30");
+    expect(strip.textContent).toContain("0 / 50");
     // Partner Free offers no phone numbers or trial numbers; Upgrade to Starter adds them.
     expect(screen.getByText("billing.terms.noNumbers")).toBeTruthy();
     expect(screen.queryByText("billing.terms.trialNumber")).toBeNull();
-    await userEvent.click(screen.getByRole("tab", { name: "billing.intervals.monthly" }));
+    // Custom domain is listed on all three paid tiers (Starter, Growth, Scale).
+    expect(screen.getAllByText("billing.terms.customDomain")).toHaveLength(3);
+    // Monthly is the default selected interval.
+    expect(screen.getByRole("tab", { name: "billing.intervals.monthly" }).getAttribute("aria-selected")).toBe("true");
     await userEvent.click(screen.getByRole("button", { name: "billing.choose.action:billing.tiers.growth" }));
     await waitFor(() => expect(assign).toHaveBeenCalledWith("https://polar.example.test/co_1"));
     expect(started).toEqual([{ partnerId: "partner", tier: "growth", billingInterval: "monthly" }]);
+  });
+
+  it("lets the owner switch to annual billing on Free", async () => {
+    const assign = vi.fn();
+    vi.stubGlobal("location", { ...window.location, assign });
+    const started: unknown[] = [];
+    renderWith({
+      "GET /api/partner/billing": () => free,
+      "POST /api/partner/billing/checkout": (_url, init) => { started.push(JSON.parse(String(init?.body))); return { requestId: "request-2" }; },
+      "GET /api/partner/billing/checkout": () => ({ requestId: "request-2", tier: "starter", status: "ready", checkoutUrl: "https://polar.example.test/co_2", synced: false }),
+    });
+    expect(await screen.findByText("billing.current.free")).toBeTruthy();
+    await userEvent.click(screen.getByRole("tab", { name: /billing\.intervals\.annual/ }));
+    await userEvent.click(screen.getByRole("button", { name: "billing.choose.action:billing.tiers.starter" }));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith("https://polar.example.test/co_2"));
+    expect(started).toEqual([{ partnerId: "partner", tier: "starter", billingInterval: "annual" }]);
+  });
+
+  it("shows an info tooltip beside the Billing title when tiers are billed, and a busy skeleton while loading", async () => {
+    let resolveFetch!: (value: unknown) => void;
+    renderWith({ "GET /api/partner/billing": () => new Promise((resolve) => { resolveFetch = resolve; }) });
+    expect(document.querySelector('[aria-busy="true"]')).not.toBeNull();
+    resolveFetch(free);
+    const info = await screen.findByRole("button", { name: "billing.about" });
+    expect(document.querySelector('[aria-busy="true"]')).toBeNull();
+    await userEvent.hover(info);
+    expect(await screen.findByText("billing.tooltip")).toBeTruthy();
   });
 
   it("says nothing of a used trial number, nor of one where the deployment offers none", async () => {

@@ -107,13 +107,19 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
 
   // Finishing the last step while the guide shows says so once, as Home's
   // guide does. Only the same partner's guide counts, so moving to another
-  // partner whose guide is done says nothing.
+  // partner whose guide is done says nothing. Skipping the whole guide hides
+  // it cleanly without pretending setup finished.
   const lastGuide = useRef<{ partnerId: string; finished: boolean } | null>(null);
+  const skippedAllFor = useRef<string | null>(null);
   const hasGuide = Boolean(guide.data) && steps.length > 0;
   useEffect(() => {
     if (!hasGuide) return;
     const last = lastGuide.current;
     lastGuide.current = { partnerId: partner.partnerId, finished };
+    if (skippedAllFor.current === partner.partnerId) {
+      skippedAllFor.current = null;
+      return;
+    }
     if (last?.partnerId === partner.partnerId && !last.finished && finished) toast.success(t("setupGuide.finished"));
   }, [finished, hasGuide, partner.partnerId, t]);
 
@@ -121,6 +127,7 @@ export function PartnerSetupGuide({ initial }: { initial: PartnerSetupGuideData 
   const skip = useMutation({
     mutationFn: (input: { target: PartnerSetupStepId | "all"; stepIds: PartnerSetupStepId[] }) => requestJson<PartnerSetupGuideData>("/api/partner/setup", { method: "PATCH", body: JSON.stringify({ partnerId: partner.partnerId, stepIds: input.stepIds, skipped: true }) }),
     onSuccess: (next, { target, stepIds }) => {
+      if (target === "all") skippedAllFor.current = partner.partnerId;
       queryClient.setQueryData(queryKey, next);
       const base = { partnerId: partner.partnerId, pathname: pathname ?? "/partner" };
       if (target === "all") telemetry.track("web.partner.setup_guide_hidden", { ...base, remaining: stepIds.length });

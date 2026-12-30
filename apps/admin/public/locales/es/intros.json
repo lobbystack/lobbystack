@@ -1,7 +1,8 @@
 {
   "actions": {
     "getStarted": "Empezar",
-    "readGuide": "Leer la guía"
+    "readGuide": "Leer la guía",
+    "later": "Más tarde"
   },
   "pages": {
     "inbox": {
@@ -82,6 +83,12 @@
       "what": "Una plantilla copia los ajustes del agente, los horarios, los servicios, las reglas y el conocimiento de un negocio.",
       "does": "Elija una plantilla al crear un negocio, y este empieza con esa configuración.",
       "how": "Guarde una aquí, o desde el menú de un negocio en Negocios."
+    },
+    "partner_payments": {
+      "title": "Cobre directamente en su cuenta de Stripe",
+      "what": "Sus clientes le pagan directamente en su propia cuenta de Stripe, a nombre de su empresa.",
+      "does": "Cobramos un 0 % sobre lo que facture con sus paquetes.",
+      "how": "También funciona en el nivel Gratis, así que puede conectar Stripe y empezar a vender paquetes de inmediato."
     }
   },
   "sample": {
@@ -222,6 +229,17 @@
       "faqs_one": "{{count}} pregunta frecuente",
       "faqs_many": "{{count}} preguntas frecuentes",
       "faqs_other": "{{count}} preguntas frecuentes"
+    },
+    "partnerPayments": {
+      "title": "Pagos de clientes",
+      "heading": "Su cuenta de pagos está conectada",
+      "connected": "Conectada",
+      "country": "País",
+      "countryValue": "Estados Unidos",
+      "currency": "Moneda",
+      "payouts": "Transferencias",
+      "payoutsOn": "Activadas",
+      "dashboard": "Abrir el panel de Stripe"
     }
   }
 }

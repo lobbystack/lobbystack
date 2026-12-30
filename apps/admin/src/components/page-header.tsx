@@ -1,7 +1,10 @@
 "use client"
 
 import type { ReactNode } from "react"
+import { Info } from "lucide-react"
 
+import { Button } from "@/components/ui/button"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 type PageHeaderProps = {
@@ -11,6 +14,18 @@ type PageHeaderProps = {
   description?: ReactNode
   actions?: ReactNode
   className?: string
+}
+
+/** Inline info icon beside a page title that explains what the page is for on hover or focus. */
+export function PageTitleInfo({ label, description }: { label: string; description: string }) {
+  return (
+    <Tooltip>
+      <TooltipTrigger render={<Button aria-label={label} className="text-muted-foreground" size="icon-xs" type="button" variant="ghost" />}>
+        <Info aria-hidden="true" className="size-4" />
+      </TooltipTrigger>
+      <TooltipContent>{description}</TooltipContent>
+    </Tooltip>
+  )
 }
 
 export function PageHeader({
