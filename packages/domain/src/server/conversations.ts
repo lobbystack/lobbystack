@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, gt, isNull, sql } from "drizzle-orm";
 
 import { businesses, calls, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, messages, transcripts, widgetVisitors, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
-import { isTextChatChannel } from "@lobbystack/shared";
+import { isTextChatChannel, sanitizeCallInsights, type CallInsights } from "@lobbystack/shared";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { requireBusinessMembership } from "../authz";
@@ -24,6 +24,8 @@ const FACTUAL_OUTCOME_KINDS = new Set(["booked", "booking_in_progress", "message
 export type CallSummaryInput = {
   conversationId: string;
   locale: CallSummaryLocale;
+  /** The business team's language, used for key facts and next steps. */
+  insightsLocale: CallSummaryLocale;
   disposition: string | null;
   transcript: ConversationTranscriptTurn[];
   /** False when a booking or message already describes the call; the list shows that instead. */
@@ -33,8 +35,8 @@ export type CallSummaryInput = {
 };
 
 /**
- * Read what the worker needs to write a call summary. Returns undefined when
- * the call is already finalized or there is nothing a summary would change.
+ * Read what the worker needs to write a call summary and post-call insights.
+ * Returns undefined when the call is already finalized or has no conversation.
  */
 export async function loadCallSummaryInput(
   context: DomainContext,
@@ -49,6 +51,7 @@ export async function loadCallSummaryInput(
       conversationLocale: conversations.locale,
       currentIntent: conversations.currentIntent,
       businessLocale: businesses.defaultLocale,
+      businessTeamLocale: businesses.teamLocale,
     }).from(calls)
       .innerJoin(businesses, eq(businesses.id, calls.businessId))
       .leftJoin(conversations, and(eq(conversations.id, calls.conversationId), eq(conversations.businessId, calls.businessId)))
@@ -60,11 +63,11 @@ export async function loadCallSummaryInput(
     if (session?.summaryGeneratedAt) return undefined;
     const needsSummary = row.currentIntent !== "message_taking" && !FACTUAL_OUTCOME_KINDS.has(resolveCallOutcome({ persisted: session?.summary }).kind);
     const needsCallerName = Boolean(row.contactId) && !row.contactName?.trim();
-    if (!needsSummary && !needsCallerName) return undefined;
     const transcript = await tx.select({ speaker: transcripts.speaker, text: transcripts.text }).from(transcripts).where(and(eq(transcripts.businessId, input.businessId), eq(transcripts.callId, input.callId), eq(transcripts.final, true))).orderBy(asc(transcripts.sequence));
     return {
       conversationId: row.conversationId,
       locale: normalizeCallSummaryLocale(row.conversationLocale ?? row.businessLocale),
+      insightsLocale: normalizeCallSummaryLocale(row.businessTeamLocale ?? row.businessLocale),
       disposition: row.disposition,
       transcript,
       needsSummary,
@@ -77,7 +80,7 @@ export async function finalizeConversationSession(
   context: DomainContext,
   input: { businessId: string; callId: string; generated?: GeneratedCallSummary | undefined },
 ): Promise<{ sessionId?: string; finalized: boolean }> {
-  return await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx) => {
+  const result = await withBusinessTransaction(context.db, { businessId: input.businessId, actorType: "worker" }, async (tx): Promise<{ sessionId?: string; finalized: boolean; insights?: CallInsights | null }> => {
     const call = (await tx.select({ conversationId: calls.conversationId, contactId: calls.contactId, disposition: calls.disposition, startedAt: calls.startedAt, endedAt: calls.endedAt }).from(calls).where(and(eq(calls.id, input.callId), eq(calls.businessId, input.businessId))).limit(1).for("update"))[0];
     if (!call?.conversationId) return { finalized: false };
     const conversation = (await tx.select({ summary: conversations.summary, currentIntent: conversations.currentIntent, locale: conversations.locale }).from(conversations).where(and(eq(conversations.id, call.conversationId), eq(conversations.businessId, input.businessId))).limit(1))[0];
@@ -90,10 +93,11 @@ export async function finalizeConversationSession(
     const callerName = sanitizeGeneratedCallerName(input.generated?.callerName, transcript) ?? callerContext.callerName;
     const factual = resolveCallOutcome({ persisted: existing?.summary });
     const summary = FACTUAL_OUTCOME_KINDS.has(factual.kind) ? factual : buildConversationSessionSummary({ ...conversation, locale: normalizeCallSummaryLocale(locale), generatedSummary: input.generated?.summary, disposition: call.disposition, transcript });
+    const insights = sanitizeCallInsights(input.generated?.insights);
     const now = call.endedAt ?? new Date();
     const session = existing ?? (await tx.insert(conversationSessions).values({ businessId: input.businessId, conversationId: call.conversationId, callId: input.callId, channel: "voice", status: "open", startedAt: call.startedAt }).onConflictDoNothing({ target: conversationSessions.callId, where: sql`${conversationSessions.callId} is not null` }).returning({ id: conversationSessions.id }))[0];
     if (!session) return { finalized: false };
-    await tx.update(conversationSessions).set({ status: "closed", closedAt: now, lastMessageAt: now, summaryGeneratedAt: new Date(), summaryKind: summary.kind, summary, updatedAt: new Date() }).where(and(eq(conversationSessions.id, session.id), eq(conversationSessions.businessId, input.businessId)));
+    await tx.update(conversationSessions).set({ status: "closed", closedAt: now, lastMessageAt: now, summaryGeneratedAt: new Date(), summaryKind: summary.kind, summary, ...(insights ? { insights } : {}), updatedAt: new Date() }).where(and(eq(conversationSessions.id, session.id), eq(conversationSessions.businessId, input.businessId)));
     if (call.contactId && callerName) {
       await tx.update(contacts).set({ name: callerName, updatedAt: new Date() }).where(and(eq(contacts.id, call.contactId), eq(contacts.businessId, input.businessId), sql`${contacts.name} is null`));
     }
@@ -102,8 +106,25 @@ export async function finalizeConversationSession(
     await enqueueOutbox(tx, { topic: "realtime.publish", businessId: input.businessId, aggregateType: "conversation", aggregateId: call.conversationId, dedupeKey: `conversation:${call.conversationId}:finalized:${session.id}`, payload: { type: "conversation.updated", entityId: call.conversationId } });
     await emitWebhookEventInTransaction(tx, { businessId: input.businessId, type: "call.completed", resourceId: input.callId });
     await queueCallSummaryAlertInTransaction(tx, { businessId: input.businessId, callId: input.callId, outcome: summary, callerName });
-    return { sessionId: session.id, finalized: true };
+    return { sessionId: session.id, finalized: true, insights };
   });
+  if (result.finalized && result.insights) {
+    await recordProductEventBestEffort(context, {
+      name: "voice.call_insights_recorded",
+      businessId: input.businessId,
+      distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
+      actorType: "worker",
+      properties: {
+        callId: input.callId,
+        intent: result.insights.intent,
+        sentimentStart: result.insights.sentimentStart,
+        sentimentEnd: result.insights.sentimentEnd,
+        keyFactCount: result.insights.keyFacts.length,
+        nextStepCount: result.insights.nextSteps.length,
+      },
+    });
+  }
+  return { ...(result.sessionId ? { sessionId: result.sessionId } : {}), finalized: result.finalized };
 }
 
 export async function getOrCreateConversation(

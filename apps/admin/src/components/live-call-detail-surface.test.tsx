@@ -26,13 +26,13 @@ const hidden = (text: string) => screen.getByText(text).className.includes("invi
 
 const TIMELINE = [{ type: "received", at: "2026-09-01T12:00:00Z", status: "done" }, { type: "connected", at: "2026-09-01T12:00:05Z", status: "done" }, { type: "completed", at: "2026-09-01T12:05:00Z", status: "done" }];
 
-function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE, followUpTasks = [] as Array<Record<string, unknown>>, transcript = [] as Array<Record<string, unknown>> }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE; followUpTasks?: Array<Record<string, unknown>>; transcript?: Array<Record<string, unknown>> } = {}) {
+function renderCall({ workspace = true, detail = false, timeline = [] as typeof TIMELINE, followUpTasks = [] as Array<Record<string, unknown>>, transcript = [] as Array<Record<string, unknown>>, insights = null as Record<string, unknown> | null }: { workspace?: boolean; detail?: boolean; timeline?: typeof TIMELINE; followUpTasks?: Array<Record<string, unknown>>; transcript?: Array<Record<string, unknown>>; insights?: Record<string, unknown> | null } = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } }); clients.push(client);
   if (workspace) client.setQueryData(["businesses"], { businesses: [{ businessId: "business", active: true }] });
   if (detail) client.setQueryData(["call", "business", "call-1"], {
     call: { id: "call-1", legacyConvexId: null, providerCallId: "CA1", provider: "twilio", transport: "voice", status: "completed", disposition: null, transferState: null, startedAt: "2026-09-01T12:00:00Z", endedAt: "2026-09-01T12:05:00Z", providerDurationSeconds: 300, gatewaySessionId: null },
     contact: { name: "Ada Lovelace", phone: null, email: null },
-    outcome: { kind: "none" }, summary: null, actions: [], timeline, transcript, recording: { state: "missing" }, appointments: [], followUpTasks,
+    outcome: { kind: "none" }, summary: null, insights, actions: [], timeline, transcript, recording: { state: "missing" }, appointments: [], followUpTasks,
   });
   else vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   render(<QueryClientProvider client={client}><LiveCallDetailSurface callId="call-1" /></QueryClientProvider>);
@@ -43,19 +43,32 @@ describe("call detail loading state", () => {
     renderCall({ workspace });
     expect(screen.getByRole("link", { name: "detail.backToList" })).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    // The title, four metadata fields (a label and a value each), the events heading, three events (a marker, a label and a date each), three tabs, and the Details tab: four headings, the outcome line, one action (an icon and a line), the follow-up line and one call information row (a label and a value).
-    expect(skeletons()).toBe(1 + 4 * 2 + 1 + 3 * 3 + 3 + 4 + 1 + 2 + 1 + 2);
-    for (const text of ["detail.metadata.from", "detail.metadata.id", "detail.events.title", "detail.events.received", "detail.tabs.transcript", "detail.tabs.details", "detail.details.outcomeTitle", "detail.actions.title", "detail.details.followUpTitle_one", "detail.details.callInfoTitle"]) expect(hidden(text)).toBe(true);
+    // The title, four metadata fields (a label and a value each), the events heading, three events (a marker, a label and a date each), three tabs, and the Details tab: four headings, the outcome line, insights placeholders (intent, sentiment, two subheadings, two facts, one next step), one action (an icon and a line), the follow-up line and one call information row (a label and a value).
+    expect(skeletons()).toBe(1 + 4 * 2 + 1 + 3 * 3 + 3 + 4 + 1 + 7 + 2 + 1 + 2);
+    for (const text of ["detail.metadata.from", "detail.metadata.id", "detail.events.title", "detail.events.received", "detail.tabs.transcript", "detail.tabs.details", "detail.details.outcomeTitle", "detail.insights.keyFactsTitle", "detail.insights.nextStepsTitle", "detail.actions.title", "detail.details.followUpTitle_one", "detail.details.callInfoTitle"]) expect(hidden(text)).toBe(true);
     expect(screen.queryByRole("tab")).toBeNull();
     expect(screen.queryByText("detail.notFound")).toBeNull();
   });
 
   it("swaps the placeholders for the real page once the call has loaded, with Details first and open", () => {
-    renderCall({ detail: true });
+    renderCall({
+      detail: true,
+      insights: {
+        intent: "book",
+        keyFacts: ["Needs a Friday afternoon slot"],
+        nextSteps: ["Send intake form"],
+        sentimentStart: "neutral",
+        sentimentEnd: "positive",
+      },
+    });
     expect(skeletons()).toBe(0);
     expect(screen.getByRole("heading", { level: 1, name: "Ada Lovelace" })).toBeTruthy();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["detail.tabs.details", "detail.tabs.transcript", "detail.tabs.recording"]);
     expect(screen.getByRole("tab", { name: "detail.tabs.details", selected: true })).toBeTruthy();
+    expect(screen.getByText("detail.insights.intent.book")).toBeTruthy();
+    expect(screen.getByText("detail.insights.sentiment.neutral_positive")).toBeTruthy();
+    expect(screen.getByText("Needs a Friday afternoon slot")).toBeTruthy();
+    expect(screen.getByText("Send intake form")).toBeTruthy();
   });
 });
 

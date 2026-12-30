@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useUrlState } from "@/hooks/use-url-state";
 import { Trans, useTranslation } from "react-i18next";
 
+import type { CallInsights } from "@lobbystack/shared";
 import type { CallOutcome } from "../../../../packages/domain/src/server/callOutcome";
 import { CallRecordingPlayer } from "@/components/audio/call-recording-player";
 import { CallActionsSection, CallActionsSkeleton, CallOutcomeSection, type CallActionView } from "@/components/call-actions-section";
@@ -61,6 +62,7 @@ type Detail = {
   contact: { id: string; name: string | null; phone: string | null; email: string | null; blockedAt: string | null } | null;
   outcome: CallOutcome;
   summary: string | null;
+  insights?: CallInsights | null;
   actions: CallActionView[];
   timeline: Array<{ type: string; at: string | null; status: string }>;
   transcript: Array<{ id: string; sequence: number; speaker: string; text: string; confidence: number | null; final: boolean; startedAt?: string | null; interrupted?: boolean; createdAt: string }>;
@@ -297,7 +299,7 @@ function DetailsTab({ contactName, detail, marking, onCompleteFollowUp }: { cont
   return (
     <div className="py-4">
       <Surface className="flex flex-col">
-        <CallOutcomeSection outcome={detail.outcome} summary={detail.summary} />
+        <CallOutcomeSection insights={detail.insights ?? null} outcome={detail.outcome} summary={detail.summary} />
         <CallActionsSection actions={detail.actions} />
         <DetailSection className="border-t border-border" title={t("detail.details.followUpTitle", { count: Math.max(1, followUps.length) })}>{followUps.length ? <div className="flex flex-col gap-6">{followUps.map((followUp) => <div className="flex flex-col gap-3" key={followUp.id}><FollowUpDetails followUp={followUp} /><div className="flex items-center gap-2 pt-1"><ApproveFollowUpRequest followUp={followUp} /><Button disabled={marking !== undefined} onClick={() => onCompleteFollowUp(followUp.id)} size="sm" variant="outline">{marking === followUp.id ? t("detail.details.markingDone") : t("detail.details.markDone")}</Button></div></div>)}</div> : <p className="type-body-muted">{t("detail.details.noFollowUp")}</p>}</DetailSection>
         <DetailSection className="border-t border-border" title={t("detail.details.callInfoTitle")}>

@@ -1074,6 +1074,7 @@ export const conversationSessions = pgTable(
     summaryGeneratedAt: timestamp("summary_generated_at", { withTimezone: true }),
     summaryKind: varchar("summary_kind", { length: 32 }),
     summary: jsonb("summary").$type<Record<string, unknown>>(),
+    insights: jsonb("insights").$type<Record<string, unknown>>(),
     ...legacyId,
     ...timestamps,
   },

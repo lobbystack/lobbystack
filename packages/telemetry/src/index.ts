@@ -86,6 +86,7 @@ export const VOICE_EVENT_NAMES = [
   "voice.snapshot_loaded",
   "voice.delegation_completed",
   "voice.call_latency_recorded",
+  "voice.call_insights_recorded",
   "voice.forwarding_detected",
   "voice.call_forwarded",
   "voice.concurrent_limit_reached",
@@ -517,6 +518,17 @@ export const TELEMETRY_REQUIRED_PROPERTIES_BY_EVENT = {
     "provider",
     "answerCount",
     "delegationCount",
+  ],
+  // Structured post-call insights saved on a voice session. Labels and counts only, never caller text.
+  "voice.call_insights_recorded": [
+    "businessId",
+    "deploymentMode",
+    "callId",
+    "intent",
+    "sentimentStart",
+    "sentimentEnd",
+    "keyFactCount",
+    "nextStepCount",
   ],
   "sms.inbound_received": [
     "businessId",

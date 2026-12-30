@@ -1,4 +1,4 @@
-import type { CustomDomainStatus, PackageSubscriptionStatus, PartnerStripeStatus } from "@lobbystack/shared";
+import type { CallInsightSentiment, CustomDomainStatus, PackageSubscriptionStatus, PartnerStripeStatus } from "@lobbystack/shared";
 
 import type { StatusVariant } from "@/components/ui/status";
 
@@ -155,3 +155,10 @@ export const CONTACT_STATUS_VARIANTS = {
 export const PACKAGE_STATUS_VARIANTS = {
   oldAccount: "warning",
 } satisfies Record<string, StatusVariant>;
+
+/** Caller tone at the end of a call, from post-call insights. */
+export const CALL_SENTIMENT_VARIANTS: Record<CallInsightSentiment, StatusVariant> = {
+  positive: "success",
+  neutral: "neutral",
+  negative: "danger",
+};

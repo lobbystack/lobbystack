@@ -169,6 +169,30 @@
       "markingDone": "Marcando…",
       "contact": "Contacto"
     },
+    "insights": {
+      "keyFactsTitle": "De la llamada",
+      "nextStepsTitle": "Próximos pasos",
+      "intent": {
+        "book": "Reserva",
+        "change_booking": "Cambio de cita",
+        "price_question": "Precios",
+        "hours_or_location": "Horarios o ubicación",
+        "problem_or_complaint": "Problema",
+        "sales": "Ventas",
+        "other": "Otro"
+      },
+      "sentiment": {
+        "positive_positive": "Positivo",
+        "neutral_neutral": "Tranquilo",
+        "negative_negative": "Molesto",
+        "negative_neutral": "Empezó molesto, terminó tranquilo",
+        "negative_positive": "Empezó molesto, terminó contento",
+        "neutral_positive": "Empezó tranquilo, terminó contento",
+        "neutral_negative": "Empezó tranquilo, terminó molesto",
+        "positive_neutral": "Empezó contento, terminó tranquilo",
+        "positive_negative": "Empezó contento, terminó molesto"
+      }
+    },
     "notFound": "Llamada no encontrada.",
     "notFoundDescription": "Esta llamada no existe o no tiene acceso a ella.",
     "actions": {

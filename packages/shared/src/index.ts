@@ -18,6 +18,7 @@ export * from "./blockedCountries";
 export * from "./ruleChannels";
 export * from "./chatChannels";
 export * from "./checkIn";
+export * from "./callInsights";
 export * from "./callSummaryEmail";
 export * from "./onboardingStages";
 export * from "./siteLanguage";

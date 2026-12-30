@@ -1030,3 +1030,24 @@ export function MarketingEmailsSkeleton({ labels }: { labels: { title: string; l
     </section>
   );
 }
+
+/** Stands in for the post-call insights block under Outcome while a call loads. */
+export function CallInsightsSkeleton({ labels }: { labels: { keyFactsTitle: string; nextStepsTitle: string } }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <Skeleton aria-hidden="true" className="h-5 w-24 rounded-full" />
+        <StatusSkeleton />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <HiddenTextSkeleton className="type-meta">{labels.keyFactsTitle}</HiddenTextSkeleton>
+        <Skeleton className="h-4 w-2/3" />
+        <Skeleton className="h-4 w-1/2" />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <HiddenTextSkeleton className="type-meta">{labels.nextStepsTitle}</HiddenTextSkeleton>
+        <Skeleton className="h-4 w-3/5" />
+      </div>
+    </div>
+  );
+}

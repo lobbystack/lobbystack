@@ -167,6 +167,30 @@
       "markingDone": "Marking…",
       "contact": "Contact"
     },
+    "insights": {
+      "keyFactsTitle": "From the call",
+      "nextStepsTitle": "Next steps",
+      "intent": {
+        "book": "Booking",
+        "change_booking": "Change booking",
+        "price_question": "Pricing",
+        "hours_or_location": "Hours or location",
+        "problem_or_complaint": "Issue",
+        "sales": "Sales",
+        "other": "Other"
+      },
+      "sentiment": {
+        "positive_positive": "Positive",
+        "neutral_neutral": "Calm",
+        "negative_negative": "Upset",
+        "negative_neutral": "Started upset, ended calm",
+        "negative_positive": "Started upset, ended positive",
+        "neutral_positive": "Started calm, ended positive",
+        "neutral_negative": "Started calm, ended upset",
+        "positive_neutral": "Started positive, ended calm",
+        "positive_negative": "Started positive, ended upset"
+      }
+    },
     "notFound": "Call not found.",
     "notFoundDescription": "This call doesn't exist or you don't have access to it.",
     "actions": {

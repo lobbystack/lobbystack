@@ -12,7 +12,7 @@ vi.mock("@lobbystack/db", async (original) => ({
 
 vi.mock("./productEvents", () => ({ recordProductEvent: mocks.recordProductEvent, recordProductEventBestEffort: mocks.recordProductEvent }));
 
-import { appendMessage, setAutomationState } from "./conversations";
+import { appendMessage, finalizeConversationSession, setAutomationState } from "./conversations";
 
 const context = { db: {} as never };
 
@@ -102,6 +102,50 @@ describe("a team reply that takes a website chat over", () => {
     mocks.withBusinessTransaction.mockResolvedValue({ messageId: "msg_2", takeOver: null });
 
     await expect(appendMessage(context, reply)).resolves.toBe("msg_2");
+
+    expect(mocks.recordProductEvent).not.toHaveBeenCalled();
+  });
+});
+
+describe("post-call insights telemetry", () => {
+  const insights = {
+    intent: "problem_or_complaint" as const,
+    keyFacts: ["Boiler stopped heating last night", "Lives on Elm Street"],
+    nextSteps: ["Dispatch a technician before noon"],
+    sentimentStart: "negative" as const,
+    sentimentEnd: "neutral" as const,
+  };
+
+  it("records voice.call_insights_recorded with labels and counts only after commit", async () => {
+    mocks.withBusinessTransaction.mockResolvedValue({ sessionId: "session_1", finalized: true, insights });
+
+    await expect(finalizeConversationSession(context, { businessId: "biz_1", callId: "call_1", generated: { insights } })).resolves.toEqual({ sessionId: "session_1", finalized: true });
+
+    expect(mocks.recordProductEvent).toHaveBeenCalledTimes(1);
+    expect(mocks.recordProductEvent).toHaveBeenCalledWith(context, {
+      name: "voice.call_insights_recorded",
+      businessId: "biz_1",
+      distinctId: "system:business:biz_1",
+      actorType: "worker",
+      properties: {
+        callId: "call_1",
+        intent: "problem_or_complaint",
+        sentimentStart: "negative",
+        sentimentEnd: "neutral",
+        keyFactCount: 2,
+        nextStepCount: 1,
+      },
+    });
+    expect(JSON.stringify(mocks.recordProductEvent.mock.calls[0]?.[1])).not.toContain("Elm Street");
+    expect(mocks.withBusinessTransaction.mock.invocationCallOrder[0]).toBeLessThan(mocks.recordProductEvent.mock.invocationCallOrder[0]!);
+  });
+
+  it("does not record voice.call_insights_recorded when insights are missing or already finalized", async () => {
+    mocks.withBusinessTransaction.mockResolvedValueOnce({ sessionId: "session_1", finalized: true, insights: null });
+    await finalizeConversationSession(context, { businessId: "biz_1", callId: "call_1" });
+
+    mocks.withBusinessTransaction.mockResolvedValueOnce({ sessionId: "session_1", finalized: false, insights });
+    await finalizeConversationSession(context, { businessId: "biz_1", callId: "call_1", generated: { insights } });
 
     expect(mocks.recordProductEvent).not.toHaveBeenCalled();
   });

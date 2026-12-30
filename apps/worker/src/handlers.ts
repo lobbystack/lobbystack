@@ -1825,18 +1825,20 @@ async function generateCallSummary(
     const result = await dependencies.callSummarizer.summarize({
       transcript: summaryInput.transcript,
       locale: summaryInput.locale,
+      insightsLocale: summaryInput.insightsLocale,
       disposition: summaryInput.disposition,
     });
     await recordAiGenerationEvent(dependencies.domain, {
       ...result.usage,
       businessId: input.businessId,
-      operation: "call.summary",
+      operation: "call.insights",
       callId: input.callId,
       conversationId: summaryInput.conversationId,
     }).catch(() => undefined);
     return {
       ...(summaryInput.needsSummary ? { summary: result.summary } : {}),
       ...(summaryInput.needsCallerName ? { callerName: result.callerName } : {}),
+      insights: result.insights,
     };
   } catch (error) {
     // Only a stable category is recorded: provider errors can echo transcript text.
@@ -1844,7 +1846,7 @@ async function generateCallSummary(
     await recordAiGenerationEvent(dependencies.domain, {
       ...dependencies.callSummarizer.modelId,
       businessId: input.businessId,
-      operation: "call.summary",
+      operation: "call.insights",
       callId: input.callId,
       conversationId: summaryInput.conversationId,
       latencyMs: performance.now() - startedAt,
