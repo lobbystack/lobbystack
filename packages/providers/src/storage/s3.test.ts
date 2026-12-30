@@ -48,6 +48,28 @@ describe("S3StorageProvider browser uploads", () => {
     expect(Math.abs(signed.expiresAt.getTime() - (Date.now() + 900_000))).toBeLessThan(2_000);
   });
 
+  it("signs x-amz-checksum-sha256 as a header without duplicating it in the query string", async () => {
+    stubSend([{ AllowedOrigins: [origin], AllowedMethods: ["PUT"] }]);
+    const checksum = "47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=";
+
+    const signed = await storage().createUpload({ ...upload, checksum });
+    const parsed = new URL(signed.url);
+
+    expect(parsed.searchParams.has("x-amz-checksum-sha256")).toBe(false);
+    expect(parsed.searchParams.get("X-Amz-SignedHeaders")?.split(";")).toContain("x-amz-checksum-sha256");
+    expect(signed.headers["x-amz-checksum-sha256"]).toBe(checksum);
+  });
+
+  it("does not inject an automatic CRC32 checksum into presigned URLs without a checksum", async () => {
+    stubSend([{ AllowedOrigins: [origin], AllowedMethods: ["PUT"] }]);
+
+    const signed = await storage().createUpload(upload);
+    const parsed = new URL(signed.url);
+
+    expect(parsed.searchParams.has("x-amz-checksum-crc32")).toBe(false);
+    expect(parsed.searchParams.has("x-amz-sdk-checksum-algorithm")).toBe(false);
+  });
+
   it("keeps the bucket's other CORS rules", async () => {
     const existing = { AllowedOrigins: ["https://other.example.com"], AllowedMethods: ["GET"] };
     const send = stubSend([{ ...existing, ID: "" }]);

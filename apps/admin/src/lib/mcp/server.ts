@@ -209,7 +209,7 @@ async function defaultPartnerBusinessCaller(dependencies: McpServerDependencies,
   return { businessId, platformKeyId: subject.platformKeyId, groupId: subject.group, partnerId: subject.partnerId, actor: "platform_key" };
 }
 
-const businessIdInput = z.uuid().describe("The business to act on: one of the agency's businesses, from list_businesses.");
+const businessIdInput = z.uuid().describe("The business id (UUID) to act on.");
 
 function serverInstructions(principal: McpPrincipal): string {
   return principal.kind === "partner" ? MCP_PARTNER_SERVER_INSTRUCTIONS : MCP_SERVER_INSTRUCTIONS;

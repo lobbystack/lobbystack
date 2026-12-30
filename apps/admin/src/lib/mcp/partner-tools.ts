@@ -253,7 +253,7 @@ export const partnerMcpTools: PartnerMcpTool[] = [
   partnerTool({
     name: "list_businesses",
     title: "List the agency's businesses",
-    description: "Lists the partner's businesses by name, with each one's owner or pending owner invitation, access level, onboarding stage and this month's minutes and chats. Owners and admins also see each business's billing. Each business id works as business_id on the per-business tools. Demos nobody claimed aren't listed.",
+    description: "Lists the partner's businesses by name, with each business's id, owner or pending owner invitation, access level, onboarding stage, and this month's minutes and chats. Owners and admins also see each business's billing. Unclaimed demos are omitted.",
     operation: "listBusinesses",
     scope: "partner:read",
     annotations: readOnly,
@@ -312,7 +312,10 @@ export const partnerMcpTools: PartnerMcpTool[] = [
     scope: "phone_numbers:purchase",
     platformKeysOnly: true,
     annotations: readOnly,
-    inputSchema: apiPhoneNumberSearchSchema.extend({ business_id: uuid("business") }),
+    inputSchema: apiPhoneNumberSearchSchema.extend({
+      business_id: uuid("business"),
+      replaces: apiPhoneNumberSearchSchema.shape.replaces.describe("The id (UUID) of an active phone number to replace."),
+    }),
     outputSchema: contractSchema(apiPageSchema(apiPhoneNumberOfferSchema)),
     run: async ({ worker, subject, businessCaller, numberSearch, operations }, input) => {
       const { platformKeyId, partnerId, scopes } = platformKey(subject);
@@ -330,7 +333,7 @@ export const partnerMcpTools: PartnerMcpTool[] = [
     scope: "phone_numbers:purchase",
     platformKeysOnly: true,
     annotations: creates,
-    inputSchema: z.object({ business_id: uuid("business"), offer_token: apiPhoneNumberClaimCreateSchema.shape.offer_token, idempotency_key: claimKeyInput }),
+    inputSchema: z.object({ business_id: uuid("business"), offer_token: apiPhoneNumberClaimCreateSchema.shape.offer_token.describe("An unexpired phone number offer token."), idempotency_key: claimKeyInput }),
     outputSchema: contractSchema(apiPhoneNumberClaimSchema),
     run: async (run, input) => await claimNumber(run, "createPhoneNumberClaim", input),
   }),
@@ -342,7 +345,7 @@ export const partnerMcpTools: PartnerMcpTool[] = [
     scope: "phone_numbers:purchase",
     platformKeysOnly: true,
     annotations: creates,
-    inputSchema: z.object({ business_id: uuid("business"), phone_number_id: uuid("phone number"), offer_token: apiPhoneNumberClaimCreateSchema.shape.offer_token, idempotency_key: claimKeyInput }),
+    inputSchema: z.object({ business_id: uuid("business"), phone_number_id: uuid("phone number"), offer_token: apiPhoneNumberClaimCreateSchema.shape.offer_token.describe("An unexpired replacement phone number offer token."), idempotency_key: claimKeyInput }),
     outputSchema: contractSchema(apiPhoneNumberClaimSchema),
     run: async (run, input) => await claimNumber(run, "replacePhoneNumber", input, input.phone_number_id),
   }),
@@ -724,7 +727,7 @@ export const partnerMcpTools: PartnerMcpTool[] = [
   partnerTool({
     name: "create_stripe_onboarding_link",
     title: "Get a Stripe onboarding link",
-    description: "Returns a Stripe page where the owner connects or finishes the partner's Stripe account, so it can sell packages. Give the url to the person to open; it works once, for a few minutes. country applies only to a new account.",
+    description: "Returns a single-use Stripe onboarding URL, valid for a few minutes, where the owner connects or finishes the partner's Stripe account to sell packages. country applies only to a new account.",
     operation: "createPartnerStripeOnboardingLink",
     annotations: creates,
     inputSchema: z.object({ country: z.string().optional().describe("Two-letter country code a new account opens in, for example CA.") }),
