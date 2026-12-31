@@ -17,7 +17,7 @@ fail() {
 }
 
 # The Dockerfiles set these and nothing else.
-allowed_env='^(PATH|NODE_VERSION|YARN_VERSION|NODE_ENV|PORT|HOSTNAME|SERVICE_VERSION)='
+allowed_env='^(PATH|NODE_VERSION|YARN_VERSION|NODE_ENV|MALLOC_ARENA_MAX|PORT|HOSTNAME|SERVICE_VERSION)='
 while IFS= read -r entry; do
   [[ -z "$entry" ]] && continue
   if [[ ! "$entry" =~ $allowed_env ]]; then fail "$image sets ${entry%%=*} in its environment."; fi
