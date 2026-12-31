@@ -51,6 +51,14 @@ describe("twilio webhook security", () => {
     const signedWithPort = sign("https://example.com:443/twilio/voice", unicodeParams);
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signedWithPort, url, params: unicodeParams })).toBe(true);
 
+    const httpUrl = "http://example.com/twilio/voice?foo=1";
+    const signedHttpWithPort = sign("http://example.com:80/twilio/voice?foo=1", unicodeParams);
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signedHttpWithPort, url: httpUrl, params: unicodeParams })).toBe(true);
+
+    const userInfoUrl = "https://alice:demo@example.com/twilio/voice?foo=1";
+    const signedUserInfoWithPort = sign("https://alice:demo@example.com:443/twilio/voice?foo=1", unicodeParams);
+    expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: signedUserInfoWithPort, url: userInfoUrl, params: unicodeParams })).toBe(true);
+
     expect(validateTwilioSignature({ authToken: "auth-token", signatureHeader: sign(url, {}), url: "not a url", params: {} })).toBe(false);
   });
 

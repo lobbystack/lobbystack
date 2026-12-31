@@ -23,11 +23,15 @@ function matchesSignature(provided: Buffer, expected: string): boolean {
 
 function withStandardPort(parsed: URL): string {
   if (parsed.port) return parsed.toString();
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return parsed.toString();
   const port = parsed.protocol === "https:" ? ":443" : ":80";
-  const credentials = parsed.username
-    ? `${parsed.username}${parsed.password ? `:${parsed.password}` : ""}@`
-    : "";
-  return `${parsed.protocol}//${credentials}${parsed.host}${port}${parsed.pathname}${parsed.search}${parsed.hash}`;
+  const href = parsed.toString();
+  const schemeEnd = href.indexOf("//");
+  if (schemeEnd === -1) return href;
+  const pathStart = href.indexOf("/", schemeEnd + 2);
+  return pathStart === -1
+    ? `${href}${port}`
+    : `${href.slice(0, pathStart)}${port}${href.slice(pathStart)}`;
 }
 
 function withoutPort(parsed: URL): string {
