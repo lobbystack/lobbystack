@@ -40,10 +40,10 @@ const block = () => screen.getByRole("button", { name: /Haircut/ });
 describe("resizing a day column", () => {
   it("drags the edge of a day's header to make that column wider, leaving the others to share the rest", async () => {
     const { grid } = await setup();
-    expect(templates(grid)).toEqual(Array(2).fill("3.5rem repeat(7, minmax(0, 1fr))"));
+    expect(templates(grid)).toEqual(Array(2).fill("3.5rem repeat(7, minmax(0px, 1fr))"));
     fireEvent.pointerDown(columnHandle(2), { button: 0, clientX: 300, pointerId: 1 });
     fireEvent.pointerMove(columnHandle(2), { clientX: 360, pointerId: 1 });
-    expect(templates(grid)).toEqual(Array(2).fill("56px minmax(0, 1fr) minmax(0, 1fr) 160px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)"));
+    expect(templates(grid)).toEqual(Array(2).fill("56px minmax(0px, 1fr) minmax(0px, 1fr) 160px minmax(0px, 1fr) minmax(0px, 1fr) minmax(0px, 1fr) minmax(0px, 1fr)"));
     fireEvent.pointerUp(columnHandle(2), { pointerId: 1 });
     // Moving after the pointer is up changes nothing.
     fireEvent.pointerMove(columnHandle(2), { clientX: 500, pointerId: 1 });
@@ -63,19 +63,19 @@ describe("resizing a day column", () => {
   it("widens from the keyboard, and a double click gives the column back to the free space", async () => {
     const { grid } = await setup();
     fireEvent.keyDown(columnHandle(1), { key: "ArrowRight" });
-    expect(templates(grid)[0]).toContain("minmax(0, 1fr) 116px minmax(0, 1fr)");
+    expect(templates(grid)[0]).toContain("minmax(0px, 1fr) 116px minmax(0px, 1fr)");
     fireEvent.keyDown(columnHandle(1), { key: "ArrowLeft" });
     fireEvent.keyDown(columnHandle(1), { key: "ArrowLeft" });
     expect(templates(grid)[0]).toContain("84px");
     fireEvent.doubleClick(columnHandle(1));
-    expect(templates(grid)).toEqual(Array(2).fill("3.5rem repeat(7, minmax(0, 1fr))"));
+    expect(templates(grid)).toEqual(Array(2).fill("3.5rem repeat(7, minmax(0px, 1fr))"));
   });
 
   it("fills the rest of the width once every column has one", async () => {
     const { grid } = await setup(WEEK.slice(0, 2));
     fireEvent.keyDown(columnHandle(0), { key: "ArrowRight" });
     fireEvent.keyDown(columnHandle(1), { key: "ArrowRight" });
-    expect(templates(grid)[0]).toBe("56px 116px 116px minmax(0, 1fr)");
+    expect(templates(grid)[0]).toBe("56px 116px 116px minmax(0px, 1fr)");
   });
 
   it("keeps the all-day row under its days once every column has a width", async () => {
@@ -84,7 +84,7 @@ describe("resizing a day column", () => {
     fireEvent.keyDown(columnHandle(0), { key: "ArrowRight" });
     fireEvent.keyDown(columnHandle(1), { key: "ArrowRight" });
     const header = grid.querySelector<HTMLElement>(":scope > div > .grid")!;
-    const tracks = (header.style.gridTemplateColumns.match(/minmax\(0, 1fr\)|\d+px/g) ?? []).length;
+    const tracks = (header.style.gridTemplateColumns.match(/minmax\(0px, 1fr\)|\d+px/g) ?? []).length;
     expect(tracks).toBe(4);
     // Every row fills its tracks, so a cell in the second row sits under the same track as its day in the first.
     expect(header.children.length).toBe(tracks * 2);
@@ -156,7 +156,7 @@ describe("pinching the grid on a phone", () => {
     fireEvent.touchMove(grid, touches([50, 100], [250, 250]));
     // The fingers moved from 100 to 200 apart across and from 100 to 150 apart down.
     expect(block().style.height).toBe("72px");
-    expect(templates(grid)[0]).toBe(`56px ${Array(7).fill("200px").join(" ")} minmax(0, 1fr)`);
+    expect(templates(grid)[0]).toBe(`56px ${Array(7).fill("200px").join(" ")} minmax(0px, 1fr)`);
   });
 
   it("cancels the browser's own zoom and scroll while two fingers are down, and only then", async () => {
@@ -188,6 +188,6 @@ describe("pinching the grid on a phone", () => {
     fireEvent.touchStart(grid, touches([100, 100], [200, 200]));
     fireEvent.touchMove(grid, touches([50, 50], [250, 250]));
     expect(block().style.height).toBe("96px");
-    expect(templates(grid)[0]).toBe("3.5rem repeat(1, minmax(0, 1fr))");
+    expect(templates(grid)[0]).toBe("3.5rem repeat(1, minmax(0px, 1fr))");
   });
 });
