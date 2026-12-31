@@ -263,7 +263,7 @@ importers:
         version: 0.4.2(supports-color@11.0.0)
       openai:
         specifier: ^7.28.0
-        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.1)(zod@4.6.7)
+        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       playwright:
         specifier: ^1.65.2
         version: 1.65.2
@@ -404,7 +404,7 @@ importers:
         version: 0.4.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       openai:
         specifier: ^7.28.0
-        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.1)(zod@4.6.7)
+        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       posthog-js:
         specifier: ^1.436.0
         version: 1.436.0(@types/react@19.3.3)(react@19.3.1)
@@ -585,7 +585,7 @@ importers:
         version: 1.13.0
       openai:
         specifier: ^7.28.0
-        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.1)(zod@4.6.7)
+        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       pdf-parse:
         specifier: 2.4.5
         version: 2.4.5
@@ -594,7 +594,7 @@ importers:
         version: 7.0.0
       ws:
         specifier: ^8.22.0
-        version: 8.23.1
+        version: 8.23.4
     devDependencies:
       '@opentelemetry/api-logs':
         specifier: ^0.222.0
@@ -643,10 +643,10 @@ importers:
         version: 3.7.2
       openai:
         specifier: ^7.28.0
-        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.1)(zod@4.6.7)
+        version: 7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7)
       ws:
         specifier: ^8.22.0
-        version: 8.23.1
+        version: 8.23.4
       zod:
         specifier: ^4.6.6
         version: 4.6.7
@@ -7224,8 +7224,8 @@ packages:
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
 
-  ws@8.23.1:
-    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
+  ws@8.23.4:
+    resolution: {integrity: sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -12246,12 +12246,12 @@ snapshots:
       is-docker: 2.2.1
       is-wsl: 2.2.0
 
-  openai@7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.1)(zod@4.6.7):
+  openai@7.28.0(@aws-sdk/credential-provider-node@3.972.99)(@smithy/signature-v4@5.7.5)(undici@7.30.2)(ws@8.23.4)(zod@4.6.7):
     optionalDependencies:
       '@aws-sdk/credential-provider-node': 3.972.99
       '@smithy/signature-v4': 5.7.5
       undici: 7.30.2
-      ws: 8.23.1
+      ws: 8.23.4
       zod: 4.6.7
 
   opencollective-postinstall@2.0.3: {}
@@ -13912,7 +13912,7 @@ snapshots:
 
   wrappy@1.0.2: {}
 
-  ws@8.23.1: {}
+  ws@8.23.4: {}
 
   wsl-utils@1.0.1:
     dependencies:
