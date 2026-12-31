@@ -30,7 +30,7 @@
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "pg": "^8.23.1",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

@@ -122,7 +122,7 @@
     "playwright": "^1.65.2",
     "railway": "3.20.3",
     "standardwebhooks": "^1.1.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "twilio": "^6.1.2",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
