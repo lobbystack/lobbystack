@@ -2,6 +2,7 @@ import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { getPostHogDistinctIdForBusinessSystem } from "@lobbystack/telemetry";
 
 import { agents, auditLogs, contacts, conversations, conversationSessions, defaultAgentIdOf, enqueueOutbox, instagramAccounts, messages, providerEvents, withBusinessTransaction, type DatabaseTransaction } from "@lobbystack/db";
+import { isNonExpiringInstagramTokenDate } from "@lobbystack/providers/instagram/instagram";
 
 import { requireBusinessAdmin, requireBusinessMembership } from "../authz";
 import { moveChannelInTransaction } from "./agents";
@@ -312,16 +313,18 @@ export async function finishInstagramDelivery(
  */
 export async function refreshInstagramTokenIfDue(
   context: DomainContext,
-  input: { businessId: string; now?: Date; decryptToken: (value: string) => string; encryptToken: (value: string) => string; refreshAccessToken: (token: string) => Promise<{ accessToken: string; expiresIn: number }> },
+  input: { businessId: string; now?: Date; decryptToken: (value: string) => string; encryptToken: (value: string) => string; refreshAccessToken: (token: string) => Promise<{ accessToken: string; expiresIn: number | null }> },
 ): Promise<"refreshed" | "current" | "none" | "reconnect_required"> {
   const scope = { businessId: input.businessId, actorType: "worker" as const };
   const [account] = await withBusinessTransaction(context.db, scope, async (tx) => await tx.select().from(instagramAccounts).where(eq(instagramAccounts.businessId, input.businessId)).limit(1));
   if (!account || account.status !== "connected") return "none";
+  // Non-expiring System-User Access Tokens store a far-future sentinel date and never need a refresh.
+  if (isNonExpiringInstagramTokenDate(account.tokenExpiresAt)) return "current";
   const now = input.now ?? new Date();
   if (account.tokenExpiresAt.getTime() - now.getTime() > INSTAGRAM_TOKEN_REFRESH_BEFORE_MS) return "current";
   if (now.getTime() - account.updatedAt.getTime() < INSTAGRAM_TOKEN_MIN_AGE_MS && account.tokenExpiresAt.getTime() > now.getTime()) return "current";
   const unchanged = and(eq(instagramAccounts.id, account.id), eq(instagramAccounts.encryptedAccessToken, account.encryptedAccessToken), eq(instagramAccounts.status, "connected"));
-  let refreshed: { accessToken: string; expiresIn: number };
+  let refreshed: { accessToken: string; expiresIn: number | null };
   try {
     refreshed = await input.refreshAccessToken(input.decryptToken(account.encryptedAccessToken));
   } catch (error) {
@@ -334,7 +337,8 @@ export async function refreshInstagramTokenIfDue(
       return "reconnect_required";
     });
   }
-  const saved = await withBusinessTransaction(context.db, scope, async (tx) => await tx.update(instagramAccounts).set({ encryptedAccessToken: input.encryptToken(refreshed.accessToken), tokenExpiresAt: new Date(now.getTime() + refreshed.expiresIn * 1000), lastError: null, updatedAt: now }).where(unchanged).returning({ id: instagramAccounts.id }));
+  if (refreshed.expiresIn === null) return "current";
+  const saved = await withBusinessTransaction(context.db, scope, async (tx) => await tx.update(instagramAccounts).set({ encryptedAccessToken: input.encryptToken(refreshed.accessToken), tokenExpiresAt: new Date(now.getTime() + refreshed.expiresIn! * 1000), lastError: null, updatedAt: now }).where(unchanged).returning({ id: instagramAccounts.id }));
   return saved.length ? "refreshed" : "current";
 }
 

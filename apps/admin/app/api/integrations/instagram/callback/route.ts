@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { connectInstagramAccount } from "@lobbystack/domain";
-import { SecretBox } from "@lobbystack/providers";
+import { nonExpiringInstagramTokenDate, SecretBox } from "@lobbystack/providers";
 import { asApiResponse, jsonError, requireApiSession } from "@/lib/api-helpers";
 import { createDomainContext } from "@/lib/domain-context";
 import { consumeInstagramOAuthState, enforceInstagramOAuthRateLimits, instagramProvider, verifyInstagramOAuthState } from "@/lib/instagram-oauth";
@@ -46,8 +46,9 @@ export async function GET(request: Request) {
     if (!encryptionKey) throw new Error("Instagram token encryption is not configured.");
     const provider = instagramProvider();
     const token = await provider.exchangeCode(code);
-    // The person can untick messaging on Instagram's consent screen, and then nothing could be answered.
-    if (token.permissions.length && !token.permissions.includes("instagram_business_manage_messages")) return destination("missing_permission");
+    // The person can untick messaging on Meta's consent screen, and then nothing could be answered.
+    const hasMessagingPermission = token.permissions.includes("instagram_manage_messages") || token.permissions.includes("instagram_business_manage_messages");
+    if ((provider.isUnifiedLogin || token.permissions.length > 0) && !hasMessagingPermission) return destination("missing_permission");
     const account = await provider.getAccount(token.accessToken);
     await provider.subscribeToMessages({ accessToken: token.accessToken, instagramUserId: account.instagramUserId });
     const connected = await connectInstagramAccount(createDomainContext(), {
@@ -57,7 +58,7 @@ export async function GET(request: Request) {
       instagramUserId: account.instagramUserId,
       ...(account.username ? { username: account.username } : {}),
       encryptedAccessToken: new SecretBox(encryptionKey).encrypt(token.accessToken),
-      tokenExpiresAt: new Date(Date.now() + token.expiresIn * 1000),
+      tokenExpiresAt: token.expiresIn === null ? nonExpiringInstagramTokenDate() : new Date(Date.now() + token.expiresIn * 1000),
     });
     // An agent archived since the start leaves the account on its own agent, so the page follows it.
     agentId = connected?.agentId ?? agentId;

@@ -10,7 +10,7 @@ import { normalizeRuntimeLocale, runtimeLocaleName } from "@lobbystack/shared";
 type LanguageModel = ReturnType<typeof createAgentModel>;
 
 export type InstagramOperations = {
-  provider: Pick<InstagramProvider, "sendTextMessage" | "refreshAccessToken">;
+  provider: Pick<InstagramProvider, "sendTextMessage" | "refreshAccessToken"> & { isUnifiedLogin?: boolean };
   decryptToken: (value: string) => string;
   encryptToken: (value: string) => string;
 };
@@ -162,6 +162,8 @@ async function recordAfterSend(write: () => Promise<void>): Promise<void> {
 
 export async function refreshInstagramToken(domain: DomainContext, job: JobEnvelope, operations: InstagramOperations | undefined): Promise<JobResult> {
   if (!job.businessId || !operations) return { status: "skipped" };
+  // Unified Login uses System-User Access Tokens that don't expire and can't use Instagram's legacy refresh endpoint.
+  if (operations.provider.isUnifiedLogin) return { status: "skipped", entityId: job.businessId };
   const outcome = await refreshInstagramTokenIfDue(domain, { businessId: job.businessId, decryptToken: operations.decryptToken, encryptToken: operations.encryptToken, refreshAccessToken: (token) => operations.provider.refreshAccessToken(token) });
   return { status: outcome === "refreshed" ? "completed" : "skipped", entityId: job.businessId };
 }
