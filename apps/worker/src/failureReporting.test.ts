@@ -1,6 +1,6 @@
 import { EventEmitter } from "node:events";
 
-import { logs, type LogRecord, type LoggerProvider } from "@opentelemetry/api-logs";
+import { logs, type LogRecord, type LoggerProvider } from "@opentelemetry/api";
 import { UnrecoverableError } from "bullmq";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 

@@ -1,14 +1,19 @@
 import {
+  type AnyValue,
   type Attributes,
   context,
+  logs,
+  metrics,
   propagation,
+  SeverityNumber,
   SpanStatusCode,
   trace,
-  metrics,
+  type Logger,
   type Span,
   type SpanOptions,
 } from "@opentelemetry/api";
-import { logs, SeverityNumber, type AnyValue, type AnyValueMap, type Logger } from "@opentelemetry/api-logs";
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
+import { CompositePropagator, W3CBaggagePropagator, W3CTraceContextPropagator } from "@opentelemetry/core";
 import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { OTLPMetricExporter } from "@opentelemetry/exporter-metrics-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
@@ -18,8 +23,17 @@ import { UndiciInstrumentation } from "@opentelemetry/instrumentation-undici";
 import { detectResources, envDetector, hostDetector, processDetector, resourceFromAttributes } from "@opentelemetry/resources";
 import { BatchLogRecordProcessor, LoggerProvider, type LogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { MeterProvider, PeriodicExportingMetricReader } from "@opentelemetry/sdk-metrics";
-import { BatchSpanProcessor, ParentBasedSampler, TraceIdRatioBasedSampler, type ReadableSpan, type SpanProcessor } from "@opentelemetry/sdk-trace-base";
-import { NodeTracerProvider } from "@opentelemetry/sdk-trace-node";
+import {
+  AlwaysOffSampler,
+  AlwaysOnSampler,
+  BatchSpanProcessor,
+  ParentBasedSampler,
+  TraceIdRatioBasedSampler,
+  TracerProvider,
+  type ReadableSpan,
+  type Sampler,
+  type SpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { monitorEventLoopDelay } from "node:perf_hooks";
 import { format } from "node:util";
 import { PostHog } from "posthog-node";
@@ -40,6 +54,24 @@ export function traceSampleRatio(env: NodeJS.ProcessEnv = process.env): number {
   return Number.isFinite(ratio) && ratio >= 0 && ratio <= 1 ? ratio : 0.1;
 }
 
+function traceSampler(env: NodeJS.ProcessEnv = process.env): Sampler {
+  switch (env.OTEL_TRACES_SAMPLER?.trim().toLowerCase()) {
+    case "always_on":
+      return new AlwaysOnSampler();
+    case "always_off":
+      return new AlwaysOffSampler();
+    case "traceidratio":
+      return new TraceIdRatioBasedSampler(traceSampleRatio(env));
+    case "parentbased_always_on":
+      return new ParentBasedSampler({ root: new AlwaysOnSampler() });
+    case "parentbased_always_off":
+      return new ParentBasedSampler({ root: new AlwaysOffSampler() });
+    case "parentbased_traceidratio":
+    default:
+      return new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(traceSampleRatio(env)) });
+  }
+}
+
 export type TelemetryInitializationOptions = {
   serviceName?: string;
   endpoint?: string;
@@ -47,7 +79,8 @@ export type TelemetryInitializationOptions = {
 
 export type TraceContextCarrier = Record<string, string | undefined>;
 
-let activeTracerProvider: NodeTracerProvider | undefined;
+let activeTracerProvider: TracerProvider | undefined;
+let activeContextManager: AsyncLocalStorageContextManager | undefined;
 let activeMeterProvider: MeterProvider | undefined;
 let activeLoggerProvider: LoggerProvider | undefined;
 let unregisterInstrumentations: (() => void) | undefined;
@@ -93,7 +126,7 @@ export function redactExportLogValue(value: AnyValue, key?: string): AnyValue {
   return value;
 }
 
-function redactLogExportAttributes(attributes: AnyValueMap): AnyValueMap {
+function redactLogExportAttributes(attributes: Attributes): Attributes {
   return Object.fromEntries(Object.entries(attributes).map(([key, value]) => [key, redactExportLogValue(value, key)]));
 }
 
@@ -187,13 +220,23 @@ export async function initializeTelemetry(
   activeLogRecordProcessors = logRecordProcessors;
 
   try {
-    const tracerProvider = new NodeTracerProvider({
+    const contextManager = new AsyncLocalStorageContextManager().enable();
+    context.setGlobalContextManager(contextManager);
+    activeContextManager = contextManager;
+    propagation.setGlobalPropagator(new CompositePropagator({
+      propagators: [new W3CTraceContextPropagator(), new W3CBaggagePropagator()],
+    }));
+
+    const tracerProvider = new TracerProvider({
       // OTEL_TRACES_SAMPLER wins when a deployment sets one.
-      ...(process.env.OTEL_TRACES_SAMPLER ? {} : { sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(traceSampleRatio()) }) }),
+      sampler: traceSampler(),
       resource,
-      spanProcessors: [new RedactingSpanProcessor(), new BatchSpanProcessor(new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }))],
+      spanProcessors: [
+        new RedactingSpanProcessor(),
+        new BatchSpanProcessor({ exporter: new OTLPTraceExporter({ url: `${endpoint}/v1/traces` }) }),
+      ],
     });
-    tracerProvider.register();
+    trace.setGlobalTracerProvider(tracerProvider);
     activeTracerProvider = tracerProvider;
 
     const meterProvider = new MeterProvider({
@@ -294,6 +337,8 @@ export async function shutdownTelemetry(): Promise<void> {
   trace.disable();
   metrics.disable();
   logs.disable();
+  activeContextManager?.disable();
+  activeContextManager = undefined;
   context.disable();
   propagation.disable();
 }
