@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createCalendarOAuthState } from "./google-calendar-oauth";
-import { createInstagramOAuthState, verifyInstagramOAuthState } from "./instagram-oauth";
+import { createInstagramOAuthState, instagramProvider, verifyInstagramOAuthState } from "./instagram-oauth";
 import { signOAuthPayload } from "./signed-oauth-state";
 
 afterEach(() => {
@@ -53,5 +53,32 @@ describe("Instagram OAuth state", () => {
     const state = createInstagramOAuthState({ userId: "user-1", businessId: "business-1" });
     vi.setSystemTime(new Date("2026-10-24T12:10:01Z"));
     expect(verifyInstagramOAuthState(state)).toBeNull();
+  });
+});
+
+describe("instagramProvider", () => {
+  it("activates Meta Unified Login when INSTAGRAM_LOGIN_CONFIG_ID is set", () => {
+    vi.stubEnv("INSTAGRAM_APP_ID", "meta-app");
+    vi.stubEnv("INSTAGRAM_APP_SECRET", "meta-secret");
+    vi.stubEnv("INSTAGRAM_REDIRECT_URI", "https://app.example.test/api/integrations/instagram/callback");
+    vi.stubEnv("INSTAGRAM_LOGIN_CONFIG_ID", "cfg-999");
+
+    const provider = instagramProvider();
+    expect(provider.isUnifiedLogin).toBe(true);
+    const url = new URL(provider.buildAuthorizationUrl({ state: "s1" }));
+    expect(url.origin + url.pathname).toBe("https://www.facebook.com/v26.0/dialog/oauth");
+    expect(url.searchParams.get("config_id")).toBe("cfg-999");
+  });
+
+  it("stays on legacy Instagram Login when INSTAGRAM_LOGIN_CONFIG_ID is unset or blank", () => {
+    vi.stubEnv("INSTAGRAM_APP_ID", "ig-app");
+    vi.stubEnv("INSTAGRAM_APP_SECRET", "ig-secret");
+    vi.stubEnv("INSTAGRAM_REDIRECT_URI", "https://app.example.test/api/integrations/instagram/callback");
+    vi.stubEnv("INSTAGRAM_LOGIN_CONFIG_ID", "  ");
+
+    const provider = instagramProvider();
+    expect(provider.isUnifiedLogin).toBe(false);
+    const url = new URL(provider.buildAuthorizationUrl({ state: "s1" }));
+    expect(url.origin + url.pathname).toBe("https://www.instagram.com/oauth/authorize");
   });
 });

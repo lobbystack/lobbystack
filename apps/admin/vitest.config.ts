@@ -32,6 +32,7 @@ export default defineConfig({
       "@lobbystack/providers/crawling/urlSafety": `${root}/packages/providers/src/crawling/urlSafety.ts`,
       "@lobbystack/providers/crypto/secretBox": `${root}/packages/providers/src/crypto/secretBox.ts`,
       "@lobbystack/providers/crypto/signedPayload": `${root}/packages/providers/src/crypto/signedPayload.ts`,
+      "@lobbystack/providers/instagram/instagram": `${root}/packages/providers/src/instagram/instagram.ts`,
       "@lobbystack/providers/storage/provider": `${root}/packages/providers/src/storage/provider.ts`,
       "@lobbystack/providers/storage/range": `${root}/packages/providers/src/storage/range.ts`,
       "@lobbystack/providers/stripe/stripeConnect": `${root}/packages/providers/src/stripe/stripeConnect.ts`,

@@ -45,21 +45,22 @@ Chaque personne qui écrit à votre compte apparaît dans **Contacts** comme uti
 
 ## Reconnecter ou déconnecter
 
-L'accès à Instagram dure 60 jours, et LobbyStack le renouvelle avant qu'il expire. Si Instagram cesse de l'accepter, les **Canaux** de l'agent indiquent qu'une reconnexion est nécessaire, et votre équipe reçoit une alerte. Cliquez sur **Reconnecter** et autorisez Instagram à nouveau.
+LobbyStack maintient votre connexion Instagram active et renouvelle les jetons qui expirent avant leur échéance. Si Meta cesse d'accepter le jeton, les **Canaux** de l'agent indiquent qu'une reconnexion est nécessaire, et votre équipe reçoit une alerte. Cliquez sur **Reconnecter** et autorisez Instagram à nouveau.
 
 Pour ne plus répondre aux messages Instagram, cliquez sur **Déconnecter** à côté du compte dans les **Canaux** de l'agent, puis confirmez. Les conversations déjà reçues restent dans la Boîte de réception, mais vous ne pouvez plus y répondre. Il en va de même pour les conversations de l'ancien compte quand vous connectez un autre compte. Quand quelqu'un écrit de nouveau à votre compte connecté, son message ouvre une nouvelle conversation.
 
 ## Auto-hébergement
 
-Le canal **Instagram** n'apparaît que si votre serveur a une application Meta. Créez-en une avec le produit Instagram et Instagram Business Login, puis définissez ces variables sur l'admin et le worker :
+Le canal **Instagram** n'apparaît que si votre serveur a une application Meta. Créez une application Meta avec le produit Instagram et configurez **Unified login** (Facebook Login for Business) avec une configuration qui délivre un jeton d'accès utilisateur système (System-User Access Token) incluant `instagram_basic` et `instagram_manage_messages`. Définissez ensuite ces variables sur l'admin et le worker :
 
 | Variable | Valeur |
 | --- | --- |
-| `INSTAGRAM_APP_ID` | L'ID d'application Instagram de l'application Meta |
-| `INSTAGRAM_APP_SECRET` | La clé secrète d'application Instagram de l'application Meta |
-| `INSTAGRAM_REDIRECT_URI` | `APP_BASE_URL` suivi de `/api/integrations/instagram/callback`, ajouté aussi aux URI de redirection OAuth de l'application. L'admin seulement. |
-| `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | Une chaîne aléatoire que vous saisissez aussi dans les réglages de webhook de l'application. L'admin seulement. |
+| `INSTAGRAM_APP_ID` | L'ID d'application Meta (ou l'ID d'application Instagram sur les anciennes applications Instagram Login) |
+| `INSTAGRAM_APP_SECRET` | La clé secrète d'application Meta (ou la clé secrète Instagram sur les anciennes applications) |
+| `INSTAGRAM_LOGIN_CONFIG_ID` | L'ID de configuration Business Login (`config_id`). Définissez-le sur l'admin et le worker pour utiliser Unified login sur `graph.facebook.com`. Laissez-le vide pour les anciennes applications qui utilisent Instagram Login. |
+| `INSTAGRAM_REDIRECT_URI` | `APP_BASE_URL` suivi de `/api/integrations/instagram/callback`, ajouté aux URI de redirection OAuth valides de l'application. Sur l'admin seulement. |
+| `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | Une chaîne aléatoire que vous saisissez aussi dans les réglages de webhook de l'application. Sur l'admin seulement. |
 
-Dans l'application Meta, définissez l'URL de rappel du webhook sur `APP_BASE_URL` suivi de `/api/webhooks/instagram`, et abonnez-vous au champ `messages`. Avant que d'autres entreprises que la vôtre puissent se connecter, Meta doit approuver l'autorisation `instagram_business_manage_messages` de l'application par l'App Review.
+Dans l'application Meta, définissez l'URL de rappel du webhook sur `APP_BASE_URL` suivi de `/api/webhooks/instagram`, et abonnez-vous au champ `messages`. Avant que des entreprises hors de votre portefeuille Business Meta puissent se connecter, Meta doit approuver l'autorisation `instagram_manage_messages` (ou `instagram_business_manage_messages` sur les anciennes applications) par l'App Review.
 
 Les entreprises de vos partenaires connectent Instagram sur le domaine du partenaire avec la même `INSTAGRAM_REDIRECT_URI`. Instagram renvoie la personne vers `APP_BASE_URL`, qui la redirige vers le domaine du partenaire pour terminer.

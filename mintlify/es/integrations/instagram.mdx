@@ -45,21 +45,22 @@ Cada persona que escribe a su cuenta aparece en **Contactos** como usuario de In
 
 ## Volver a conectar o desconectar
 
-El acceso a Instagram dura 60 días, y LobbyStack lo renueva antes de que venza. Si Instagram deja de aceptarlo, los **Canales** del agente indican que hay que volver a conectar, y su equipo recibe un aviso. Haga clic en **Volver a conectar** y autorice Instagram de nuevo.
+LobbyStack mantiene activa su conexión de Instagram y renueva los tokens con vencimiento antes de que caduquen. Si Meta deja de aceptar el token, los **Canales** del agente indican que hay que volver a conectar, y su equipo recibe un aviso. Haga clic en **Volver a conectar** y autorice Instagram de nuevo.
 
 Para dejar de responder mensajes de Instagram, haga clic en **Desconectar** junto a la cuenta en los **Canales** del agente, y confirme. Las conversaciones ya recibidas siguen en la Bandeja de entrada, pero ya no puede responder en ellas. Lo mismo ocurre con las conversaciones de la cuenta anterior cuando conecta otra cuenta. Cuando alguien vuelve a escribir a su cuenta conectada, su mensaje abre una nueva conversación.
 
 ## Autoalojamiento
 
-El canal **Instagram** solo aparece si su servidor tiene una aplicación de Meta. Cree una con el producto Instagram e Instagram Business Login, y defina estas variables en el admin y el worker:
+El canal **Instagram** solo aparece si su servidor tiene una aplicación de Meta. Cree una aplicación de Meta con el producto Instagram y configure **Unified login** (Facebook Login for Business) con una configuración que emita un System-User Access Token con `instagram_basic` e `instagram_manage_messages`. Luego defina estas variables en el admin y el worker:
 
 | Variable | Valor |
 | --- | --- |
-| `INSTAGRAM_APP_ID` | El ID de aplicación de Instagram de la aplicación de Meta |
-| `INSTAGRAM_APP_SECRET` | La clave secreta de aplicación de Instagram de la aplicación de Meta |
-| `INSTAGRAM_REDIRECT_URI` | `APP_BASE_URL` seguido de `/api/integrations/instagram/callback`, agregado también a los URI de redirección OAuth de la aplicación. Solo el admin. |
-| `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | Una cadena aleatoria que también escribe en los ajustes de webhook de la aplicación. Solo el admin. |
+| `INSTAGRAM_APP_ID` | Su ID de aplicación de Meta (o el ID de aplicación de Instagram en aplicaciones antiguas con Instagram Login) |
+| `INSTAGRAM_APP_SECRET` | Su clave secreta de aplicación de Meta (o la clave secreta de Instagram en aplicaciones antiguas) |
+| `INSTAGRAM_LOGIN_CONFIG_ID` | Su ID de configuración de Business Login (`config_id`). Defínalo tanto en el admin como en el worker para usar Unified login en `graph.facebook.com`. Déjelo vacío en aplicaciones antiguas que usan Instagram Login. |
+| `INSTAGRAM_REDIRECT_URI` | `APP_BASE_URL` seguido de `/api/integrations/instagram/callback`, agregado a los URI de redirección OAuth válidos de la aplicación. Solo en el admin. |
+| `INSTAGRAM_WEBHOOK_VERIFY_TOKEN` | Una cadena aleatoria que también escribe en los ajustes de webhook de la aplicación. Solo en el admin. |
 
-En la aplicación de Meta, defina la URL de devolución de llamada del webhook como `APP_BASE_URL` seguido de `/api/webhooks/instagram`, y suscríbase al campo `messages`. Antes de que otros negocios aparte del suyo puedan conectarse, Meta tiene que aprobar el permiso `instagram_business_manage_messages` de la aplicación mediante App Review.
+En la aplicación de Meta, defina la URL de devolución de llamada del webhook como `APP_BASE_URL` seguido de `/api/webhooks/instagram`, y suscríbase al campo `messages`. Antes de que negocios fuera de su Meta Business Portfolio puedan conectarse, Meta debe aprobar el permiso `instagram_manage_messages` (o `instagram_business_manage_messages` en aplicaciones antiguas) mediante App Review.
 
 Los negocios de sus socios conectan Instagram en el dominio del socio con el mismo `INSTAGRAM_REDIRECT_URI`. Instagram devuelve a la persona a `APP_BASE_URL`, que la redirige al dominio del socio para terminar.

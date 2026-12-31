@@ -21,13 +21,14 @@ type InstagramOAuthState = { userId: string; businessId: string; agentId?: strin
 const STATE_LIFETIME_MS = 10 * 60_000;
 const hour = 60 * 60;
 
-/** Instagram business login, from INSTAGRAM_APP_ID, INSTAGRAM_APP_SECRET and INSTAGRAM_REDIRECT_URI. */
+/** Instagram OAuth provider, using Meta Unified Login when INSTAGRAM_LOGIN_CONFIG_ID is set. */
 export function instagramProvider(): InstagramProvider {
   const appId = process.env.INSTAGRAM_APP_ID;
   const appSecret = process.env.INSTAGRAM_APP_SECRET;
   const redirectUri = process.env.INSTAGRAM_REDIRECT_URI;
+  const loginConfigId = process.env.INSTAGRAM_LOGIN_CONFIG_ID?.trim() || undefined;
   if (!appId || !appSecret || !redirectUri) throw Object.assign(new Error("Instagram isn't set up on this server."), { status: 503, code: "instagram_not_configured" });
-  return new InstagramProvider({ appId, appSecret, redirectUri });
+  return new InstagramProvider({ appId, appSecret, redirectUri, ...(loginConfigId ? { loginConfigId } : {}) });
 }
 
 export function instagramConfigured(): boolean {

@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ claim: vi.fn(), finish: vi.fn(), partSent: vi.fn(), release: vi.fn(), leaseEndsAt: vi.fn(), alert: vi.fn(), load: vi.fn(), reserve: vi.fn(), save: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), createAgent: vi.fn(), finished: vi.fn() }));
-vi.mock("@lobbystack/domain", () => ({ alertUnansweredInstagram: mocks.alert, claimInstagramDelivery: mocks.claim, finishInstagramDelivery: mocks.finish, getBusinessSnapshotForAgent: mocks.snapshot, instagramDeliveryLeaseEndsAt: mocks.leaseEndsAt, loadInstagramReplyContext: mocks.load, recordAgentReplyFinished: mocks.finished, recordAiGenerationEvent: mocks.usage, recordInstagramPartSent: mocks.partSent, releaseInstagramDelivery: mocks.release, reserveWidgetChatUsageInTransaction: mocks.reserve, saveInstagramReply: mocks.save }));
+const mocks = vi.hoisted(() => ({ claim: vi.fn(), finish: vi.fn(), partSent: vi.fn(), release: vi.fn(), leaseEndsAt: vi.fn(), alert: vi.fn(), load: vi.fn(), reserve: vi.fn(), save: vi.fn(), snapshot: vi.fn(), usage: vi.fn(), createAgent: vi.fn(), finished: vi.fn(), refreshIfDue: vi.fn() }));
+vi.mock("@lobbystack/domain", () => ({ alertUnansweredInstagram: mocks.alert, claimInstagramDelivery: mocks.claim, finishInstagramDelivery: mocks.finish, getBusinessSnapshotForAgent: mocks.snapshot, instagramDeliveryLeaseEndsAt: mocks.leaseEndsAt, loadInstagramReplyContext: mocks.load, recordAgentReplyFinished: mocks.finished, recordAiGenerationEvent: mocks.usage, recordInstagramPartSent: mocks.partSent, refreshInstagramTokenIfDue: mocks.refreshIfDue, releaseInstagramDelivery: mocks.release, reserveWidgetChatUsageInTransaction: mocks.reserve, saveInstagramReply: mocks.save }));
 vi.mock("@lobbystack/agent-core", () => ({ createAgentModel: () => ({}), createConversationAgent: mocks.createAgent, describeAgentUsage: (_usage: unknown, latencyMs: number) => ({ provider: "openai", model: "test", latencyMs, outputTokens: 120, reasoningTokens: 96 }) }));
 vi.mock("@lobbystack/db", () => ({ withBusinessTransaction: async (_db: unknown, _scope: unknown, run: (tx: unknown) => Promise<unknown>) => await run({}) }));
 import { InstagramApiError } from "@lobbystack/providers/instagram/instagram";
-import { instagramReplyText, replyToInstagramMessage, sendInstagramMessage } from "./instagramJobs";
+import { instagramReplyText, refreshInstagramToken, replyToInstagramMessage, sendInstagramMessage } from "./instagramJobs";
 
 const job = { id: "job", type: "instagram.send", businessId: "business", payload: { messageId: "message" } } as never;
 const domain = { db: {} } as never;
@@ -144,5 +144,23 @@ describe("which agent answers an Instagram message", () => {
     answerWith({});
     await replyToInstagramMessage(domain, job, { model: {} as never });
     expect(mocks.snapshot).toHaveBeenCalledWith(domain, { businessId: "business", agentId: undefined });
+  });
+});
+
+describe("refreshInstagramToken", () => {
+  const refreshJob = { id: "job", type: "instagram.refreshToken", businessId: "business", payload: {} } as never;
+
+  it("skips token refresh in Meta Unified Login mode without calling domain or provider", async () => {
+    const unifiedOps = { ...operations, provider: { ...provider, isUnifiedLogin: true } };
+    await expect(refreshInstagramToken(domain, refreshJob, unifiedOps)).resolves.toEqual({ status: "skipped", entityId: "business" });
+    expect(mocks.refreshIfDue).not.toHaveBeenCalled();
+    expect(provider.refreshAccessToken).not.toHaveBeenCalled();
+  });
+
+  it("refreshes legacy tokens when due", async () => {
+    mocks.refreshIfDue.mockResolvedValue("refreshed");
+    const legacyOps = { ...operations, provider: { ...provider, isUnifiedLogin: false } };
+    await expect(refreshInstagramToken(domain, refreshJob, legacyOps)).resolves.toEqual({ status: "completed", entityId: "business" });
+    expect(mocks.refreshIfDue).toHaveBeenCalledOnce();
   });
 });

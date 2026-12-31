@@ -90,9 +90,10 @@ function createInstagramOperations(): WorkerDependencies["instagram"] {
   const appSecret = process.env.INSTAGRAM_APP_SECRET;
   const encryptionKey = process.env.ENCRYPTION_KEY;
   if (!appId || !appSecret || !encryptionKey) return undefined;
+  const loginConfigId = process.env.INSTAGRAM_LOGIN_CONFIG_ID?.trim() || undefined;
   const box = new SecretBox(encryptionKey);
   return {
-    provider: new InstagramProvider({ appId, appSecret, redirectUri: process.env.INSTAGRAM_REDIRECT_URI ?? "" }),
+    provider: new InstagramProvider({ appId, appSecret, redirectUri: process.env.INSTAGRAM_REDIRECT_URI ?? "", ...(loginConfigId ? { loginConfigId } : {}) }),
     decryptToken: (value) => box.decrypt(value),
     encryptToken: (value) => box.encrypt(value),
   };
