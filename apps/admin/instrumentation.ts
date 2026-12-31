@@ -16,12 +16,12 @@ export async function register(): Promise<void> {
   }
   for (const warning of partnerFeatureWarnings(process.env)) console.warn(`[partners] ${warning}`);
   const { numberCarriersConfigured } = await import("@lobbystack/providers/telephony/config");
-  const { numberTrialMarkSecretWarning } = await import("@lobbystack/domain");
+  const { numberTrialMarkSecretWarning } = await import("@lobbystack/domain/numberTrialMarks");
   const trialMarkWarning = numberTrialMarkSecretWarning(process.env, numberCarriersConfigured(process.env));
   if (trialMarkWarning) console.warn(`[number-trials] ${trialMarkWarning}`);
   const { initializeTelemetry } = await import("@lobbystack/telemetry/node");
   await initializeTelemetry({ serviceName: "lobbystack-admin" });
-  const { logStartupConfig } = await import("@lobbystack/domain");
+  const { logStartupConfig } = await import("@lobbystack/domain/startupConfig");
   logStartupConfig("admin");
   const { assertAdminDatabaseRoles } = await import("./src/lib/startup-role-assertion");
   await assertAdminDatabaseRoles();

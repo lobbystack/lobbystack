@@ -124,7 +124,7 @@ export async function POST(request: Request) {
     // A carrier that retries a refused call, as Telnyx does, repeats the INVITE's Call-ID.
     const sipCallId = event.data.sip_headers.find((item) => item.name.toLowerCase() === "call-id")?.value.trim() || undefined;
     const answered = await answerCall(client, { sessionId, businessId, from, to: routed.phone, carrierCallId: twilioCallSid(event.data.sip_headers), sipCallId, sipLoop, timing });
-    if (forwardedFrom.length) await noteForwardedCall({ businessId, dialled: routed.phone, from, candidates: forwardedFrom, source: "sip" });
+    if (forwardedFrom.length) runAfterResponse(() => noteForwardedCall({ businessId, dialled: routed.phone, from, candidates: forwardedFrom, source: "sip" }));
     return answered;
   } catch (error) {
     console.error("[live] incoming call failed", error instanceof Error ? error.message : error);
@@ -134,8 +134,8 @@ export async function POST(request: Request) {
     timing.log(sessionId);
     const sipAuth = { sessionId, businessId, routedPhone: routed.phone };
     runAfterResponse(() => logSipAuth({ ...sipAuth, twilio: twilioCheck, telnyx: { connection: Boolean(telnyxConnection), matches: telnyxConnectionMatches } }));
-    // After the call is answered or refused, so the caller doesn't wait on it.
-    await recordProductEventBestEffort(createWorkerDomainContext(), { name: "voice.sip_routing_resolved", distinctId: getPostHogDistinctIdForBusinessSystem(businessId), businessId, actorType: "worker", properties: evidence });
+    // After the call is answered or refused, so the webhook returns immediately.
+    runAfterResponse(() => recordProductEventBestEffort(createWorkerDomainContext(), { name: "voice.sip_routing_resolved", distinctId: getPostHogDistinctIdForBusinessSystem(businessId), businessId, actorType: "worker", properties: evidence }));
   }
 }
 
@@ -169,6 +169,12 @@ type LiveClient = ReturnType<typeof getLiveClient>;
 // for it once both finish.
 async function answerCall(client: LiveClient, input: { sessionId: string; businessId: string; from: string | undefined; to: string; carrierCallId: string | undefined; sipCallId: string | undefined; sipLoop: boolean; timing: Timing }) {
   const domain = createWorkerDomainContext();
+  // Start loading the business snapshot in parallel with the trial check so the
+  // snapshot is already warm when startLivePhoneCall runs, without reserving
+  // minutes or opening a call record for an ended trial.
+  const snapshotPromise = Promise.resolve(getCachedBusinessSnapshot(domain, { businessId: input.businessId }));
+  // Attach a no-op rejection handler in case we return early on an ended trial.
+  snapshotPromise.catch(() => undefined);
   // An ended trial's number goes unanswered, as if it were gone. The worker
   // also takes it off the trunk; this covers calls that arrive before it does.
   if (await isNumberTrialEnded(domain, { businessId: input.businessId })) {
@@ -176,7 +182,7 @@ async function answerCall(client: LiveClient, input: { sessionId: string; busine
     return new NextResponse(null, { status: 200 });
   }
   const [loaded, started] = await Promise.allSettled([
-    getCachedBusinessSnapshot(domain, { businessId: input.businessId }),
+    snapshotPromise,
     // The trunk call's CallSid lets the worker end a transferred leg later.
     startLivePhoneCall(domain, { businessId: input.businessId, sessionId: input.sessionId, from: input.from, to: input.to, carrierCallId: input.carrierCallId, sipCallId: input.sipCallId, ...(input.sipLoop ? { transferReturnedHint: true } : {}) }),
   ]);

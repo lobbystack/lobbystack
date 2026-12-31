@@ -753,6 +753,49 @@ export function semanticSearchStatement(scope: SearchScope, embedding: number[],
     ORDER BY ${sectionRepeatLast}, distance, "chunkId" LIMIT ${sql.raw(String(SEARCH_CANDIDATES))}`;
 }
 
+/**
+ * Multi-phrasing semantic search: scans the business's eligible knowledge
+ * chunks once and computes cosine distances against every phrasing embedding
+ * in a single statement, returning the same per-phrasing ranked candidates as
+ * running semanticSearchStatement per phrasing.
+ */
+export function semanticMultiSearchStatement(scope: SearchScope, embeddings: readonly number[][], fingerprint?: string) {
+  const vectors = sql.join(embeddings.map(embedding => sql`${JSON.stringify(embedding)}`), sql`, `);
+  return sql`WITH queries(phrasing_idx, vec) AS (
+      SELECT ordinality::int - 1, v::vector
+      FROM unnest(ARRAY[${vectors}]::text[]) WITH ORDINALITY AS t(v, ordinality)
+    ),
+    base AS MATERIALIZED (
+      SELECT ${passageFields}, c.embedding
+      ${passageFrom}
+      WHERE ${passageFilters(scope)} AND c.embedding IS NOT NULL AND c.embedding_status = 'completed'
+      ${fingerprint ? sql`AND c.embedding_fingerprint = ${fingerprint}` : sql``}
+    ),
+    scored AS (
+      SELECT q.phrasing_idx, b."chunkId", b."documentId", b.title, b.content, b."sourceUrl", b."sourceRevision", b.sequence,
+        b.embedding <=> q.vec AS distance
+      FROM base b CROSS JOIN queries q
+    ),
+    nearest AS (
+      SELECT * FROM (
+        SELECT *, row_number() OVER (PARTITION BY phrasing_idx ORDER BY distance, "chunkId") AS pos
+        FROM scored
+      ) s WHERE pos <= ${SECTION_SCAN}
+    ),
+    ranked AS (
+      SELECT *, row_number() OVER (PARTITION BY phrasing_idx, ${sectionKey} ORDER BY distance, "chunkId") AS repeat
+      FROM nearest
+    ),
+    limited AS (
+      SELECT *, row_number() OVER (PARTITION BY phrasing_idx ORDER BY ${sectionRepeatLast}, distance, "chunkId") AS final_rank
+      FROM ranked
+    )
+    SELECT phrasing_idx AS "phrasingIndex", ${candidateColumns}
+    FROM limited
+    WHERE final_rank <= ${sql.raw(String(SEARCH_CANDIDATES))}
+    ORDER BY phrasing_idx, final_rank`;
+}
+
 // A page whose path has a segment that can name a pricing page. It reads
 // more pages than websitePageKind classes as pricing, such as /blog/pricing,
 // so search rechecks each passage it returns.
@@ -795,6 +838,32 @@ export function entrySemanticSearchStatement(businessId: string, entryIds: reado
     WHERE s.business_id = ${businessId} AND s.id = ANY(${sql.param(ids)}::uuid[]) AND s.embedding IS NOT NULL
     ${fingerprint ? sql`AND s.embedding_fingerprint = ${fingerprint}` : sql``}
     ORDER BY distance, s.id LIMIT ${sql.raw(String(ENTRY_CANDIDATES))}`;
+}
+
+/**
+ * Multi-phrasing entry semantic search: scans the scoped snippets once against
+ * every phrasing embedding and returns each matched entry's minimum distance.
+ */
+export function entrySemanticMultiSearchStatement(businessId: string, entryIds: readonly string[], embeddings: readonly number[][], fingerprint?: string) {
+  const ids = entryIds.filter((id) => UUID.test(id));
+  if (!ids.length) return null;
+  const vectors = sql.join(embeddings.map(embedding => sql`${JSON.stringify(embedding)}`), sql`, `);
+  return sql`WITH queries(phrasing_idx, vec) AS (
+      SELECT ordinality::int - 1, v::vector
+      FROM unnest(ARRAY[${vectors}]::text[]) WITH ORDINALITY AS t(v, ordinality)
+    ),
+    per_phrasing AS (
+      SELECT s.id, s.embedding <=> q.vec AS distance,
+        row_number() OVER (PARTITION BY q.phrasing_idx ORDER BY s.embedding <=> q.vec, s.id) AS pos
+      FROM knowledge_snippets s CROSS JOIN queries q
+      WHERE s.business_id = ${businessId} AND s.id = ANY(${sql.param(ids)}::uuid[]) AND s.embedding IS NOT NULL
+      ${fingerprint ? sql`AND s.embedding_fingerprint = ${fingerprint}` : sql``}
+    )
+    SELECT id, min(distance) AS distance
+    FROM per_phrasing
+    WHERE pos <= ${sql.raw(String(ENTRY_CANDIDATES))}
+    GROUP BY id
+    ORDER BY distance, id`;
 }
 
 const SEARCH_FAILURE_REASONS = ["embedding_unavailable", "embedding_timeout", "invalid_embedding"] as const;
@@ -858,12 +927,13 @@ export function searchPhrasings(query: string, restatements: readonly string[] =
   return phrasings.slice(0, KNOWLEDGE_SEARCH_PHRASINGS);
 }
 
-/** The lists that came back, or the first failure when none did. */
-async function eachSettled<T>(lists: Array<Promise<T[]>>): Promise<T[][]> {
-  const settled = await Promise.allSettled(lists);
-  const kept = settled.flatMap(result => result.status === "fulfilled" ? [result.value] : []);
-  if (!kept.length && settled.length) throw (settled[0] as PromiseRejectedResult).reason;
-  return kept;
+const pendingKnowledgeSearchTelemetry = new Set<Promise<void>>();
+
+/** @internal Wait for any fire-and-forget search telemetry writes to settle in tests. */
+export async function flushKnowledgeSearchTelemetry(): Promise<void> {
+  while (pendingKnowledgeSearchTelemetry.size > 0) {
+    await Promise.allSettled([...pendingKnowledgeSearchTelemetry]);
+  }
 }
 
 export async function searchKnowledgeEvidence(
@@ -871,6 +941,7 @@ export async function searchKnowledgeEvidence(
   input: { userId?: string; businessId: string; query: string; restatements?: readonly string[]; limit?: number; callId?: string; turnId?: string; agentId?: string | null; entryIds?: readonly string[]; pick?: KnowledgePick },
 ): Promise<{ matches: KnowledgePassage[]; entries?: Array<{ id: string; distance: number }>; mode: "hybrid" | "keyword"; outcome: "found" | "empty" | "unavailable"; failure?: "embedding_unavailable" | "search_unavailable"; durationMs: number }> {
   const startedAt = performance.now();
+  const isNestedTransaction = typeof (context.db as { nestedIndex?: unknown }).nestedIndex === "number";
   const actor = { userId: input.userId, businessId: input.businessId, actorType: input.userId ? "operator" as const : "worker" as const };
   if (input.userId) await withBusinessTransaction(context.db, actor, tx => requireBusinessMembership(tx, { userId: input.userId!, businessId: input.businessId }));
   const query = input.query.trim().slice(0, 2000);
@@ -879,13 +950,24 @@ export async function searchKnowledgeEvidence(
   const select = sql`SELECT ${passageFields} ${passageFrom}`;
   const filters = passageFilters(scope);
   // Each statement holds a pooled connection, so one search runs SEARCH_CONNECTIONS at a time and many calls at once can't drain the pool.
-  const connection = connectionLimiter(SEARCH_CONNECTIONS);
+  // A nested Drizzle PgTransaction shares a single pg Client, so serialize statements on it.
+  const connection = connectionLimiter(isNestedTransaction ? 1 : SEARCH_CONNECTIONS);
   const execute = (statement: ReturnType<typeof sql>) => connection(() => withBusinessTransaction(context.db, actor, async tx => {
     await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
     return (await tx.execute<KnowledgePassage>(statement)).rows;
   }));
-  // Each phrasing's keyword side. The side fails only when every phrasing's does.
-  const lexical = eachSettled(queries.map(phrasing => { const statement = keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)); return statement ? execute(statement) : Promise.resolve([]); }));
+  // Run all phrasings' keyword queries in a single transaction instead of opening one per phrasing.
+  const lexicalStatements = queries.map(phrasing => keywordSearchStatement(scope, knowledgeQueryTerms(phrasing)));
+  const lexical: Promise<KnowledgePassage[][]> = lexicalStatements.some(Boolean)
+    ? connection(() => withBusinessTransaction(context.db, actor, async tx => {
+      await tx.execute(sql`SET LOCAL statement_timeout = '2000ms'`);
+      const results: KnowledgePassage[][] = [];
+      for (const statement of lexicalStatements) {
+        results.push(statement ? (await tx.execute<KnowledgePassage>(statement)).rows : []);
+      }
+      return results;
+    }))
+    : Promise.resolve(lexicalStatements.map(() => []));
   const fingerprint = context.embeddings?.fingerprint;
   // One request embeds every phrasing.
   const queryEmbeddings = (async () => {
@@ -900,20 +982,32 @@ export async function searchKnowledgeEvidence(
       return embeddings;
     } finally { if (timer) clearTimeout(timer); }
   })();
-  const semantic = queryEmbeddings.then(embeddings => eachSettled(embeddings.map(embedding => execute(semanticSearchStatement(scope, embedding, fingerprint)))));
+  // One fused scan across all phrasings' embeddings instead of scanning knowledge_chunks once per phrasing.
+  const semantic: Promise<KnowledgePassage[][]> = queryEmbeddings.then(async embeddings => {
+    if (embeddings.length === 1) return [await execute(semanticSearchStatement(scope, embeddings[0]!, fingerprint))];
+    const rows = await execute(semanticMultiSearchStatement(scope, embeddings, fingerprint)) as Array<KnowledgePassage & { phrasingIndex?: number }>;
+    const grouped: KnowledgePassage[][] = Array.from({ length: embeddings.length }, () => []);
+    for (const row of rows) {
+      const { phrasingIndex, ...passage } = row;
+      const bucket = typeof phrasingIndex === "number" && phrasingIndex >= 0 && phrasingIndex < grouped.length ? grouped[phrasingIndex]! : grouped[0]!;
+      bucket.push(passage);
+    }
+    return grouped;
+  });
   // A price question also reads the pricing pages, ranked by the caller's own words' embedding when there is one.
   const priceQuestion = queries.some(isPriceQuestion);
   const pricing = priceQuestion
     ? queryEmbeddings.catch(() => null).then(async embeddings => (await execute(pricingPageSearchStatement(scope, embeddings?.[0] ?? null, fingerprint))).filter(isPricingPassage))
     : Promise.resolve([]);
-  // The entries given, by meaning: each entry at its distance from the nearest phrasing.
+  // The entries given, by meaning: one scan across all phrasings instead of one query per phrasing.
   const entries = queryEmbeddings.then(async embeddings => {
-    const statements = input.entryIds ? embeddings.map(embedding => entrySemanticSearchStatement(input.businessId, input.entryIds!, embedding, fingerprint)) : [];
-    const nearest = new Map<string, number>();
-    for (const rows of await Promise.all(statements.map(statement => statement ? execute(statement) as unknown as Promise<Array<{ id: string; distance: number }>> : Promise.resolve([])))) {
-      for (const row of rows) nearest.set(row.id, Math.min(nearest.get(row.id) ?? Infinity, Number(row.distance)));
-    }
-    return [...nearest].map(([id, distance]) => ({ id, distance })).sort((a, b) => a.distance - b.distance);
+    if (!input.entryIds?.length) return [];
+    const statement = embeddings.length === 1
+      ? entrySemanticSearchStatement(input.businessId, input.entryIds, embeddings[0]!, fingerprint)
+      : entrySemanticMultiSearchStatement(input.businessId, input.entryIds, embeddings, fingerprint);
+    if (!statement) return [];
+    const rows = await execute(statement) as unknown as Array<{ id: string; distance: number }>;
+    return rows.map((row) => ({ id: row.id, distance: Number(row.distance) })).sort((a, b) => a.distance - b.distance);
   });
   const [lexicalResult, semanticResult, pricingResult, entryResult] = await Promise.allSettled([lexical, semantic, pricing, entries]);
   const mode = semanticResult.status === "fulfilled" ? "hybrid" as const : "keyword" as const;
@@ -950,7 +1044,10 @@ export async function searchKnowledgeEvidence(
   for (const [side, reason] of [["keyword", keywordFailure], ["semantic", semanticFailure], ["pricing", pricingFailure]] as const) {
     if (reason && reason !== "embedding_unavailable") console.warn("knowledge.search_side_failed", { businessId: input.businessId, side, reason, mode, outcome });
   }
-  await recordProductEventBestEffort(context, {
+  // Fire-and-forget telemetry on pooled connections so live voice callers and chat visitors never
+  // wait on product_events writes. Inside a caller-owned PgTransaction, await before returning so
+  // the write never collides with subsequent queries or rollback on the same pg Client.
+  const telemetryWrite = recordProductEventBestEffort(context, {
     name: "knowledge.search_executed",
     businessId: input.businessId,
     distinctId: getPostHogDistinctIdForBusinessSystem(input.businessId),
@@ -964,7 +1061,13 @@ export async function searchKnowledgeEvidence(
       ...(input.callId ? { callId: input.callId } : {}),
       ...(input.turnId ? { turnId: input.turnId } : {}),
     },
-  });
+  }).catch(() => undefined);
+  if (isNestedTransaction) {
+    await telemetryWrite;
+  } else {
+    pendingKnowledgeSearchTelemetry.add(telemetryWrite);
+    void telemetryWrite.finally(() => pendingKnowledgeSearchTelemetry.delete(telemetryWrite));
+  }
   return { matches, entries: entryResult.status === "fulfilled" ? entryResult.value : [], mode, outcome, durationMs, ...(failed ? { failure: "search_unavailable" as const } : semanticResult.status === "rejected" ? { failure: "embedding_unavailable" as const } : {}) };
 }
 

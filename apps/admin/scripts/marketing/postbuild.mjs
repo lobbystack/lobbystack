@@ -3,7 +3,7 @@
 // IndexNow submission. A build with MARKETING_SITE=false has no marketing pages,
 // so it skips them all.
 import { execFileSync } from "node:child_process"
-import { existsSync } from "node:fs"
+import { existsSync, rmSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 const adminRoot = fileURLToPath(new URL("../../", import.meta.url))
@@ -20,5 +20,7 @@ if (!existsSync(new URL("../../.next/server/app/site", import.meta.url))) {
 
 run(process.execPath, ["scripts/marketing/snapshot.mjs"])
 run(process.execPath, ["scripts/marketing/sitemap.mjs"])
+// Wipe stale content-hashed Pagefind index/fragment files before regenerating.
+rmSync(new URL("../../public/pagefind", import.meta.url), { recursive: true, force: true })
 run("pnpm", ["exec", "pagefind", "--site", ".marketing-dist", "--output-path", "public/pagefind"])
 run(process.execPath, ["scripts/marketing/indexnow.mjs"])

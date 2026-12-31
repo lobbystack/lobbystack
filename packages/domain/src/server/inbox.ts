@@ -1,6 +1,6 @@
-import { and, desc, eq, ilike, inArray, lt, or, sql, type Column, type SQL } from "drizzle-orm";
+import { and, desc, eq, ilike, inArray, isNotNull, lt, or, sql, type Column, type SQL } from "drizzle-orm";
 
-import { agentOfRow, agents, calls, contacts, conversations, conversationSessions, messages, widgetVisitors, withBusinessTransaction } from "@lobbystack/db";
+import { agentOfRow, agents, calls, contacts, conversations, conversationSessions, widgetVisitors, withBusinessTransaction } from "@lobbystack/db";
 
 import { requireBusinessMembership } from "../authz";
 import { listActiveAgentsInTransaction } from "./agents";
@@ -171,11 +171,11 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
       .orderBy(desc(calls.startedAt), desc(calls.id))
       .limit(limit + 1) : [];
 
-    // Each conversation's latest message, read through messages_conversation_idx.
-    const latest = tx.select({ body: messages.body, createdAt: messages.createdAt }).from(messages).where(eq(messages.conversationId, conversations.id)).orderBy(desc(messages.createdAt)).limit(1).as("latest");
+    // Denormalized latest message columns on conversations (maintained by migration 0269's trigger)
+    // let PostgreSQL paginate through conversations_business_last_message_idx in O(limit).
     const conversationRows = channels.length ? await tx.select({
       id: conversations.id,
-      at: sql<string>`to_char(${latest.createdAt} at time zone 'UTC', ${UTC_MICROSECONDS})`,
+      at: sql<string>`to_char(${conversations.lastMessageAt} at time zone 'UTC', ${UTC_MICROSECONDS})`,
       channel: conversations.channel,
       status: conversations.status,
       automationState: conversations.automationState,
@@ -184,23 +184,23 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
       contactEmail: contacts.email,
       visitorName: widgetVisitors.name,
       visitorEmail: widgetVisitors.email,
-      preview: latest.body,
-      latestAt: latest.createdAt,
+      preview: conversations.lastMessagePreview,
+      latestAt: conversations.lastMessageAt,
       agentId: agents.id,
       agentName: agents.name,
     }).from(conversations)
-      .innerJoinLateral(latest, sql`true`)
       .leftJoin(contacts, eq(conversations.contactId, contacts.id))
       .leftJoin(widgetVisitors, eq(conversations.widgetVisitorId, widgetVisitors.id))
       .leftJoin(agents, agentOfRow(conversations.businessId, conversations.agentId))
       .where(and(
         eq(conversations.businessId, input.businessId),
+        isNotNull(conversations.lastMessageAt),
         inArray(conversations.channel, channels),
         input.agentId ? eq(conversations.agentId, input.agentId) : undefined,
-        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(contacts.email, pattern), ilike(widgetVisitors.name, pattern), ilike(widgetVisitors.email, pattern), ilike(latest.body, pattern)) : undefined,
-        afterCursor(cursor, "conversation", sql`${latest.createdAt}`, conversations.id),
+        pattern ? or(ilike(contacts.name, pattern), ilike(contacts.phone, pattern), ilike(contacts.email, pattern), ilike(widgetVisitors.name, pattern), ilike(widgetVisitors.email, pattern), ilike(conversations.lastMessagePreview, pattern)) : undefined,
+        afterCursor(cursor, "conversation", sql`${conversations.lastMessageAt}`, conversations.id),
       ))
-      .orderBy(desc(latest.createdAt), desc(conversations.id))
+      .orderBy(desc(conversations.lastMessageAt), desc(conversations.id))
       .limit(limit + 1) : [];
 
     const merged: Array<InboxItem & { position: Position }> = [
@@ -233,7 +233,7 @@ export async function listInboxItems(context: DomainContext, input: InboxInput):
         outcome: null,
         status: row.status,
         automationState: row.automationState,
-        occurredAt: new Date(row.latestAt),
+        occurredAt: new Date(row.latestAt!),
         position: { at: row.at, kind: "conversation" as const, id: row.id },
       })),
     ].sort((left, right) => comparePositions(left.position, right.position));

@@ -83,6 +83,20 @@ describe("knowledge evidence", () => {
     lexical = []; semantic = [];
     expect(await searchKnowledgeEvidence(context(), { businessId: "tenant-a", query: "unknown" })).toMatchObject({ matches: [], outcome: "empty" });
   });
+  it("fuses multi-phrasing semantic and lexical searches into minimal transactions", async () => {
+    mocks.transaction.mockClear();
+    const embed = vi.fn().mockResolvedValue([[0.1, 0.2], [0.2, 0.3], [0.3, 0.4]]);
+    const result = await searchKnowledgeEvidence(context(embed), {
+      businessId: "tenant-a",
+      query: "management",
+      restatements: ["business administration", "leadership courses"],
+    });
+    expect(result.outcome).toBe("found");
+    expect(result.mode).toBe("hybrid");
+    // 1 lexical tx + 1 fused semantic tx + 1 revision validation tx (instead of 7 separate search txs).
+    expect(statements.filter(value => value.startsWith("SET"))).toHaveLength(3);
+    expect(statements.filter(value => value.includes("unnest(ARRAY["))).toHaveLength(1);
+  });
 });
 
 describe("knowledge chunk boundaries", () => {

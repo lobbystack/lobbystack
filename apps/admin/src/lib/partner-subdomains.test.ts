@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ reserve: vi.fn(async () => 2) }));
-vi.mock("@lobbystack/domain", () => ({ reserveMissingPartnerSubdomains: mocks.reserve }));
-vi.mock("./domain-context", () => ({ createDomainContext: () => ({ db: "app" }) }));
+const mocks = vi.hoisted(() => ({ reserve: vi.fn(async () => 2), publish: vi.fn() }));
+vi.mock("@lobbystack/domain/partners", () => ({ reserveMissingPartnerSubdomains: mocks.reserve }));
+vi.mock("./databases", () => ({ getDatabase: () => ({ db: "app" }) }));
+vi.mock("./brand-changes", () => ({ redisBrandChanges: { publish: mocks.publish } }));
 
 import { reserveMissingPartnerSubdomainsAtStartup } from "./partner-subdomains";
 
@@ -14,7 +15,7 @@ describe("reserving partner subdomains at startup", () => {
   it("reserves them under the partner base domain, in development as in production", async () => {
     const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
     expect(await reserveMissingPartnerSubdomainsAtStartup(startup({ PARTNER_BASE_DOMAIN: "portal.example.test", NODE_ENV: "development" }))).toBe(2);
-    expect(mocks.reserve).toHaveBeenCalledWith({ db: "app" });
+    expect(mocks.reserve).toHaveBeenCalledWith({ db: "app", brandChanges: { publish: mocks.publish } });
     expect(info).toHaveBeenCalledWith("[partners] Reserved 2 partner subdomains under portal.example.test.");
   });
 

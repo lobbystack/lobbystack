@@ -271,15 +271,8 @@ export type AnalyticsResults = {
   callsWithoutTransferPercent: { current: number | null; previous: number | null };
 };
 
-/**
- * Booked value, time saved and calls without transfer for a period and the one
- * before it. Analytics reads them for the dates picked, and Home for the last 30 days.
- * Runs in the caller's business transaction.
- */
-export async function readAnalyticsResults(tx: DatabaseTransaction, input: AnalyticsResultsInput): Promise<AnalyticsResults> {
-  // Grouped, so the rules in summarizeAnalyticsBookedValue and summarizeAnalyticsHandledCalls run over a few rows.
-  // Booked value counts bookings made in the period, by when the agent made them.
-  const bookingGroups = (await tx.execute<Omit<AnalyticsBookingGroup, "priceMinor" | "priceMaxMinor" | "discountPercent" | "count"> & { priceMinor: string | number | null; priceMaxMinor: string | number | null; discountPercent: string | number | null; count: string }>(sql`
+async function queryBookingGroups(tx: DatabaseTransaction, input: AnalyticsResultsInput) {
+  const rows = (await tx.execute<Omit<AnalyticsBookingGroup, "priceMinor" | "priceMaxMinor" | "discountPercent" | "count"> & { priceMinor: string | number | null; priceMaxMinor: string | number | null; discountPercent: string | number | null; count: string }>(sql`
     select ${appointments.createdAt} >= ${input.from.toISOString()}::timestamptz as current,
       ${appointments.sourceChannel} as "sourceChannel", ${appointments.status} as status,
       ${services.priceType} as "priceType", ${services.priceMinor} as "priceMinor", ${services.priceMaxMinor} as "priceMaxMinor",
@@ -290,16 +283,19 @@ export async function readAnalyticsResults(tx: DatabaseTransaction, input: Analy
     group by 1, 2, 3, 4, 5, 6, 7
   `)).rows;
   const nullableNumber = (value: string | number | null) => value === null ? null : Number(value);
-  const bookedValue = summarizeAnalyticsBookedValue(bookingGroups.map((row) => ({
+  return summarizeAnalyticsBookedValue(rows.map((row) => ({
     ...row,
     priceMinor: nullableNumber(row.priceMinor),
     priceMaxMinor: nullableNumber(row.priceMaxMinor),
     discountPercent: nullableNumber(row.discountPercent),
     count: Number(row.count),
   })));
+}
+
+async function queryHandledCalls(tx: DatabaseTransaction, input: AnalyticsResultsInput) {
   // Like billing, a call lasts the provider's duration, or the measured media time when the provider reported none.
   const measuredSeconds = sql`extract(epoch from ${calls.endedAt} - coalesce(${calls.mediaStartedAt}, ${calls.startedAt}))`;
-  const callGroups = (await tx.execute<{ current: boolean; disposition: string | null; billingExcluded: boolean; transferred: boolean; shortestSeconds: string; seconds: string; calls: string }>(sql`
+  const rows = (await tx.execute<{ current: boolean; disposition: string | null; billingExcluded: boolean; transferred: boolean; shortestSeconds: string; seconds: string; calls: string }>(sql`
     with ended as (
       select ${calls.startedAt} >= ${input.from.toISOString()}::timestamptz as current,
         case when ${calls.disposition} in (${sql.join(nonBillableCallDispositions.map((value) => sql`${value}`), sql`, `)}) then ${calls.disposition} end as disposition,
@@ -316,10 +312,12 @@ export async function readAnalyticsResults(tx: DatabaseTransaction, input: Analy
       coalesce(sum(duration), 0) as seconds, count(*) as calls
     from ended group by 1, 2, 3, 4, 5
   `)).rows;
-  const handledCalls = summarizeAnalyticsHandledCalls(callGroups.map((row) => ({ ...row, shortestSeconds: Number(row.shortestSeconds), seconds: Number(row.seconds), calls: Number(row.calls) })));
-  const [business] = await tx.select({ currency: businesses.currency }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
+  return summarizeAnalyticsHandledCalls(rows.map((row) => ({ ...row, shortestSeconds: Number(row.shortestSeconds), seconds: Number(row.seconds), calls: Number(row.calls) })));
+}
+
+function buildAnalyticsResults(currency: string, bookedValue: { current: number; previous: number }, handledCalls: { current: HandledCallTotals; previous: HandledCallTotals }): AnalyticsResults {
   return {
-    bookedValue: { currency: business?.currency ?? "USD", ...bookedValue },
+    bookedValue: { currency, ...bookedValue },
     timeSavedSeconds: { current: handledCalls.current.seconds, previous: handledCalls.previous.seconds },
     callsWithoutTransferPercent: {
       current: analyticsPercent(handledCalls.current.withoutTransfer, handledCalls.current.calls),
@@ -328,26 +326,47 @@ export async function readAnalyticsResults(tx: DatabaseTransaction, input: Analy
   };
 }
 
+/**
+ * Booked value, time saved and calls without transfer for a period and the one
+ * before it. Analytics reads them for the dates picked, and Home for the last 30 days.
+ * Runs in the caller's business transaction.
+ */
+export async function readAnalyticsResults(tx: DatabaseTransaction, input: AnalyticsResultsInput): Promise<AnalyticsResults> {
+  const bookedValue = await queryBookingGroups(tx, input);
+  const handledCalls = await queryHandledCalls(tx, input);
+  const [business] = await tx.select({ currency: businesses.currency }).from(businesses).where(eq(businesses.id, input.businessId)).limit(1);
+  return buildAnalyticsResults(business?.currency ?? "USD", bookedValue, handledCalls);
+}
+
 export async function getAnalytics(context: DomainContext, analyticsInput: AnalyticsInput) {
-  return await withBusinessTransaction(context.db, { ...analyticsInput, actorType: "operator" }, async (tx) => {
+  const actor = { ...analyticsInput, actorType: "operator" as const };
+  // Drizzle PgTransaction (passed by rollback-based integration tests) shares one
+  // pg client; only run parallel transactions when context.db is a pooled database.
+  const isNestedTransaction = typeof (context.db as { nestedIndex?: unknown }).nestedIndex === "number";
+
+  const { timeZone, currency, activeAgents } = await withBusinessTransaction(context.db, actor, async (tx) => {
     await requireBusinessMembership(tx, analyticsInput);
-    // Buckets follow the business's days, as the dates the dashboard shows do.
-    const [zone] = await tx.select({ timezone: businesses.timezone }).from(businesses).where(eq(businesses.id, analyticsInput.businessId)).limit(1);
-    const timeZone = analyticsTimeZone(zone?.timezone);
-    const input = { ...analyticsInput, timeZone };
-    const callBucket = analyticsBucketExpression(calls.startedAt, input.granularity, timeZone);
-    const appointmentBucket = analyticsBucketExpression(appointments.startsAt, input.granularity, timeZone);
-    const messageBucket = analyticsBucketExpression(messages.createdAt, input.granularity, timeZone);
-    // A call still open a minute past its max duration lost its worker or gateway, so it counts as missed, not live.
-    // A transfer counts once the call went out: one only requested, never started or failed stayed with the agent.
-    const outcomeKey = sql<string>`case
-      when ${calls.status} = 'transferred' or ${calls.transferState} in ('referred', 'completed') then 'transferred'
-      when ${calls.endedAt} is null and ${calls.status} in ('started', 'in_progress') and ${calls.startedAt} >= current_timestamp - (case when ${calls.transport} = 'web_voice' then coalesce(${calls.webCallMaxDurationMs}, ${sql.raw(String(DEFAULT_WEB_CALL_MAX_DURATION_MS))}) else ${sql.raw(String(MAX_PHONE_CALL_MS))} end + 60000) * interval '1 millisecond' then 'live'
-      when lower(coalesce(${calls.disposition}, '')) similar to '%(miss|voicemail|busy|no_answer)%' or lower(${calls.status}) like '%failed%' then 'missed'
-      when ${calls.providerDurationSeconds} > 0 or ${calls.status} = 'completed' then 'completed'
-      else 'missed' end`;
-    // Like Home's call list: the provider's duration, else the time from start to end, and none while the call is open.
-    const callDurationSeconds = sql`coalesce(${calls.providerDurationSeconds}, case when ${calls.endedAt} is null then 0 else greatest(0, round(extract(epoch from ${calls.endedAt} - ${calls.startedAt}))) end)`;
+    const [business] = await tx.select({ timezone: businesses.timezone, currency: businesses.currency }).from(businesses).where(eq(businesses.id, analyticsInput.businessId)).limit(1);
+    const active = await listActiveAgentsInTransaction(tx, analyticsInput.businessId);
+    return { timeZone: analyticsTimeZone(business?.timezone), currency: business?.currency ?? "USD", activeAgents: active };
+  });
+
+  const input = { ...analyticsInput, timeZone };
+  const callBucket = analyticsBucketExpression(calls.startedAt, input.granularity, timeZone);
+  const appointmentBucket = analyticsBucketExpression(appointments.startsAt, input.granularity, timeZone);
+  const messageBucket = analyticsBucketExpression(messages.createdAt, input.granularity, timeZone);
+  // A call still open a minute past its max duration lost its worker or gateway, so it counts as missed, not live.
+  // A transfer counts once the call went out: one only requested, never started or failed stayed with the agent.
+  const outcomeKey = sql<string>`case
+    when ${calls.status} = 'transferred' or ${calls.transferState} in ('referred', 'completed') then 'transferred'
+    when ${calls.endedAt} is null and ${calls.status} in ('started', 'in_progress') and ${calls.startedAt} >= current_timestamp - (case when ${calls.transport} = 'web_voice' then coalesce(${calls.webCallMaxDurationMs}, ${sql.raw(String(DEFAULT_WEB_CALL_MAX_DURATION_MS))}) else ${sql.raw(String(MAX_PHONE_CALL_MS))} end + 60000) * interval '1 millisecond' then 'live'
+    when lower(coalesce(${calls.disposition}, '')) similar to '%(miss|voicemail|busy|no_answer)%' or lower(${calls.status}) like '%failed%' then 'missed'
+    when ${calls.providerDurationSeconds} > 0 or ${calls.status} = 'completed' then 'completed'
+    else 'missed' end`;
+  // Like Home's call list: the provider's duration, else the time from start to end, and none while the call is open.
+  const callDurationSeconds = sql`coalesce(${calls.providerDurationSeconds}, case when ${calls.endedAt} is null then 0 else greatest(0, round(extract(epoch from ${calls.endedAt} - ${calls.startedAt}))) end)`;
+
+  const readCallsGroup = async (tx: DatabaseTransaction) => {
     const callRows = (await tx.execute<ActivityRow>(activityQuery(sql`
       select ${callBucket} as bucket, ${outcomeKey} as outcome,
         ${calls.transport} as channel,
@@ -357,12 +376,26 @@ export async function getAnalytics(context: DomainContext, analyticsInput: Analy
       where ${calls.businessId} = ${input.businessId}::uuid and not ${calls.billingExcluded}
         and ${calls.startedAt} >= ${input.previousFrom.toISOString()}::timestamptz and ${calls.startedAt} < ${input.to.toISOString()}::timestamptz
     `))).rows;
+    // Per agent over the current period only. A row the agent backfill hasn't reached counts for the default agent.
+    const agentCallRows = await tx.select({ agentId: agents.id, name: agents.name, archived: sql<boolean>`${agents.archivedAt} is not null`, total: sql<number>`count(*)` })
+      .from(calls).innerJoin(agents, agentOfRow(calls.businessId, calls.agentId))
+      .where(and(eq(calls.businessId, input.businessId), not(calls.billingExcluded), gte(calls.startedAt, input.from), lt(calls.startedAt, input.to)))
+      .groupBy(agents.id, agents.name, agents.archivedAt);
+    return { callRows, agentCallRows };
+  };
+
+  const readAppointmentsGroup = async (tx: DatabaseTransaction) => {
     const appointmentRows = (await tx.execute<ActivityRow>(activityQuery(sql`
       select ${appointmentBucket} as bucket, null::text as outcome, null::text as channel,
         ${appointments.startsAt} >= ${input.from.toISOString()}::timestamptz as current, null::integer as duration
       from ${appointments} where ${appointments.businessId} = ${input.businessId}::uuid
         and ${appointments.startsAt} >= ${input.previousFrom.toISOString()}::timestamptz and ${appointments.startsAt} < ${input.to.toISOString()}::timestamptz
     `))).rows;
+    const bookedValue = await queryBookingGroups(tx, input);
+    return { appointmentRows, bookedValue };
+  };
+
+  const readMessagesGroup = async (tx: DatabaseTransaction) => {
     const messageRows = (await tx.execute<ActivityRow>(activityQuery(sql`
       select ${messageBucket} as bucket, null::text as outcome, coalesce(${conversations.channel}, ${messages.channel}) as channel,
         ${messages.createdAt} >= ${input.from.toISOString()}::timestamptz as current, null::integer as duration
@@ -370,11 +403,6 @@ export async function getAnalytics(context: DomainContext, analyticsInput: Analy
       where ${messages.businessId} = ${input.businessId}::uuid
         and ${messages.createdAt} >= ${input.previousFrom.toISOString()}::timestamptz and ${messages.createdAt} < ${input.to.toISOString()}::timestamptz
     `))).rows;
-    // Per agent over the current period only. A row the agent backfill hasn't reached counts for the default agent.
-    const agentCallRows = await tx.select({ agentId: agents.id, name: agents.name, archived: sql<boolean>`${agents.archivedAt} is not null`, total: sql<number>`count(*)` })
-      .from(calls).innerJoin(agents, agentOfRow(calls.businessId, calls.agentId))
-      .where(and(eq(calls.businessId, input.businessId), not(calls.billingExcluded), gte(calls.startedAt, input.from), lt(calls.startedAt, input.to)))
-      .groupBy(agents.id, agents.name, agents.archivedAt);
     // A chat counts once in the period however many messages it had.
     const agentChatRows = await tx.select({ agentId: agents.id, name: agents.name, archived: sql<boolean>`${agents.archivedAt} is not null`, total: countDistinct(conversations.id) })
       .from(messages)
@@ -382,68 +410,93 @@ export async function getAnalytics(context: DomainContext, analyticsInput: Analy
       .innerJoin(agents, agentOfRow(conversations.businessId, conversations.agentId))
       .where(and(eq(messages.businessId, input.businessId), gte(messages.createdAt, input.from), lt(messages.createdAt, input.to), inArray(conversations.channel, [...analyticsAgentChatChannels])))
       .groupBy(agents.id, agents.name, agents.archivedAt);
-    const agentCounts = summarizeAnalyticsAgents(await listActiveAgentsInTransaction(tx, input.businessId), agentCallRows, agentChatRows);
-    const results = await readAnalyticsResults(tx, input);
+    return { messageRows, agentChatRows };
+  };
 
-    const callTotals = callRows.find(row => row.kind === "total");
-    const appointmentTotals = appointmentRows.find(row => row.kind === "total");
-    const messageTotals = messageRows.find(row => row.kind === "total");
-    const seriesRows = (rows: ActivityRow[]) => rows.filter(row => row.kind === "bucket" && Number(row.current) > 0).map(row => ({ bucket: row.bucket!, count: Number(row.current) }));
-    const callSeries = seriesRows(callRows), appointmentSeries = seriesRows(appointmentRows), messageSeries = seriesRows(messageRows);
-    const outcomes = callRows.filter(row => row.kind === "outcome").map(row => ({ outcome: row.category, count: row.current }));
-    const channelRows = (rows: ActivityRow[]) => rows.filter(row => row.kind === "channel").map(row => ({ channel: row.category ?? "", count: row.current }));
-    // Every current call and message lands in exactly one bucket, so the buckets add up to calls plus messages.
-    const channels = Object.fromEntries(analyticsChannels.map((channel) => [channel, 0])) as Record<AnalyticsChannel, number>;
-    for (const row of channelRows(callRows)) channels[analyticsCallChannel(row.channel)] += Number(row.count);
-    for (const row of channelRows(messageRows)) channels[analyticsMessageChannel(row.channel)] += Number(row.count);
-
+  const readResponseAndHandledGroup = async (tx: DatabaseTransaction) => {
+    const handledCalls = await queryHandledCalls(tx, input);
     const responseRows = (await tx.execute<{ bucket: Date | string | null; seconds: string; count: string }>(analyticsResponseQuery(input))).rows;
-    const responseBuckets = new Map<string, number>();
-    let currentSeconds = 0, currentCount = 0, previousSeconds = 0, previousCount = 0;
-    for (const row of responseRows) {
-      const seconds = Number(row.seconds), count = Number(row.count);
-      if (row.bucket === null) { previousSeconds += seconds; previousCount += count; }
-      else {
-        currentSeconds += seconds; currentCount += count;
-        responseBuckets.set(bucketKey(row.bucket), Math.round(seconds / count));
-      }
-    }
+    return { handledCalls, responseRows };
+  };
 
-    const buckets = new Map<string, { bucket: string; calls: number; appointments: number; messages: number }>();
-    for (const key of analyticsBucketStarts(input.from, input.to, input.granularity, timeZone)) {
-      buckets.set(key, { bucket: key, calls: 0, appointments: 0, messages: 0 });
-    }
-    for (const row of callSeries) buckets.set(bucketKey(row.bucket), { bucket: bucketKey(row.bucket), calls: Number(row.count), appointments: 0, messages: 0 });
-    for (const row of appointmentSeries) {
-      const key = bucketKey(row.bucket);
-      const current = buckets.get(key) ?? { bucket: key, calls: 0, appointments: 0, messages: 0 };
-      current.appointments = Number(row.count);
-      buckets.set(key, current);
-    }
-    for (const row of messageSeries) {
-      const key = bucketKey(row.bucket);
-      const current = buckets.get(key) ?? { bucket: key, calls: 0, appointments: 0, messages: 0 };
-      current.messages = Number(row.count);
-      buckets.set(key, current);
-    }
+  const [callsGroup, appointmentsGroup, messagesGroup, responseGroup] = isNestedTransaction
+    ? await withBusinessTransaction(context.db, actor, async (tx) => [
+      await readCallsGroup(tx),
+      await readAppointmentsGroup(tx),
+      await readMessagesGroup(tx),
+      await readResponseAndHandledGroup(tx),
+    ] as const)
+    : await Promise.all([
+      withBusinessTransaction(context.db, actor, readCallsGroup),
+      withBusinessTransaction(context.db, actor, readAppointmentsGroup),
+      withBusinessTransaction(context.db, actor, readMessagesGroup),
+      withBusinessTransaction(context.db, actor, readResponseAndHandledGroup),
+    ]);
 
-    return {
-      periodDays: Math.max(1, Math.round((input.to.getTime() - input.from.getTime()) / 86_400_000)),
-      from: input.from,
-      to: input.to,
-      granularity: input.granularity,
-      timeZone,
-      calls: { current: Number(callTotals?.current ?? 0), previous: Number(callTotals?.previous ?? 0) },
-      appointments: { current: Number(appointmentTotals?.current ?? 0), previous: Number(appointmentTotals?.previous ?? 0) },
-      messages: { current: Number(messageTotals?.current ?? 0), previous: Number(messageTotals?.previous ?? 0) },
-      averageCallDurationSeconds: { current: Number(callTotals?.averageSeconds ?? 0), previous: Number(callTotals?.previousAverageSeconds ?? 0) },
-      agentResponseSeconds: { current: currentCount ? Math.round(currentSeconds / currentCount) : 0, previous: previousCount ? Math.round(previousSeconds / previousCount) : 0 },
-      series: [...buckets.values()].map((point) => ({ ...point, agentResponseSeconds: (responseBuckets.get(point.bucket) ?? 0) })).sort((left, right) => left.bucket.localeCompare(right.bucket)),
-      outcomes: ["completed", "transferred", "live", "missed"].map((outcome) => ({ outcome, count: Number(outcomes.find((row) => row.outcome === outcome)?.count ?? 0) })),
-      channels,
-      /** Calls and chats per agent in the current period. */
-      agents: agentCounts,
-      ...results,
-    };
-  });
+  const { callRows, agentCallRows } = callsGroup;
+  const { appointmentRows, bookedValue } = appointmentsGroup;
+  const { messageRows, agentChatRows } = messagesGroup;
+  const { handledCalls, responseRows } = responseGroup;
+  const agentCounts = summarizeAnalyticsAgents(activeAgents, agentCallRows, agentChatRows);
+  const results = buildAnalyticsResults(currency, bookedValue, handledCalls);
+
+  const callTotals = callRows.find(row => row.kind === "total");
+  const appointmentTotals = appointmentRows.find(row => row.kind === "total");
+  const messageTotals = messageRows.find(row => row.kind === "total");
+  const seriesRows = (rows: ActivityRow[]) => rows.filter(row => row.kind === "bucket" && Number(row.current) > 0).map(row => ({ bucket: row.bucket!, count: Number(row.current) }));
+  const callSeries = seriesRows(callRows), appointmentSeries = seriesRows(appointmentRows), messageSeries = seriesRows(messageRows);
+  const outcomes = callRows.filter(row => row.kind === "outcome").map(row => ({ outcome: row.category, count: row.current }));
+  const channelRows = (rows: ActivityRow[]) => rows.filter(row => row.kind === "channel").map(row => ({ channel: row.category ?? "", count: row.current }));
+  // Every current call and message lands in exactly one bucket, so the buckets add up to calls plus messages.
+  const channels = Object.fromEntries(analyticsChannels.map((channel) => [channel, 0])) as Record<AnalyticsChannel, number>;
+  for (const row of channelRows(callRows)) channels[analyticsCallChannel(row.channel)] += Number(row.count);
+  for (const row of channelRows(messageRows)) channels[analyticsMessageChannel(row.channel)] += Number(row.count);
+
+  const responseBuckets = new Map<string, number>();
+  let currentSeconds = 0, currentCount = 0, previousSeconds = 0, previousCount = 0;
+  for (const row of responseRows) {
+    const seconds = Number(row.seconds), count = Number(row.count);
+    if (row.bucket === null) { previousSeconds += seconds; previousCount += count; }
+    else {
+      currentSeconds += seconds; currentCount += count;
+      responseBuckets.set(bucketKey(row.bucket), Math.round(seconds / count));
+    }
+  }
+
+  const buckets = new Map<string, { bucket: string; calls: number; appointments: number; messages: number }>();
+  for (const key of analyticsBucketStarts(input.from, input.to, input.granularity, timeZone)) {
+    buckets.set(key, { bucket: key, calls: 0, appointments: 0, messages: 0 });
+  }
+  for (const row of callSeries) buckets.set(bucketKey(row.bucket), { bucket: bucketKey(row.bucket), calls: Number(row.count), appointments: 0, messages: 0 });
+  for (const row of appointmentSeries) {
+    const key = bucketKey(row.bucket);
+    const current = buckets.get(key) ?? { bucket: key, calls: 0, appointments: 0, messages: 0 };
+    current.appointments = Number(row.count);
+    buckets.set(key, current);
+  }
+  for (const row of messageSeries) {
+    const key = bucketKey(row.bucket);
+    const current = buckets.get(key) ?? { bucket: key, calls: 0, appointments: 0, messages: 0 };
+    current.messages = Number(row.count);
+    buckets.set(key, current);
+  }
+
+  return {
+    periodDays: Math.max(1, Math.round((input.to.getTime() - input.from.getTime()) / 86_400_000)),
+    from: input.from,
+    to: input.to,
+    granularity: input.granularity,
+    timeZone,
+    calls: { current: Number(callTotals?.current ?? 0), previous: Number(callTotals?.previous ?? 0) },
+    appointments: { current: Number(appointmentTotals?.current ?? 0), previous: Number(appointmentTotals?.previous ?? 0) },
+    messages: { current: Number(messageTotals?.current ?? 0), previous: Number(messageTotals?.previous ?? 0) },
+    averageCallDurationSeconds: { current: Number(callTotals?.averageSeconds ?? 0), previous: Number(callTotals?.previousAverageSeconds ?? 0) },
+    agentResponseSeconds: { current: currentCount ? Math.round(currentSeconds / currentCount) : 0, previous: previousCount ? Math.round(previousSeconds / previousCount) : 0 },
+    series: [...buckets.values()].map((point) => ({ ...point, agentResponseSeconds: (responseBuckets.get(point.bucket) ?? 0) })).sort((left, right) => left.bucket.localeCompare(right.bucket)),
+    outcomes: ["completed", "transferred", "live", "missed"].map((outcome) => ({ outcome, count: Number(outcomes.find((row) => row.outcome === outcome)?.count ?? 0) })),
+    channels,
+    /** Calls and chats per agent in the current period. */
+    agents: agentCounts,
+    ...results,
+  };
 }

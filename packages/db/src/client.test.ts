@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { assertDatabaseRole, roleDatabaseUrl, type DatabaseClient } from "./client";
+import { assertDatabaseRole, defaultPoolMax, poolConfig, roleDatabaseUrl, type DatabaseClient } from "./client";
 
 const DATABASE_URL = "postgresql://postgres:superuser@postgres.internal:5432/lobbystack";
 
@@ -56,5 +56,22 @@ describe("roleDatabaseUrl", () => {
 
   it("requires DATABASE_URL when no explicit role URL is set", () => {
     expect(() => roleDatabaseUrl("lobbystack_app", { LOBBYSTACK_APP_PASSWORD: "a" })).toThrow("DATABASE_URL is required");
+  });
+});
+
+describe("poolConfig", () => {
+  it("uses low-RAM default pool sizes per role", () => {
+    expect(defaultPoolMax("lobbystack_app")).toBe(6);
+    expect(defaultPoolMax("lobbystack_worker")).toBe(6);
+    expect(defaultPoolMax("lobbystack_auth")).toBe(4);
+    expect(defaultPoolMax("lobbystack_dispatcher")).toBe(4);
+    expect(poolConfig("lobbystack_app", { DATABASE_URL }).max).toBe(6);
+    expect(poolConfig("lobbystack_auth", { DATABASE_URL }).max).toBe(4);
+    expect(poolConfig("lobbystack_dispatcher", { DATABASE_URL }).max).toBe(4);
+  });
+
+  it("allows overriding pool size per role through the environment", () => {
+    expect(poolConfig("lobbystack_app", { DATABASE_URL, LOBBYSTACK_APP_POOL_MAX: "10" }).max).toBe(10);
+    expect(poolConfig("lobbystack_auth", { DATABASE_URL, LOBBYSTACK_AUTH_POOL_MAX: "8" }).max).toBe(8);
   });
 });

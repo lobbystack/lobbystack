@@ -4,7 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { businesses, createDatabaseClient, knowledgeChunks, knowledgeDocuments, knowledgeSnippets, outboxMessages, productEvents, withBusinessTransaction } from "@lobbystack/db";
 
 import { knowledgeQueryTerms } from "../knowledgeRanking";
-import { chunkText, createKnowledgeSnippetInTransaction, indexDocumentText, keywordSearchStatement, searchAgentKnowledge, searchKnowledgeEvidence, semanticSearchStatement, updateKnowledgeSnippetInTransaction } from "./knowledge";
+import { chunkText, createKnowledgeSnippetInTransaction, flushKnowledgeSearchTelemetry, indexDocumentText, keywordSearchStatement, searchAgentKnowledge, searchKnowledgeEvidence, semanticSearchStatement, updateKnowledgeSnippetInTransaction } from "./knowledge";
 
 // Explicit opt-in only; never fall back to DATABASE_URL or load an env file.
 const testUrl = process.env.LOBBYSTACK_RELIABILITY_TEST_DATABASE_URL;
@@ -21,6 +21,7 @@ worker?.pool.on("connect", (client) => { void client.query("set session authoriz
 
 const createdBusinesses: string[] = [];
 afterAll(async () => {
+  await flushKnowledgeSearchTelemetry();
   if (createdBusinesses.length) await migrator!.db.delete(businesses).where(inArray(businesses.id, createdBusinesses));
   await Promise.all([migrator?.pool.end(), worker?.pool.end()]);
 });
@@ -141,13 +142,19 @@ describe.skipIf(!migrator)("knowledge search across languages", () => {
   });
 
   it("records knowledge.search_executed from a call's search, as the worker under RLS", async () => {
+    await flushKnowledgeSearchTelemetry();
     await migrator!.db.update(businesses).set({ telemetryEnabled: true }).where(eq(businesses.id, businessId));
     const callId = randomUUID();
     const embeddings = { fingerprint: "language-test", embed: async (values: string[]) => values.map(() => axis(1)) };
     await searchKnowledgeEvidence({ db: worker!.db, embeddings }, { businessId, query: "When do you answer the phone?", agentId: null, callId });
 
-    const events = await migrator!.db.select({ distinctId: productEvents.distinctId, properties: productEvents.properties }).from(productEvents)
-      .where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "knowledge.search_executed")));
+    let events: Array<{ distinctId: string; properties: unknown }> = [];
+    for (let attempt = 0; attempt < 20; attempt += 1) {
+      events = await migrator!.db.select({ distinctId: productEvents.distinctId, properties: productEvents.properties }).from(productEvents)
+        .where(and(eq(productEvents.businessId, businessId), eq(productEvents.name, "knowledge.search_executed")));
+      if (events.length > 0) break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
     expect(events).toEqual([{
       distinctId: `system:business:${businessId}`,
       properties: expect.objectContaining({ mode: "hybrid", outcome: "found", resultCount: 3, durationMs: expect.any(Number), fallbackUsed: false, callId, businessId }),

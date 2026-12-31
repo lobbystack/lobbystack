@@ -82,6 +82,7 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && rm -rf /var/
 
 ARG SERVICE_VERSION=development
 ENV NODE_ENV=production
+ENV MALLOC_ARENA_MAX=2
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV SERVICE_VERSION=$SERVICE_VERSION
@@ -100,4 +101,4 @@ COPY --from=build --chown=lobbystack:lobbystack /app/apps/admin/public ./apps/ad
 USER lobbystack
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=4 CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["node", "apps/admin/server.js"]
+CMD ["node", "--optimize-for-size", "--max-old-space-size=320", "apps/admin/server.js"]

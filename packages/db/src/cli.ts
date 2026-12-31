@@ -744,6 +744,7 @@ async function main(): Promise<void> {
             ('lobbystack_app', 'app.revoke_partner_platform_key_invitations(uuid)'),
             ('lobbystack_worker', 'app.list_open_live_call_businesses(timestamptz, timestamptz)'),
             ('lobbystack_dispatcher', 'app.list_scheduler_businesses()'),
+            ('lobbystack_dispatcher', 'app.list_scheduler_business_capabilities()'),
             ('lobbystack_dispatcher', 'app.list_summary_backfill_businesses()'),
             ('lobbystack_dispatcher', 'app.list_reembed_businesses(text)'),
             ('lobbystack_app', 'app.missing_schema_migrations(text[])'),

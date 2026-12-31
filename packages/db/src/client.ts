@@ -63,11 +63,15 @@ export function roleDatabaseUrl(role: DatabaseRole, source: Record<string, strin
   return url.toString();
 }
 
-function poolConfig(role: DatabaseRole, source: Record<string, string | undefined>): PoolConfig {
+export function defaultPoolMax(role: DatabaseRole): number {
+  return role === "lobbystack_auth" || role === "lobbystack_dispatcher" ? 4 : 6;
+}
+
+export function poolConfig(role: DatabaseRole, source: Record<string, string | undefined>): PoolConfig {
   return {
     connectionString: roleDatabaseUrl(role, source),
     application_name: `lobbystack:${role}`,
-    max: Number(source[`${role.toUpperCase()}_POOL_MAX`] ?? (role === "lobbystack_dispatcher" ? 4 : 12)),
+    max: Number(source[`${role.toUpperCase()}_POOL_MAX`] ?? defaultPoolMax(role)),
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
     keepAlive: true,

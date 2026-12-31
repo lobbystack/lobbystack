@@ -1,11 +1,37 @@
 import type { RuntimeLocale } from "@lobbystack/shared";
-import twilio from "twilio";
 
 import { FORWARDED_CALL_LIMIT_SECONDS } from "../telephony/transferPhone";
 
 // The TwiML behind staff answers first. See docs/specs/staff-answers-first.md.
 
-type Response = InstanceType<typeof twilio.twiml.VoiceResponse>;
+const XML_PROLOG = '<?xml version="1.0" encoding="UTF-8"?>';
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function attrs(values: Record<string, string | number | boolean | undefined>): string {
+  const parts: string[] = [];
+  for (const [key, value] of Object.entries(values)) {
+    if (value !== undefined) parts.push(`${key}="${escapeXml(String(value))}"`);
+  }
+  return parts.length ? ` ${parts.join(" ")}` : "";
+}
+
+function element(tag: string, attributes: Record<string, string | number | boolean | undefined>, inner?: string): string {
+  const formatted = attrs(attributes);
+  return inner === undefined ? `<${tag}${formatted}/>` : `<${tag}${formatted}>${inner}</${tag}>`;
+}
+
+function responseXml(children: string[]): string {
+  const body = children.filter(Boolean).join("");
+  return body ? `${XML_PROLOG}<Response>${body}</Response>` : `${XML_PROLOG}<Response/>`;
+}
 
 /** Amazon Polly has no Serbian, Vietnamese, Tagalog or Ukrainian voice, so those businesses' staff hear the English prompt and callers hear no message. */
 const SAY_VOICES: Partial<Record<RuntimeLocale, { voice: `Polly.${string}`; language: string }>> = {
@@ -49,28 +75,23 @@ const DIAL_TIMEOUT_MIN_SECONDS = 5;
 /** The longest a staff-answered call runs: the limit on every call Twilio bridges without the agent. */
 export const STAFF_CALL_LIMIT_SECONDS = FORWARDED_CALL_LIMIT_SECONDS;
 
-function respond(build: (response: Response) => void): string {
-  const response = new twilio.twiml.VoiceResponse();
-  build(response);
-  return response.toString();
-}
-
-function say(response: Response, locale: RuntimeLocale, text: string | undefined): void {
+function sayElement(locale: RuntimeLocale, text: string | undefined): string {
   const voice = SAY_VOICES[locale];
-  if (text && voice) response.say(voice as Parameters<Response["say"]>[0], text);
+  if (!text || !voice) return "";
+  return element("Say", voice, escapeXml(text));
 }
 
 export function rejectTwiml(): string {
-  return respond((response) => response.reject({ reason: "busy" }));
+  return responseXml([element("Reject", { reason: "busy" })]);
 }
 
 export function hangupTwiml(): string {
-  return respond((response) => response.hangup());
+  return responseXml([element("Hangup", {})]);
 }
 
 /** Ends a webhook with nothing to do: a call the caller already left, or a staff member who pressed 1, which bridges the call. */
 export function emptyTwiml(): string {
-  return respond(() => undefined);
+  return responseXml([]);
 }
 
 /**
@@ -79,16 +100,20 @@ export function emptyTwiml(): string {
  * forward ends, whoever hangs up, which frees its slot in the plan's calls at once.
  */
 export function forwardTwiml(to: string, actionUrl?: string): string {
-  return respond((response) => { response.dial({ timeLimit: FORWARDED_CALL_LIMIT_SECONDS, ...(actionUrl ? { action: actionUrl, method: "POST" as const } : {}) }, to); });
+  return responseXml([
+    element("Dial", { timeLimit: FORWARDED_CALL_LIMIT_SECONDS, ...(actionUrl ? { action: actionUrl, method: "POST" } : {}) }, escapeXml(to)),
+  ]);
 }
 
 /** The optional message, then the staff phone. The caller hears ringing, and the staff leg answers `promptUrl` before it bridges. */
 export function ringStaffTwiml(input: { staffPhone: string; ringSeconds: number; message?: string | undefined; locale: RuntimeLocale; actionUrl: string; promptUrl: string }): string {
-  return respond((response) => {
-    say(response, input.locale, input.message);
-    const dial = response.dial({ answerOnBridge: true, action: input.actionUrl, method: "POST", timeout: Math.max(DIAL_TIMEOUT_MIN_SECONDS, input.ringSeconds - DIAL_TIMEOUT_BUFFER_SECONDS), timeLimit: STAFF_CALL_LIMIT_SECONDS });
-    dial.number({ url: input.promptUrl, method: "POST" }, input.staffPhone);
-  });
+  const number = element("Number", { url: input.promptUrl, method: "POST" }, escapeXml(input.staffPhone));
+  const dial = element(
+    "Dial",
+    { answerOnBridge: true, action: input.actionUrl, method: "POST", timeout: Math.max(DIAL_TIMEOUT_MIN_SECONDS, input.ringSeconds - DIAL_TIMEOUT_BUFFER_SECONDS), timeLimit: STAFF_CALL_LIMIT_SECONDS },
+    number,
+  );
+  return responseXml([sayElement(input.locale, input.message), dial]);
 }
 
 /**
@@ -97,11 +122,13 @@ export function ringStaffTwiml(input: { staffPhone: string; ringSeconds: number;
  * without it, Twilio refuses the REFER with error 13802.
  */
 export function dialAgentTwiml(input: { sipAddress: string; called: string; message?: string | undefined; locale: RuntimeLocale; actionUrl: string; referUrl: string }): string {
-  return respond((response) => {
-    say(response, input.locale, input.message);
-    const dial = response.dial({ answerOnBridge: true, action: input.actionUrl, method: "POST", referUrl: input.referUrl, referMethod: "POST" });
-    dial.sip(`${input.sipAddress}?X-LobbyStack-Called=tel:${input.called}`);
-  });
+  const sip = element("Sip", {}, escapeXml(`${input.sipAddress}?X-LobbyStack-Called=tel:${input.called}`));
+  const dial = element(
+    "Dial",
+    { answerOnBridge: true, action: input.actionUrl, method: "POST", referUrl: input.referUrl, referMethod: "POST" },
+    sip,
+  );
+  return responseXml([sayElement(input.locale, input.message), dial]);
 }
 
 /** Reads a phone number digit by digit, which is how a person takes it down. */
@@ -115,11 +142,12 @@ export function staffPromptTwiml(input: { business: string; caller: { name?: str
   const who = input.caller.name?.trim() || (input.caller.phone ? spokenPhone(input.caller.phone) : undefined);
   const text = who ? copy.withCaller(input.business, who) : copy.withheld(input.business);
   const voice = SAY_VOICES[input.locale] ?? SAY_VOICES.en!;
-  return respond((response) => {
-    const gather = response.gather({ numDigits: 1, timeout: PRESS_SECONDS, action: input.pressUrl, method: "POST" });
-    gather.say({ ...voice, loop: 2 } as Parameters<typeof gather.say>[0], text);
-    response.hangup();
-  });
+  const gather = element(
+    "Gather",
+    { numDigits: 1, timeout: PRESS_SECONDS, action: input.pressUrl, method: "POST" },
+    element("Say", { ...voice, loop: 2 }, escapeXml(text)),
+  );
+  return responseXml([gather, element("Hangup", {})]);
 }
 
 export function staffPressTwiml(digits: string | undefined): string {
@@ -128,7 +156,7 @@ export function staffPressTwiml(digits: string | undefined): string {
 
 /** Dials the target the agent chose. Twilio sends it as a phone number or a SIP or tel URI. */
 export function referTwiml(target: string): string {
-  return respond((response) => { response.dial({ answerOnBridge: true, timeLimit: FORWARDED_CALL_LIMIT_SECONDS }, target); });
+  return responseXml([element("Dial", { answerOnBridge: true, timeLimit: FORWARDED_CALL_LIMIT_SECONDS }, escapeXml(target))]);
 }
 
 /** Whether the call is over for the caller: Twilio runs no more TwiML, so a webhook has nothing to answer with. */

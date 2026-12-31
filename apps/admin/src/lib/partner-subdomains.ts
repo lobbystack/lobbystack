@@ -1,7 +1,9 @@
-import { reserveMissingPartnerSubdomains, type DomainContext } from "@lobbystack/domain";
+import type { DomainContext } from "@lobbystack/domain";
+import { reserveMissingPartnerSubdomains } from "@lobbystack/domain/partners";
 import { isMaintenanceMode, partnerFeatures } from "@lobbystack/shared";
 
-import { createDomainContext } from "./domain-context";
+import { redisBrandChanges } from "./brand-changes";
+import { getDatabase } from "./databases";
 import type { AdminStartupContext } from "./startup-role-assertion";
 
 /**
@@ -16,7 +18,7 @@ export async function reserveMissingPartnerSubdomainsAtStartup(
     phase: process.env.NEXT_PHASE,
     environment: process.env,
   },
-  domain: () => DomainContext = createDomainContext,
+  domain: () => DomainContext = () => ({ db: getDatabase("lobbystack_app").db, brandChanges: redisBrandChanges }),
 ): Promise<number | null> {
   if (context.runtime !== "nodejs" || context.phase === "phase-production-build" || isMaintenanceMode(context.environment)) return null;
   const { baseDomain } = partnerFeatures(context.environment);

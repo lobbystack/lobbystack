@@ -1054,10 +1054,19 @@ export const conversations = pgTable(
     // The agent that holds this conversation. Migration 0186's trigger fills it
     // with the default agent, and the backfill in `migrate` fills older rows.
     agentId: uuid("agent_id"),
+    // Maintained by migration 0269's trigger on messages for O(limit) Inbox pagination.
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }),
+    lastMessagePreview: text("last_message_preview"),
     ...legacyId,
     ...timestamps,
   },
-  (table) => [foreignKey({ name: "conversations_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }), index("conversations_business_status_idx").on(table.businessId, table.status), index("conversations_contact_idx").on(table.businessId, table.contactId), index("conversations_business_widget_visitor_idx").on(table.businessId, table.widgetVisitorId)],
+  (table) => [
+    foreignKey({ name: "conversations_agent_fk", columns: [table.businessId, table.agentId], foreignColumns: [agents.businessId, agents.id] }),
+    index("conversations_business_status_idx").on(table.businessId, table.status),
+    index("conversations_contact_idx").on(table.businessId, table.contactId),
+    index("conversations_business_widget_visitor_idx").on(table.businessId, table.widgetVisitorId),
+    index("conversations_business_last_message_idx").on(table.businessId, table.lastMessageAt, table.id).where(sql`${table.lastMessageAt} is not null`),
+  ],
 );
 
 export const conversationSessions = pgTable(
@@ -2335,6 +2344,7 @@ export const outboxMessages = pgTable(
   (table) => [
     uniqueIndex("outbox_dedupe_key_unique").on(table.dedupeKey),
     index("outbox_available_idx").on(table.publishedAt, table.availableAt),
+    index("outbox_pending_available_idx").on(table.availableAt, table.createdAt, table.id).where(sql`${table.publishedAt} is null and ${table.deadLetteredAt} is null`),
     index("outbox_dead_letter_idx").on(table.deadLetteredAt, table.createdAt),
     index("outbox_business_idx").on(table.businessId),
   ],
@@ -2354,6 +2364,7 @@ export const productEvents = pgTable(
   },
   (table) => [
     index("product_events_pending_idx").on(table.sentAt, table.occurredAt),
+    index("product_events_unsent_idx").on(table.businessId, table.occurredAt).where(sql`${table.sentAt} is null`),
     index("product_events_business_idx").on(table.businessId, table.occurredAt),
   ],
 );

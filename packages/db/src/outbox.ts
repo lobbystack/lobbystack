@@ -161,19 +161,49 @@ export async function prunePublishedOutbox(
   });
 }
 
+export type SchedulerBusinessRow = {
+  id: string;
+  active: boolean;
+  openRegistration: boolean;
+  hasCalendar: boolean;
+  hasInstagram: boolean;
+  hasReclaimableNumber: boolean;
+  hasNumberSweep: boolean;
+  hasPendingStorage: boolean;
+  hasWebsiteSource: boolean;
+  hasApiHistory: boolean;
+};
+
 /**
- * Lists every business for the worker's scheduler, with whether it is active:
- * it has an active member, and it finished onboarding or had a call, a
- * message or a member sign-in in the last 30 days. `openRegistration` flags a
- * business with a number registration being submitted or in review. Runs as
- * the dispatcher.
+ * Lists every business for the worker's scheduler, with whether it is active
+ * and which optional sweeps it currently needs. Runs as the dispatcher.
  */
-export async function listSchedulerBusinesses(db: Database): Promise<Array<{ id: string; active: boolean; openRegistration: boolean }>> {
+export async function listSchedulerBusinesses(db: Database): Promise<SchedulerBusinessRow[]> {
   return await withDispatcherTransaction(db, async (tx) => {
-    const listed = await tx.execute<{ id: string; active: boolean }>(sql`select business_id as id, active from app.list_scheduler_businesses()`);
-    const registering = await tx.execute<{ id: string }>(sql`select business_id as id from app.list_open_number_registration_businesses()`);
-    const open = new Set(registering.rows.map((row) => row.id));
-    return listed.rows.map((row) => ({ id: row.id, active: row.active, openRegistration: open.has(row.id) }));
+    const listed = await tx.execute<{
+      id: string;
+      active: boolean;
+      open_registration: boolean;
+      has_calendar: boolean;
+      has_instagram: boolean;
+      has_reclaimable_number: boolean;
+      has_number_sweep: boolean;
+      has_pending_storage: boolean;
+      has_website_source: boolean;
+      has_api_history: boolean;
+    }>(sql`select business_id as id, active, open_registration, has_calendar, has_instagram, has_reclaimable_number, has_number_sweep, has_pending_storage, has_website_source, has_api_history from app.list_scheduler_business_capabilities()`);
+    return listed.rows.map((row) => ({
+      id: row.id,
+      active: row.active,
+      openRegistration: row.open_registration,
+      hasCalendar: row.has_calendar,
+      hasInstagram: row.has_instagram,
+      hasReclaimableNumber: row.has_reclaimable_number,
+      hasNumberSweep: row.has_number_sweep,
+      hasPendingStorage: row.has_pending_storage,
+      hasWebsiteSource: row.has_website_source,
+      hasApiHistory: row.has_api_history,
+    }));
   });
 }
 

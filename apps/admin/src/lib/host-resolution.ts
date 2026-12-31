@@ -1,4 +1,4 @@
-import { isHostDomainHost, resolveHostBrand } from "@lobbystack/domain";
+import { isHostDomainHost, resolveHostBrand } from "@lobbystack/domain/brands";
 
 import { listenForBrandChangesOnce } from "./brand-changes";
 import { getDatabase } from "./databases";

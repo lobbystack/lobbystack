@@ -1,11 +1,10 @@
 "use client";
 
-import type { Variants } from "framer-motion";
-import { motion, useAnimation } from "framer-motion";
 import type { HTMLAttributes } from "react";
-import { forwardRef, useCallback, useImperativeHandle, useRef } from "react";
+import { forwardRef } from "react";
 
 import { cn } from "@/lib/utils";
+import { useAnimatedIcon } from "./use-animated-icon";
 
 export interface BoxIconHandle {
   startAnimation: () => void;
@@ -16,56 +15,15 @@ interface BoxIconProps extends HTMLAttributes<HTMLDivElement> {
   size?: number;
 }
 
-// The box hops instead of redrawing, so it never leaves the sidebar empty.
-const PATH_VARIANTS: Variants = {
-  normal: {
-    y: 0,
-    transition: { duration: 0.2 },
-  },
-  animate: {
-    y: [0, -2.5, 0],
-    transition: { duration: 0.4, ease: "easeInOut" },
-  },
-};
-
 const BoxIcon = forwardRef<BoxIconHandle, BoxIconProps>(
   ({ onMouseEnter, onMouseLeave, className, size = 28, ...props }, ref) => {
-    const controls = useAnimation();
-    const isControlledRef = useRef(false);
-
-    useImperativeHandle(ref, () => {
-      isControlledRef.current = true;
-      return {
-        startAnimation: () => controls.start("animate"),
-        stopAnimation: () => controls.start("normal"),
-      };
-    });
-
-    const handleMouseEnter = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseEnter?.(e);
-        } else {
-          controls.start("animate");
-        }
-      },
-      [controls, onMouseEnter]
-    );
-
-    const handleMouseLeave = useCallback(
-      (e: React.MouseEvent<HTMLDivElement>) => {
-        if (isControlledRef.current) {
-          onMouseLeave?.(e);
-        } else {
-          controls.start("normal");
-        }
-      },
-      [controls, onMouseLeave]
-    );
+    const { animating, handleMouseEnter, handleMouseLeave } = useAnimatedIcon(ref, onMouseEnter, onMouseLeave);
+    const hopStyle = { animation: animating ? "ls-icon-hop 400ms ease-in-out" : undefined };
 
     return (
       <div
         className={cn(className)}
+        data-ls-icon-animated=""
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         {...props}
@@ -81,24 +39,9 @@ const BoxIcon = forwardRef<BoxIconHandle, BoxIconProps>(
           width={size}
           xmlns="http://www.w3.org/2000/svg"
         >
-          <motion.path
-            animate={controls}
-            d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"
-            initial="normal"
-            variants={PATH_VARIANTS}
-          />
-          <motion.path
-            animate={controls}
-            d="m3.3 7 8.7 5 8.7-5"
-            initial="normal"
-            variants={PATH_VARIANTS}
-          />
-          <motion.path
-            animate={controls}
-            d="M12 22V12"
-            initial="normal"
-            variants={PATH_VARIANTS}
-          />
+          <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" style={hopStyle} />
+          <path d="m3.3 7 8.7 5 8.7-5" style={hopStyle} />
+          <path d="M12 22V12" style={hopStyle} />
         </svg>
       </div>
     );

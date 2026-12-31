@@ -3,17 +3,27 @@ import { createQueue, type JobQueue, type JobType } from "@lobbystack/jobs";
 /** A job scheduler as last set in Redis; `every` is 0 once removed. */
 export type Schedule = { queue: JobQueue; name: string; type: JobType; every: number; businessId: string | null };
 
+export type SchedulerBusinessFlag =
+  | "openRegistration"
+  | "hasCalendar"
+  | "hasInstagram"
+  | "hasReclaimableNumber"
+  | "hasNumberSweep"
+  | "hasPendingStorage"
+  | "hasWebsiteSource"
+  | "hasApiHistory";
+
 // A dormant business (see listSchedulerBusinesses) runs a job every
 // `idleEvery` instead, or not at all when that is 0. The per-minute jobs only
 // matter to a business someone uses. A job with `onlyWith` runs only for a
 // business the scheduler's list flags with it.
-const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; every: number; idleEvery?: number; onlyWith?: "openRegistration" }> = [
-  { queue: "maintenance", name: "privacy-retention-sweep", type: "privacy.scrubMessage", every: 60 * 60_000 },
-  { queue: "maintenance", name: "pending-upload-cleanup", type: "privacy.cleanupPendingUpload", every: 15 * 60_000 },
-  { queue: "default", name: "calendar-reconcile", type: "calendar.reconcileBusiness", every: 15 * 60_000 },
-  { queue: "maintenance", name: "phone-number-reclaim", type: "phoneNumber.reclaim", every: 60 * 60_000 },
+const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; every: number; idleEvery?: number; onlyWith?: SchedulerBusinessFlag }> = [
+  { queue: "maintenance", name: "privacy-retention-sweep", type: "privacy.scrubMessage", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
+  { queue: "maintenance", name: "pending-upload-cleanup", type: "privacy.cleanupPendingUpload", every: 15 * 60_000, onlyWith: "hasPendingStorage" },
+  { queue: "default", name: "calendar-reconcile", type: "calendar.reconcileBusiness", every: 15 * 60_000, onlyWith: "hasCalendar" },
+  { queue: "maintenance", name: "phone-number-reclaim", type: "phoneNumber.reclaim", every: 60 * 60_000, onlyWith: "hasReclaimableNumber" },
   // A trial ends and sends its emails on time even when nobody uses the workspace.
-  { queue: "maintenance", name: "number-trial-sweep", type: "numberTrial.sweep", every: 60 * 60_000 },
+  { queue: "maintenance", name: "number-trial-sweep", type: "numberTrial.sweep", every: 60 * 60_000, onlyWith: "hasNumberSweep" },
   // A carrier that sends no status webhook, or a webhook that never came, still gets its registration read every half hour.
   // Only a business with a registration being submitted or in review has one to read.
   { queue: "maintenance", name: "number-registration-sweep", type: "numberRegistration.sweep", every: 30 * 60_000, onlyWith: "openRegistration" },
@@ -23,18 +33,21 @@ const tenantSchedules: Array<{ queue: JobQueue; name: string; type: JobType; eve
   { queue: "maintenance", name: "telemetry-flush", type: "telemetry.flush", every: 5 * 60_000, idleEvery: 60 * 60_000 },
   // Five minutes: a shorter backlog is a blip, not an alert.
   { queue: "maintenance", name: "outbox-backlog-sample", type: "outbox.backlogSample", every: 5 * 60_000, idleEvery: 0 },
-  { queue: "maintenance", name: "unit-economics-rollup", type: "billing.refreshUnitEconomics", every: 60 * 60_000 },
-  { queue: "maintenance", name: "api-retention", type: "api.retention", every: 60 * 60_000 },
+  { queue: "maintenance", name: "unit-economics-rollup", type: "billing.refreshUnitEconomics", every: 60 * 60_000, idleEvery: 0 },
+  { queue: "maintenance", name: "api-retention", type: "api.retention", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000, onlyWith: "hasApiHistory" },
   // Posts each released changelog entry marked notify: true to the business's bell, within the hour of its release.
   { queue: "maintenance", name: "product-updates", type: "notification.productUpdates", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
   // Each website source is read again once a week, at a time its id picks; this hourly check queues the ones whose time came.
-  { queue: "maintenance", name: "website-refresh", type: "knowledge.refreshWebsites", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000 },
+  { queue: "maintenance", name: "website-refresh", type: "knowledge.refreshWebsites", every: 60 * 60_000, idleEvery: 24 * 60 * 60_000, onlyWith: "hasWebsiteSource" },
   // Instagram tokens lapse after 60 days unless refreshed, even for a workspace nobody opens.
-  { queue: "maintenance", name: "instagram-token-refresh", type: "instagram.refreshToken", every: 24 * 60 * 60_000 },
+  { queue: "maintenance", name: "instagram-token-refresh", type: "instagram.refreshToken", every: 24 * 60 * 60_000, onlyWith: "hasInstagram" },
 ];
 
-/** A business on the scheduler's list. `openRegistration`: it has a number registration being submitted or in review. */
-export type SchedulerBusiness = { id: string; active: boolean; openRegistration?: boolean };
+/** A business on the scheduler's list with optional capability flags. */
+export type SchedulerBusiness = { id: string; active: boolean } & Partial<Record<SchedulerBusinessFlag, boolean>>;
+
+/** Maximum Redis scheduler upserts/removals in flight at once on boot/refresh. */
+const SCHEDULER_CONCURRENCY = 16;
 
 /**
  * Brings the job schedulers in Redis in line with the business list. `applied`
@@ -86,17 +99,32 @@ export async function configureSchedulers(
   for (const schedule of applied.values()) {
     if (!wanted.has(schedule.name)) desired.push({ ...schedule, every: 0 });
   }
+  const pending: Array<{ schedule: Schedule; queue: ReturnType<typeof createQueue> }> = [];
   for (const schedule of desired) {
     const queue = queues.get(schedule.queue);
     if (!queue || applied.get(schedule.name)?.every === schedule.every) continue;
-    if (schedule.every) {
-      await queue.upsertJobScheduler(schedule.name, { every: schedule.every }, { name: schedule.type, data: { jobId: schedule.name, type: schedule.type, queue: schedule.queue, businessId: schedule.businessId, payload: {}, trace: {}, idempotencyKey: schedule.name, scheduled: true, recurring: true } });
-    } else {
-      await queue.removeJobScheduler(schedule.name);
-    }
-    applied.set(schedule.name, schedule);
+    pending.push({ schedule, queue });
   }
+  let nextIndex = 0;
+  let firstError: unknown;
+  const runWorker = async () => {
+    while (nextIndex < pending.length) {
+      const { schedule, queue } = pending[nextIndex++]!;
+      try {
+        if (schedule.every) {
+          await queue.upsertJobScheduler(schedule.name, { every: schedule.every }, { name: schedule.type, data: { jobId: schedule.name, type: schedule.type, queue: schedule.queue, businessId: schedule.businessId, payload: {}, trace: {}, idempotencyKey: schedule.name, scheduled: true, recurring: true } });
+        } else {
+          await queue.removeJobScheduler(schedule.name);
+        }
+        applied.set(schedule.name, schedule);
+      } catch (error) {
+        if (firstError === undefined) firstError = error;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(SCHEDULER_CONCURRENCY, pending.length) }, () => runWorker()));
   for (const name of applied.keys()) {
     if (!wanted.has(name)) applied.delete(name);
   }
+  if (firstError !== undefined) throw firstError;
 }

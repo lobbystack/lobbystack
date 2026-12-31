@@ -92,14 +92,18 @@ export async function POST(request: Request) {
     const { session } = access;
     if (session.visitorId !== body.visitorId) return NextResponse.json({ error: "The visitor does not match the widget session.", code: "widget_visitor_mismatch" }, { status: 403 });
     const context = createWorkerDomainContext();
-    const limits = await loadWidgetChatLimits(context, { businessId: session.businessId });
     const ipHash = requestIpHash(request);
+    // Overlap read-only conversation lookup with plan limits + rate-limit check;
+    // findCurrentWidgetConversationId never creates a conversation if refused.
+    const currentConversationPromise = Promise.resolve(findCurrentWidgetConversationId(context, { businessId: session.businessId, widgetVisitorId: body.visitorId }));
+    currentConversationPromise.catch(() => undefined);
+    const limits = await loadWidgetChatLimits(context, { businessId: session.businessId });
     const rate = await enforceWidgetRateLimits({ businessId: session.businessId, widgetKeyId: session.widgetKeyId, visitorId: body.visitorId, ...(ipHash ? { ipHash } : {}), operation: "chat", tier: limits.rateTier });
     if (!rate.allowed) return chatUnavailable();
 
     // A visitor with no open chat starts one only when it could be answered,
     // so a refused first message leaves no empty chat behind.
-    if (!(await findCurrentWidgetConversationId(context, { businessId: session.businessId, widgetVisitorId: body.visitorId }))) {
+    if (!(await currentConversationPromise)) {
       const start = await canStartWidgetChat(context, { businessId: session.businessId });
       if (!start.allowed) {
         await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: start.plan, reason: start.reason });
@@ -124,15 +128,22 @@ export async function POST(request: Request) {
       await recordWidgetChatRefusal(context, { businessId: session.businessId, plan: admission.plan, reason: admission.reason });
       return chatUnavailable();
     }
-    await appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat" });
-    await queueOperatorAlert(context, {
-      businessId: session.businessId,
-      eventKind: "widgetChat",
-      // One alert per chat per day: the unique event key drops the rest.
-      eventKey: `widget-chat:${conversationId}:${new Date().toISOString().slice(0, 10)}`,
-      subject: "New website chat message",
-      body: body.content.slice(0, 240) || "A website visitor sent a chat message.",
-    });
+    // Overlap snapshot fetch with saving the inbound message and queueing the operator alert.
+    const snapshotPromise = automationState === "ai_active"
+      ? Promise.resolve(getCachedBusinessSnapshot(context, { businessId: session.businessId }))
+      : Promise.resolve(null);
+    snapshotPromise.catch(() => undefined);
+    await Promise.all([
+      appendMessage(context, { businessId: session.businessId, conversationId, body: body.content, direction: "inbound", channel: "web_chat" }),
+      queueOperatorAlert(context, {
+        businessId: session.businessId,
+        eventKind: "widgetChat",
+        // One alert per chat per day: the unique event key drops the rest.
+        eventKey: `widget-chat:${conversationId}:${new Date().toISOString().slice(0, 10)}`,
+        subject: "New website chat message",
+        body: body.content.slice(0, 240) || "A website visitor sent a chat message.",
+      }),
+    ]);
     const assistantMessageId = randomUUID();
     const traceId = randomUUID();
     const generationStartedAt = performance.now();
@@ -195,10 +206,11 @@ export async function POST(request: Request) {
             return;
           }
 
-          const stored = await getCachedBusinessSnapshot(context, { businessId: session.businessId });
-          const snapshot = stored ? await getBusinessSnapshotForAgent(context, { businessId: session.businessId, agentId: conversation.agentId, loaded: stored }) : null;
+          const [snapshot, history] = await Promise.all([
+            snapshotPromise.then((stored) => stored ? getBusinessSnapshotForAgent(context, { businessId: session.businessId, agentId: conversation.agentId, loaded: stored }) : null),
+            loadWidgetChatHistory(context, { businessId: session.businessId, conversationId }),
+          ]);
           const activeSnapshot = snapshot ?? fallbackSnapshot(session);
-          const history = await loadWidgetChatHistory(context, { businessId: session.businessId, conversationId });
           // The widget's language answers; when it shows English, the widget's set language, else the business's caller language.
           // The widget's interface falls back to English for languages it lacks, so "en" says nothing about the visitor.
           const locale = normalizeRuntimeLocale(body.locale && body.locale !== "en" ? body.locale : session.config.localeOverride ?? session.defaultLocale);

@@ -1,6 +1,6 @@
 import { createEmbeddingProvider } from "@lobbystack/providers/ai/embeddingProvider";
 import { createKnowledgeReranker } from "@lobbystack/providers/ai/knowledgeReranker";
-import { configuredStorageProvider } from "@lobbystack/providers/storage/provider";
+import { configuredStorageProvider } from "@lobbystack/providers/storage/config";
 import { carrierConfigured, countryRegistration, numberCarriersConfigured, telephonyRoutes, type TelephonyRoutes } from "@lobbystack/providers/telephony/config";
 import { CARRIER_IDS, type CarrierId } from "@lobbystack/providers/telephony/types";
 import { parseDeploymentMode, partnerFeatures } from "@lobbystack/shared";
