@@ -152,11 +152,12 @@ export default defineRailway((ctx) => {
       CALENDLY_REDIRECT_URI: "${{APP_BASE_URL}}/api/calendar/calendly/callback",
       CALENDLY_WEBHOOK_SIGNING_KEY: preserve(),
       CALENDLY_PLACEHOLDER_EMAIL_DOMAIN: preserve(),
-      // Optional user input for Instagram direct messages: a Meta app with Instagram Business Login.
+      // Optional user input for Instagram direct messages: a Meta app with Unified Login (or legacy Instagram Login).
       INSTAGRAM_APP_ID: preserve(),
       INSTAGRAM_APP_SECRET: preserve(),
       INSTAGRAM_REDIRECT_URI: "${{APP_BASE_URL}}/api/integrations/instagram/callback",
       INSTAGRAM_WEBHOOK_VERIFY_TOKEN: preserve(),
+      INSTAGRAM_LOGIN_CONFIG_ID: preserve(),
       // Other role URLs are built from DATABASE_URL and the role passwords (packages/db roleDatabaseUrl).
       DATABASE_URL: roleUrl("lobbystack_app", "LOBBYSTACK_APP_PASSWORD"),
       LOBBYSTACK_AUTH_PASSWORD: "${{Postgres.LOBBYSTACK_AUTH_PASSWORD}}",
@@ -224,6 +225,7 @@ export default defineRailway((ctx) => {
       // Instagram replies and token refresh use the same Meta app as admin.
       INSTAGRAM_APP_ID: "${{admin.INSTAGRAM_APP_ID}}",
       INSTAGRAM_APP_SECRET: "${{admin.INSTAGRAM_APP_SECRET}}",
+      INSTAGRAM_LOGIN_CONFIG_ID: "${{admin.INSTAGRAM_LOGIN_CONFIG_ID}}",
       DATABASE_URL: roleUrl("lobbystack_worker", "LOBBYSTACK_WORKER_PASSWORD"),
       LOBBYSTACK_DISPATCHER_PASSWORD: "${{Postgres.LOBBYSTACK_DISPATCHER_PASSWORD}}",
       ENCRYPTION_KEY: "${{admin.ENCRYPTION_KEY}}",
