@@ -87,6 +87,22 @@ The marketing pages are built ahead of time, so the admin image needs their sett
 
 The demo call leaves the marketing host for `app.lobbystack.com`, so the admin's `WEB_CALL_ALLOWED_ORIGINS` must keep listing `https://lobbystack.com` and `https://www.lobbystack.com`.
 
+## Serve it with Docker Compose
+
+`docker-compose.yml` passes `MARKETING_SITE`, `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_LIVE_CALL_ENDPOINT` and `NEXT_PUBLIC_WEB_CALL_BUSINESS_SLUG` to the admin's build, and `MARKETING_HOSTS` to the running server. Unset, they leave the marketing site out.
+
+The default `docker/caddy/Caddyfile` serves plain HTTP for `APP_HOSTNAME` alone, so it doesn't route a marketing host. To serve the site over HTTPS:
+
+1. Turn on HTTPS from Compose's Caddy, as [On a self-hosted Compose server](partner-domains.md#on-a-self-hosted-compose-server) describes. In `.env`, that means `COMPOSE_FILE=docker-compose.yml:docker-compose.tls.yml`, `HTTP_BIND_ADDRESS=0.0.0.0` and `CADDY_ON_DEMAND_TLS=true`.
+2. Set `MARKETING_SITE=true`, and set `MARKETING_HOSTS` to the site's hostnames.
+3. Set `NEXT_PUBLIC_LANDING_SITE_URL` to the site's origin, and `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_LIVE_CALL_ENDPOINT` and `NEXT_PUBLIC_WEB_CALL_BUSINESS_SLUG` to your own dashboard, as the [table above](#set-the-build-arguments-and-variables) describes. Left unset, the site's origin is `https://lobbystack.com`, and its canonical URLs and sitemaps name that site. A `.env` copied from `.env.example` sets `NEXT_PUBLIC_APP_URL` and `NEXT_PUBLIC_LIVE_CALL_ENDPOINT` to `http://localhost:13000`, and the build bakes them into the site's Log in and sign-up links and its demo call.
+4. Add the site's origins, such as `https://example.com`, to `WEB_CALL_ALLOWED_ORIGINS`, so the demo call works from the site.
+5. Point each marketing hostname at the server, and rebuild with `docker compose up -d --build`.
+
+Caddy gets a certificate for a marketing host the first time someone visits it, because the admin approves the hosts in `MARKETING_HOSTS` at `/api/tls/ask`.
+
+`.env.example` sets `MARKETING_HOSTS` to the `.localhost` names for `pnpm dev`. A Compose stack built without the site reads that value too, and the admin logs a warning once. Clear `MARKETING_HOSTS` in a Compose `.env` that doesn't serve the site.
+
 ## Check a build
 
 Validate the snapshot. The validator checks the sitemaps, titles, descriptions, canonical URLs, hreflang links, headings, JSON-LD and internal links of every indexable page:
